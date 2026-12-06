@@ -33,7 +33,9 @@ The `site-production` workflow uses `CLOUDFLARE_API_TOKEN` with Cloudflare Pages
 
 The site deploy uses Cloudflare Pages Direct Upload via Wrangler. Protocol workspaces declare their Cloudflare deployment in `protocoldev.deployment`, so each one can use a separate Worker name, route, or Pages project without coupling its release to another protocol.
 
-### Local Worker release
+#The community page uses the ProtocolDev Discussions GitHub App installed on the public repository. Configure `DISCUSSIONS_CLIENT_ID`, `DISCUSSIONS_CLIENT_SECRET`, `DISCUSSIONS_APP_KEY` (base64 PKCS#8), and `DISCUSSIONS_SESSION_KEY` (32 random bytes encoded as hex) through the production Pages secret store. The app callback is `https://protocoldev.org/api/discussions/callback`. Verify the discussion index, an existing thread, and the GitHub sign-in redirect after a site deployment.
+
+## Local Worker release
 
 When GitHub's protected production environment is unavailable, use the same Wrangler Worker release path as Poppy for any ready Worker:
 

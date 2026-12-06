@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f4f0" />
+    <title>Discussions · ProtocolDev</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/assets/brand/silk.js"></script>
+    <script type="module" src="/discussions.js"></script>
+  </head>
+  <body>
+    <canvas id="silk-canvas" class="pd-silk-canvas" data-pd-silk="workbench" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="pd-global-header pd-header-glass">
+      <div class="pd-global-header-inner">
+        <a class="pd-platform-home" href="/" aria-label="ProtocolDev home">
+          <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
+        </a>
+        <nav class="pd-global-header-nav" aria-label="Main navigation">
+          <a class="pd-global-header-link" href="/#protocols">Protocols</a>
+          <a class="pd-global-header-link site-discussions-link" href="/discussions/" aria-current="page">Discussions</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="discussion-shell page-width" id="main">
+      <section id="discussion-index" aria-labelledby="discussion-index-title">
+        <div class="discussion-intro">
+          <div>
+            <h1 id="discussion-index-title">Discussions<span class="hero-accent">.</span></h1>
+            <p>Ask a protocol question, compare implementations, or share a deep dive.</p>
+          </div>
+          <a class="community-button primary" id="new-topic" href="/discussions/?new=1">Start a topic</a>
+        </div>
+        <div class="discussion-panel">
+          <form id="discussion-search" class="discussion-search" action="/discussions/" method="get" role="search">
+            <div>
+              <label for="discussion-query">Search discussions</label>
+              <input id="discussion-query" name="q" type="search" placeholder="Search titles and posts" maxlength="120" />
+            </div>
+            <div id="discussion-protocol-field" hidden>
+              <label for="discussion-protocol">Protocol</label>
+              <select id="discussion-protocol" name="protocol">
+                <option value="">All protocols</option>
+              </select>
+            </div>
+            <button class="community-button secondary" type="submit">Search</button>
+          </form>
+          <p id="discussion-list-status" class="community-status" role="status">Loading discussions…</p>
+          <ul id="discussion-topics" class="discussion-topics"></ul>
+          <button id="discussion-load-topics" class="community-button secondary" type="button" hidden>Load more topics</button>
+        </div>
+      </section>
+
+      <section id="discussion-reader" aria-labelledby="discussion-title" hidden>
+        <a class="community-back" href="/discussions/">← All discussions</a>
+        <div class="discussion-intro">
+          <h1 id="discussion-title">Discussion</h1>
+        </div>
+        <p id="discussion-reader-status" class="community-status" role="status">Loading discussion…</p>
+        <article id="discussion-post" class="discussion-panel discussion-post" hidden>
+          <p id="discussion-metadata" class="discussion-meta"></p>
+          <div id="discussion-body" class="discussion-body"></div>
+        </article>
+        <section id="discussion-replies" class="discussion-panel discussion-post" aria-labelledby="reply-heading" hidden>
+          <div class="discussion-reply-heading">
+            <h2 id="reply-heading">Replies</h2>
+            <a id="discussion-source" class="community-link" href="https://github.com/protocoldevorg/protocoldev/discussions" target="_blank" rel="noreferrer">Reply on GitHub ↗</a>
+          </div>
+          <ol id="discussion-comments" class="discussion-comments"></ol>
+          <button id="discussion-load-replies" class="community-button secondary" type="button" hidden>Load more replies</button>
+        </section>
+      </section>
+
+      <section id="discussion-compose" aria-labelledby="compose-title" hidden>
+        <a class="community-back" href="/discussions/">← All discussions</a>
+        <div class="discussion-intro">
+          <div>
+            <h1 id="compose-title">Start a topic<span class="hero-accent">.</span></h1>
+            <p>Your post will be public and attributed to your GitHub account.</p>
+          </div>
+        </div>
+        <div class="discussion-panel">
+          <div class="discussion-account">
+            <p id="discussion-session" role="status">Checking sign-in…</p>
+            <a id="discussion-login" class="community-button secondary" href="/api/discussions/login" target="_blank" rel="noreferrer" hidden>Sign in with GitHub ↗</a>
+            <button id="discussion-logout" class="community-button secondary" type="button" hidden>Sign out</button>
+          </div>
+          <form id="discussion-draft" class="discussion-draft">
+            <div>
+              <label for="draft-category">Category</label>
+              <select id="draft-category" name="category" required></select>
+            </div>
+            <div>
+              <label for="draft-title">Title</label>
+              <input id="draft-title" name="title" maxlength="120" required />
+            </div>
+            <div>
+              <label for="draft-body">Message</label>
+              <textarea id="draft-body" name="body" rows="9" maxlength="12000" aria-describedby="draft-help" required></textarea>
+              <p id="draft-help" class="discussion-meta">Markdown is supported. Share redacted examples and keep credentials out of your post.</p>
+            </div>
+            <p id="draft-status" class="community-status" role="status"></p>
+            <div class="discussion-draft-actions">
+              <button class="community-button primary" id="discussion-publish" type="submit" disabled>Publish topic</button>
+              <a class="community-link" href="/discussions/">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="discussion-panel">JavaScript is needed to load the discussion directory. <a class="community-link" href="https://github.com/protocoldevorg/protocoldev/discussions">Browse discussions on GitHub</a>.</p>
+      </noscript>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner page-width">
+        <a class="wordmark footer-wordmark" href="/"><span>protocol</span><span class="wordmark-slash">/</span><span>dev</span></a>
+        <p>Open workbenches and reference implementations for developers working on protocols.</p>
+      </div>
+    </footer>
+  </body>
+</html>
