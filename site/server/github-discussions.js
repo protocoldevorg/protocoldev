@@ -28,7 +28,7 @@ async function github(url, { token, body } = {}) {
       ...(body && { "Content-Type": "application/json" }),
     },
     body: body && JSON.stringify(body),
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) {

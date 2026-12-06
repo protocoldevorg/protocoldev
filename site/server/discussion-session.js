@@ -82,7 +82,7 @@ export async function finishSignIn(request, env, url) {
         client_secret: env.DISCUSSIONS_CLIENT_SECRET,
         code, code_verifier: state.verifier, redirect_uri: callback, repository_id: String(repositoryId),
       }),
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
     });
     const token = await response.json();
