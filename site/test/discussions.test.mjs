@@ -22,6 +22,7 @@ test("a public read uses a read-only installation token scoped to ProtocolDev", 
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     calls.push(url);
+    assert.equal(options.redirect, "manual");
     if (url.endsWith("/installation")) {
       assert.match(options.headers.Authorization, /^Bearer ey/u);
       return Response.json({ id: 17 });
@@ -61,6 +62,7 @@ test("OAuth state and PKCE protect login and a same-origin draft publishes as th
   const state = destination.searchParams.get("state");
   t.mock.method(globalThis, "fetch", async (url, options) => {
     calls.push(url);
+    assert.equal(options.redirect, "manual");
     if (url.endsWith("/installation")) return Response.json({ id: 17 });
     if (url.endsWith("/access_tokens")) {
       return Response.json({ token: "read-fixture", expires_at: new Date(Date.now() + 300_000).toISOString() });
