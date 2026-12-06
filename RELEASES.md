@@ -2,11 +2,11 @@
 
 ## Continuous integration
 
-Every pull request and push to `main` installs from the lockfile, builds and tests the workspaces, and exercises WebAuthn, UCP, Poppy PAP, OAuth/OIDC, OpenID4VCI, AP2, and A2A in headless Chrome. Poppy's and OAuth/OIDC's browser checks use their packaged Worker assets. OpenID4VCI reads live metadata from the EUDI test issuer. Require the CI check in the `main` branch ruleset when the repository plan supports it.
+Every pull request and push to `main` installs from the lockfile, builds and tests the workspaces, and exercises WebAuthn, UCP, Poppy PAP, OAuth/OIDC, OpenID4VCI, AP2, A2A, and OpenID4VP in headless Chrome. Poppy's and OAuth/OIDC's browser checks use their packaged Worker assets. OpenID4VCI reads live metadata from the EUDI test issuer. Require the CI check in the `main` branch ruleset when the repository plan supports it.
 
 ## ProtocolDev landing site
 
-With the site token and account variable configured, changes to the root site, brand package, or protocol package manifests automatically deploy the `protocoldev` Cloudflare Pages project from `main`. The root `deploy:site` script assembles and uploads `site/dist`.
+With the site token and account variable configured, changes to the root site, brand package, or protocol package manifests automatically deploy the `protocoldev` Cloudflare Pages project from `main`. Run `npm run dev:site` to preview the catalog. `npm run site:build` assembles the public files in `site/dist`, and `npm run deploy:site` uploads that directory to Cloudflare Pages.
 
 ## Protocol releases
 
@@ -53,7 +53,9 @@ See the [live protocol catalog](https://protocoldev.org/#protocols) and [workben
 
 ## Adding a protocol release
 
-Give the workspace `build` and `test` scripts and add deployment metadata. A Worker example:
+Keep protocol-specific source, tests, tooling, and deployment configuration under `protocols/<name>/`. Give the workspace `build` and `test` scripts and add a `protocoldev` object to its manifest. The catalog uses its title, protocol, standard, area, summary, status, and display order. The public catalog includes workbenches marked `Live` with an HTTPS URL. Run `npm run site:catalog` to regenerate the catalog.
+
+A Worker example follows.
 
 ```json
 {
