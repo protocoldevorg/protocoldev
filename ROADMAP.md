@@ -31,24 +31,3 @@ This table tracks the live workbenches and the scope still in development.
 | 8 | OpenID4VP | `protocols/openid4vp/` | In development. Independent wallet checks passed for compact and multisigned encrypted mdoc flows. Chrome verified encrypted mdoc via the Digital Credentials API and an independent wallet's HTTPS direct post. An independent issuer and wallet also completed certificate-backed SD-JWT VC verification. Native phone-wallet presentation and signed cross-device requests remain open. |
 
 The catalog lists workbenches after public verification. Poppy, OAuth/OIDC, UCP, WebAuthn, AP2, OpenID4VCI, and A2A are live. OpenID4VP remains in development.
-
-## Reusing existing tools
-
-Reuse upstream implementation code when it makes a workbench test a real endpoint, server, or browser ceremony. Integrate the protocol behavior into the shared ProtocolDev shell so each tool still feels like one part of the platform. Prefer maintained libraries, protocol clients, conformance cases, and schemas over importing an entire hosted product UI.
-
-The audit found several plausible commercial-reuse candidates, subject to a file-by-file and dependency review:
-
-| Candidate | License signal | Useful reuse |
-| --- | --- | --- |
-| [MCP Inspector](https://github.com/modelcontextprotocol/inspector/blob/main/LICENSE) | Apache-2.0 for new/relicensed code, with older MIT contributions | Real-target MCP client and protocol exchange inspection |
-| [A2A Inspector](https://github.com/a2aproject/a2a-inspector/blob/main/LICENSE) | Apache-2.0 | Agent Card discovery, task requests, and JSON-RPC traces |
-| [WebAuthn.io](https://github.com/duo-labs/webauthn.io/blob/main/LICENSE) | BSD-3-Clause reported for the source repository | Compare or adapt real browser registration and authentication ceremony handling |
-| [AP2](https://github.com/google-agentic-commerce/AP2/blob/main/LICENSE) | Apache-2.0 | Mandate examples and protocol artifacts, with simulated payment boundaries labeled |
-| [UCP specification repository](https://github.com/Universal-Commerce-Protocol/ucp/blob/main/LICENSE) | Apache-2.0 | Official schemas, examples, and conformance material |
-| [JWT.io debugger](https://github.com/jsonwebtoken/jsonwebtoken.github.io/blob/master/LICENSE) | Apache-2.0 | Token inspection patterns, extended with clear parse/signature/trust distinctions |
-
-Treat these as candidates, not a blanket approval to copy every repository file. Preserve required copyright and license notices, mark modifications where required, include applicable NOTICE material, review transitive dependencies and assets, and do not imply endorsement or use upstream trademarks. A repository license does not grant permission to copy its hosted website, use its service/API, or redistribute its branding.
-
-Prefer published packages for maintained upstream code. Dependabot can propose package updates for review and CI. For source we adapt directly, record the upstream repository, release or commit, applicable notices, and local changes. Bring upstream fixes into a pull request and run the workbench checks against the revised code before merging.
-
-Keep tools link-only when their application license is absent or unclear, including the OpenID Foundation Conformance Suite and several OAuth/credential hosted playgrounds. Do not integrate Qualys SSL Labs API without explicit commercial permission; its service terms restrict commercial use. Internet.nl's Apache-licensed code is a possible later self-hosting candidate, but its operational footprint and separate API terms need review. The full ranked list and source links are in the Codex thread titled “Audit real protocol developer tools.”
