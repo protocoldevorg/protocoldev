@@ -32,7 +32,7 @@ button, input, select { font: inherit; }
 .ceremony-settings code { overflow-wrap: anywhere; font-size: .85em; }
 .field-caption { margin-right: 8px; color: var(--pd-muted); }
 .workbench-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.flow-card, .session-card { min-width: 0; padding: 22px; border: 1px solid var(--pd-border); border-radius: 8px; background: var(--pd-surface); }
+.flow-card, .session-card, .discussion-card { min-width: 0; padding: 22px; border: 1px solid var(--pd-border); border-radius: 8px; background: var(--pd-surface); }
 label, summary { font-size: 14px; font-weight: 650; }
 summary { cursor: pointer; }
 form > label, .option-details label { display: block; margin-bottom: 5px; }
@@ -61,8 +61,11 @@ textarea { display: block; min-height: 120px; resize: vertical; font-size: 13px;
 .flow-status.good { color: var(--pd-success); }
 .flow-status.bad { color: var(--pd-danger); }
 .flow-status.warn { color: var(--pd-warning); }
-#options-help, #cancel-ceremony, .session-card, .page-footer { margin-top: 14px; }
-.session-card[open] summary { margin-bottom: 8px; }
+#options-help, #cancel-ceremony, .session-card, .discussion-card, .page-footer { margin-top: 14px; }
+.session-card[open] summary, .discussion-card[open] summary { margin-bottom: 8px; }
+.discussion-card summary { font-size: 16px; }
+.discussion-card a { display: inline-block; margin-top: 8px; color: var(--pd-accent-strong); text-underline-offset: 3px; }
+#discussion-frame { display: block; width: 100%; height: 230px; margin-top: 16px; border: 0; }
 .credential-list { margin-block: 12px; padding-left: 24px; overflow-wrap: anywhere; }
 .page-footer { color: var(--pd-muted); font-size: 14px; }
 
@@ -71,7 +74,7 @@ textarea { display: block; min-height: 120px; resize: vertical; font-size: 13px;
   .workbench-grid { grid-template-columns: minmax(0, 1fr); }
   .ceremony-settings { grid-template-columns: auto minmax(0, 1fr); }
   .ceremony-settings > div { grid-column: 1 / -1; }
-  .flow-card, .session-card { padding: 16px; }
+  .flow-card, .session-card, .discussion-card { padding: 16px; }
 }
 
 .sr-only {

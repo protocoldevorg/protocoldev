@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/brand/workbench.css" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/discussion.js"></script>
   </head>
   <body class="pd-workbench-page">
     <canvas class="pd-silk-canvas" data-pd-silk="workbench" aria-hidden="true"></canvas>
@@ -245,6 +246,20 @@
         <ul id="credential-list" class="credential-list" aria-live="polite"></ul>
         <button id="reset-session" class="button button-quiet button-small" type="button">Reset session</button>
         <p id="session-status" class="flow-status" role="status"></p>
+      </details>
+
+      <details id="discussion" class="discussion-card">
+        <summary>Discuss WebAuthn</summary>
+        <p class="card-copy">Ask questions and share findings in this public discussion.</p>
+        <a id="discussion-link" href="https://github.com/protocoldevorg/protocoldev/discussions/11" target="_blank" rel="noreferrer">Open on GitHub <span aria-hidden="true">↗</span></a>
+        <p id="discussion-status" class="flow-status" role="status"></p>
+        <iframe
+          id="discussion-frame"
+          title="WebAuthn community discussion"
+          referrerpolicy="no-referrer"
+          sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
+          hidden
+        ></iframe>
       </details>
 
       <footer class="page-footer">
