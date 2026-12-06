@@ -1,0 +1,292 @@
+name: Release protocol
+
+on:
+  workflow_dispatch:
+    inputs:
+      protocol:
+        description: Protocol directory under protocols/ (for example, poppy)
+        required: true
+        type: string
+        default: poppy
+      promotion:
+        description: Promote via GitHub, prepare a tested package, or verify the public deployment
+        type: choice
+        options: [hosted, operator, verify]
+        default: hosted
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-protocol-production
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Check ${{ inputs.protocol }} readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      id: ${{ steps.protocol.outputs.id }}
+      workspace: ${{ steps.protocol.outputs.workspace }}
+      type: ${{ steps.protocol.outputs.type }}
+      target: ${{ steps.protocol.outputs.target }}
+      config: ${{ steps.protocol.outputs.config }}
+      output: ${{ steps.protocol.outputs.output }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify production approval rule
+        if: inputs.promotion == 'hosted'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! approved_policy=$(gh api "repos/$GITHUB_REPOSITORY/environments/protocoldev-production" \
+            --jq 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))'); then
+            echo 'Could not inspect the protocoldev-production environment. Configure it before dispatching a release.'
+            exit 1
+          fi
+          if [ "$approved_policy" != true ]; then
+            echo 'The protocoldev-production environment needs at least one required reviewer.'
+            exit 1
+          fi
+
+      - name: Verify release readiness
+        id: protocol
+        env:
+          PROTOCOL_ID: ${{ inputs.protocol }}
+          PROMOTION: ${{ inputs.promotion }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo 'Releases must run from main.'
+            exit 1
+          fi
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const id = process.env.PROTOCOL_ID;
+          if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
+            throw new Error('Protocol must be a lowercase directory name using letters, numbers, and hyphens.');
+          }
+          if (process.env.PROMOTION !== 'hosted' && !['webauthn', 'ucp', 'poppy', 'oauth-oidc'].includes(id)) {
+            throw new Error('Operator promotion and public verification are available for WebAuthn, UCP, Poppy, and OAuth/OIDC.');
+          }
+
+          const manifestPath = path.join('protocols', id, 'package.json');
+          if (!fs.existsSync(manifestPath)) {
+            throw new Error(`No protocol workspace found at ${manifestPath}.`);
+          }
+
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          if (manifest.name !== `@protocoldev/${id}`) {
+            throw new Error(`Expected workspace name @protocoldev/${id}; found ${manifest.name ?? '(missing)'}.`);
+          }
+          if (!['Ready for release', 'Live'].includes(manifest.protocoldev?.status)) {
+            throw new Error(`Release blocked: protocols/${id}/package.json must set protocoldev.status to "Ready for release" or "Live" (currently ${JSON.stringify(manifest.protocoldev?.status ?? null)}).`);
+          }
+
+          const deployment = manifest.protocoldev?.deployment;
+          if (!deployment || deployment.provider !== 'cloudflare') {
+            throw new Error(`Release blocked: protocols/${id}/package.json must declare protocoldev.deployment.provider as "cloudflare".`);
+          }
+          if (!['pages', 'worker'].includes(deployment.type)) {
+            throw new Error(`Release blocked: protocoldev.deployment.type must be "pages" or "worker" (found ${JSON.stringify(deployment.type ?? null)}).`);
+          }
+          if (typeof deployment.target !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(deployment.target)) {
+            throw new Error('Release blocked: protocoldev.deployment.target must be a lowercase Cloudflare project or Worker name.');
+          }
+
+          let config = '';
+          let output = '';
+          if (deployment.type === 'worker') {
+            if (deployment.config !== 'wrangler.toml') {
+              throw new Error('Release blocked: Worker protocoldev.deployment.config must be "wrangler.toml", relative to the protocol workspace.');
+            }
+            const configPath = path.join('protocols', id, deployment.config);
+            if (!fs.existsSync(configPath)) {
+              throw new Error(`Release blocked: Worker config not found at ${configPath}.`);
+            }
+            const configText = fs.readFileSync(configPath, 'utf8');
+            const topLevelConfig = configText.split(/^\s*\[/m, 1)[0];
+            const configuredTarget = topLevelConfig.match(/^\s*name\s*=\s*["']([^"']+)["']\s*$/m)?.[1];
+            if (configuredTarget !== deployment.target) {
+              throw new Error(`Release blocked: protocoldev.deployment.target (${deployment.target}) must match the top-level name in ${configPath} (found ${configuredTarget ?? '(missing)'}).`);
+            }
+            config = configPath;
+          } else {
+            if (typeof deployment.output !== 'string' || !/^[a-zA-Z0-9_./-]+$/.test(deployment.output)) {
+              throw new Error('Release blocked: Pages protocoldev.deployment.output must be a repository-relative path inside the protocol workspace.');
+            }
+            const workspaceRoot = path.resolve('protocols', id);
+            const resolvedOutput = path.resolve(deployment.output);
+            const outputWithinWorkspace = path.relative(workspaceRoot, resolvedOutput);
+            if (!outputWithinWorkspace || outputWithinWorkspace.startsWith(`..${path.sep}`) || outputWithinWorkspace === '..' || path.isAbsolute(outputWithinWorkspace)) {
+              throw new Error(`Release blocked: Pages output ${deployment.output} must stay inside protocols/${id}/.`);
+            }
+            output = path.relative(process.cwd(), resolvedOutput);
+          }
+
+          for (const script of ['build', 'test']) {
+            if (!manifest.scripts?.[script]) {
+              throw new Error(`Release blocked: @protocoldev/${id} must define a ${script} script.`);
+            }
+          }
+
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `id=${id}\nworkspace=${manifest.name}\ntype=${deployment.type}\ntarget=${deployment.target}\nconfig=${config}\noutput=${output}\n`);
+          NODE
+
+  verify:
+    name: Build and test ${{ inputs.protocol }}
+    needs: gate
+    if: inputs.promotion != 'verify'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build protocol
+        run: npm run build --workspace="$WORKSPACE"
+        env:
+          WORKSPACE: ${{ needs.gate.outputs.workspace }}
+
+      - name: Test protocol
+        run: npm run test --workspace="$WORKSPACE"
+        env:
+          WORKSPACE: ${{ needs.gate.outputs.workspace }}
+
+      - name: Exercise the workbench in Chrome
+        if: inputs.promotion == 'hosted' && contains(fromJSON('["webauthn","ucp","poppy","oauth-oidc"]'), needs.gate.outputs.id)
+        run: npm run test:browser --workspace="$WORKSPACE"
+        env:
+          WORKSPACE: ${{ needs.gate.outputs.workspace }}
+
+      - name: Prepare operator release package
+        if: inputs.promotion == 'operator'
+        run: npm run package:release --workspace="$WORKSPACE"
+        env:
+          WORKSPACE: ${{ needs.gate.outputs.workspace }}
+
+      - name: Exercise the packaged Worker in Chrome
+        if: inputs.promotion == 'operator'
+        run: node "protocols/$PROTOCOL_ID/scripts/verify-browser.mjs" --packaged
+        env:
+          PROTOCOL_ID: ${{ needs.gate.outputs.id }}
+
+      - name: Archive verified release package
+        if: inputs.promotion == 'operator'
+        run: |
+          release_dir="protocols/$PROTOCOL_ID/dist/release"
+          printf '%s\n' "$GITHUB_SHA" > "$release_dir/SOURCE_COMMIT"
+          case "$PROTOCOL_ID" in
+            webauthn) set -- ./worker ./public ;;
+            poppy) set -- ./dist ./worker ;;
+            ucp|oauth-oidc) set -- ./dist ;;
+            *) exit 1 ;;
+          esac
+          tar -czf "$RUNNER_TEMP/$PROTOCOL_ID-release.tar.gz" -C "$release_dir" ./SOURCE_COMMIT ./wrangler.toml "$@"
+        env:
+          PROTOCOL_ID: ${{ needs.gate.outputs.id }}
+
+      - name: Publish verified release package
+        if: inputs.promotion == 'operator'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ needs.gate.outputs.id }}-release-${{ github.sha }}
+          path: ${{ runner.temp }}/${{ needs.gate.outputs.id }}-release.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Deploy ${{ needs.gate.outputs.type }} · ${{ needs.gate.outputs.target }}
+    needs: [gate, verify]
+    if: inputs.promotion == 'hosted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: protocoldev-production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build deployment assets
+        run: npm run build --workspace="$WORKSPACE"
+        env:
+          WORKSPACE: ${{ needs.gate.outputs.workspace }}
+
+      - name: Confirm Pages output exists
+        if: needs.gate.outputs.type == 'pages'
+        run: test -d "$PAGES_OUTPUT" && test -n "$(find "$PAGES_OUTPUT" -mindepth 1 -maxdepth 1 -print -quit)"
+        env:
+          PAGES_OUTPUT: ${{ needs.gate.outputs.output }}
+
+      - name: Deploy Cloudflare Pages project
+        if: needs.gate.outputs.type == 'pages'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ needs.gate.outputs.output }} --project-name=${{ needs.gate.outputs.target }} --branch=main
+
+      - name: Deploy Cloudflare Worker
+        if: needs.gate.outputs.type == 'worker'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config=${{ needs.gate.outputs.config }}
+
+  smoke:
+    name: Verify the public workbench
+    needs: [gate, deploy]
+    if: ${{ !cancelled() && needs.gate.result == 'success' && contains(fromJSON('["webauthn","ucp","poppy","oauth-oidc"]'), needs.gate.outputs.id) && (inputs.promotion == 'verify' || needs.deploy.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Exercise the workbench on its public HTTPS origin
+        run: node "protocols/$PROTOCOL_ID/scripts/verify-browser.mjs" --production
+        env:
+          PROTOCOL_ID: ${{ needs.gate.outputs.id }}

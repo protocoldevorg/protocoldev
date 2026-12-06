@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f4f0" />
+    <title>Passkey workbench · ProtocolDev</title>
+    <link rel="stylesheet" href="/brand/workbench.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body class="pd-workbench-page">
+    <canvas class="pd-silk-canvas" data-pd-silk="workbench" aria-hidden="true"></canvas>
+    <header class="pd-global-header">
+      <div class="pd-global-header-inner">
+      <div class="pd-workbench-identity">
+        <a class="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev platform home">
+          <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
+        </a>
+        <span class="pd-workbench-label">WebAuthn Workbench</span>
+      </div>
+      <nav class="pd-global-header-nav" aria-label="Platform navigation">
+        <a class="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a>
+      </nav>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <h1 id="page-title">Passkeys</h1>
+        <p class="hero-copy">Create a passkey or sign in with your device. Use a test name.</p>
+      </section>
+
+      <section class="ceremony-settings" aria-label="Ceremony settings">
+        <div><span class="field-caption">Relying party ID</span> <code id="rp-id"></code></div>
+        <label for="ceremony-mode">Result</label>
+        <select id="ceremony-mode">
+          <option value="verified">Verify with ProtocolDev</option>
+          <option value="browser">Inspect browser response</option>
+        </select>
+        <p id="mode-help" class="card-copy">ProtocolDev verifies ES256 credentials with no attestation.</p>
+      </section>
+
+      <div class="workbench-grid">
+        <section class="flow-card pd-silk-panel" aria-labelledby="registration-title">
+          <h2 id="registration-title">Create a passkey</h2>
+          <form id="registration-form" novalidate>
+            <label for="username">Test username</label>
+            <input id="username" name="username" type="text" placeholder="e.g. dev-test" autocomplete="username" maxlength="80" />
+            <details id="registration-advanced" class="option-details">
+              <summary>Registration options</summary>
+              <fieldset id="registration-picker" class="option-picker">
+                <legend class="sr-only">Choose registration options</legend>
+                <div class="option-grid">
+                  <div>
+                    <label for="attachment">Authenticator attachment</label>
+                    <select id="attachment" data-option="publicKey.authenticatorSelection.authenticatorAttachment">
+                      <option value="">Any authenticator</option>
+                      <option value="platform">Platform (on this device)</option>
+                      <option value="cross-platform">Cross-platform (security key or phone)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="resident-key">Discoverable credential</label>
+                    <select id="resident-key" data-option="publicKey.authenticatorSelection.residentKey">
+                      <option value="">Use browser default</option>
+                      <option value="discouraged">Discouraged</option>
+                      <option value="preferred">Preferred</option>
+                      <option value="required">Required</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="registration-uv">User verification</label>
+                    <select id="registration-uv" data-option="publicKey.authenticatorSelection.userVerification">
+                      <option value="">Use ceremony default</option>
+                      <option value="discouraged">Discouraged</option>
+                      <option value="preferred">Preferred</option>
+                      <option value="required">Required</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="registration-attestation">Attestation</label>
+                    <select id="registration-attestation" data-option="publicKey.attestation" data-inspect-only>
+                      <option value="">Use browser default</option>
+                      <option value="none">None</option>
+                      <option value="indirect">Indirect</option>
+                      <option value="direct">Direct</option>
+                      <option value="enterprise">Enterprise</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="card-copy" data-verified-only>To try other attestation or algorithms, choose <strong>Inspect browser response</strong> above.</p>
+                <details class="option-group">
+                  <summary>Algorithms, hints, and attestation formats</summary>
+                  <p class="card-copy">Enter values in preference order, separated by commas. The browser may ignore hints and format preferences.</p>
+                  <div class="option-pair" data-inspect-only>
+                    <div>
+                      <label for="algorithms">COSE algorithms</label>
+                      <input id="algorithms" data-option="publicKey.pubKeyCredParams" data-format="algorithms" type="text" spellcheck="false" />
+                    </div>
+                    <div>
+                      <label for="add-algorithm">Add algorithm</label>
+                      <select id="add-algorithm" data-append="algorithms">
+                        <option value="">Choose…</option>
+                        <option value="-7">ES256 (−7)</option>
+                        <option value="-8">EdDSA (−8)</option>
+                        <option value="-9">ESP256 (−9)</option>
+                        <option value="-19">Ed25519 (−19)</option>
+                        <option value="-35">ES384 (−35)</option>
+                        <option value="-36">ES512 (−36)</option>
+                        <option value="-37">PS256 (−37)</option>
+                        <option value="-257">RS256 (−257)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="option-pair">
+                    <div>
+                      <label for="registration-hints">Authenticator hints</label>
+                      <input id="registration-hints" data-option="publicKey.hints" data-format="list" type="text" spellcheck="false" />
+                    </div>
+                    <div>
+                      <label for="add-hint">Add hint</label>
+                      <select id="add-hint" data-append="registration-hints">
+                        <option value="">Choose…</option>
+                        <option value="security-key">Security key</option>
+                        <option value="client-device">This device</option>
+                        <option value="hybrid">Phone or other device</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="option-pair" data-inspect-only>
+                    <div>
+                      <label for="attestation-formats">Attestation formats</label>
+                      <input id="attestation-formats" data-option="publicKey.attestationFormats" data-format="list" type="text" spellcheck="false" />
+                    </div>
+                    <div>
+                      <label for="add-format">Add format</label>
+                      <select id="add-format" data-append="attestation-formats">
+                        <option value="">Choose…</option>
+                        <option>packed</option>
+                        <option>tpm</option>
+                        <option>android-key</option>
+                        <option>android-safetynet</option>
+                        <option>fido-u2f</option>
+                        <option>none</option>
+                        <option>apple</option>
+                        <option>compound</option>
+                      </select>
+                    </div>
+                  </div>
+                </details>
+                <details class="option-group">
+                  <summary>Request details and excluded credentials</summary>
+                  <div class="option-grid">
+                    <div>
+                      <label for="rp-name">Relying party name</label>
+                      <input id="rp-name" data-option="publicKey.rp.name" type="text" placeholder="ProtocolDev" />
+                    </div>
+                    <div>
+                      <label for="display-name">User display name</label>
+                      <input id="display-name" data-option="publicKey.user.displayName" type="text" placeholder="Uses the test username" />
+                    </div>
+                    <div>
+                      <label for="registration-timeout">Timeout (ms)</label>
+                      <input id="registration-timeout" data-option="publicKey.timeout" type="number" min="0" max="4294967295" step="1" />
+                    </div>
+                    <div>
+                      <label for="registration-mediation">Mediation</label>
+                      <select id="registration-mediation" data-option="mediation">
+                        <option value="">Use browser default</option>
+                        <option value="optional">Optional</option>
+                        <option value="required">Required</option>
+                        <option value="conditional" data-inspect-only>Conditional</option>
+                        <option value="silent" data-inspect-only>Silent</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="require-resident-key">Require resident key (legacy)</label>
+                      <select id="require-resident-key" data-option="publicKey.authenticatorSelection.requireResidentKey" data-format="boolean">
+                        <option value="">Unset</option>
+                        <option value="true">True</option>
+                        <option value="false">False</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="option-grid" data-inspect-only>
+                    <div>
+                      <label for="registration-challenge">Challenge (base64url)</label>
+                      <input id="registration-challenge" data-option="publicKey.challenge" type="text" spellcheck="false" />
+                    </div>
+                    <div>
+                      <label for="registration-user-id">User ID (base64url)</label>
+                      <input id="registration-user-id" data-option="publicKey.user.id" type="text" spellcheck="false" />
+                    </div>
+                  </div>
+                  <p class="card-copy" data-verified-only>ProtocolDev issues the challenge and user ID.</p>
+                  <label for="excluded-credentials">Excluded credentials (JSON)</label>
+                  <textarea id="excluded-credentials" data-option="publicKey.excludeCredentials" data-format="array" rows="3" placeholder="Uses this session’s credentials" aria-describedby="excluded-help" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                  <p id="excluded-help" class="card-copy">Provide credential descriptors with a base64url <code>id</code>, <code>type</code> set to <code>public-key</code>, and optional <code>transports</code>.</p>
+                </details>
+                <div id="registration-extensions"></div>
+              </fieldset>
+              <p id="registration-picker-status" class="flow-status bad" role="status"></p>
+              <details id="registration-json" class="option-group">
+                <summary>View or edit options JSON</summary>
+                <label class="sr-only" for="registration-options">Registration options JSON</label>
+                <textarea id="registration-options" rows="12" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="options-help"></textarea>
+              </details>
+              <p class="card-copy"><a href="https://www.w3.org/TR/webauthn-3/#dictdef-publickeycredentialcreationoptions" target="_blank" rel="noreferrer">Registration options in the spec</a></p>
+            </details>
+            <div class="button-row">
+              <button id="create-passkey" class="button button-primary" type="submit">Create passkey</button>
+            </div>
+          </form>
+          <p id="registration-status" class="flow-status" role="status"></p>
+          <div id="registration-extension-results"></div>
+        </section>
+
+        <section class="flow-card pd-silk-panel" aria-labelledby="authentication-title">
+          <h2 id="authentication-title">Sign in</h2>
+          <form id="authentication-form" novalidate>
+            <label for="auth-username">Test username <span class="optional">optional</span></label>
+            <input id="auth-username" name="username" type="text" autocomplete="username webauthn" maxlength="80" />
+            <details id="authentication-advanced" class="option-details">
+              <summary>Sign-in options</summary>
+              <div id="authentication-extensions"></div>
+              <p id="authentication-picker-status" class="flow-status bad" role="status"></p>
+              <label for="authentication-options">Sign-in options JSON</label>
+              <textarea id="authentication-options" rows="12" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="options-help"></textarea>
+            </details>
+            <div class="button-row">
+              <button id="use-passkey" class="button button-primary" type="submit">Sign in with passkey</button>
+            </div>
+          </form>
+          <p id="authentication-status" class="flow-status" role="status"></p>
+          <div id="authentication-extension-results"></div>
+        </section>
+      </div>
+      <p id="options-help" class="card-copy">Use base64url for binary fields. ProtocolDev supplies the challenge and user ID in verified mode.</p>
+      <button id="cancel-ceremony" class="button button-quiet" type="button" hidden>Cancel ceremony</button>
+
+      <details id="session-details" class="session-card">
+        <summary>Verified session</summary>
+        <p class="card-copy">Verified test records expire after 30 minutes. Remove the passkey itself in your browser or authenticator.</p>
+        <ul id="credential-list" class="credential-list" aria-live="polite"></ul>
+        <button id="reset-session" class="button button-quiet button-small" type="button">Reset session</button>
+        <p id="session-status" class="flow-status" role="status"></p>
+      </details>
+
+      <footer class="page-footer">
+        <a href="https://www.w3.org/TR/webauthn-3/" target="_blank" rel="noreferrer">WebAuthn Level 3 specification <span aria-hidden="true">↗</span></a>
+      </footer>
+    </main>
+    <template id="extension-controls">
+      <details class="option-group">
+        <summary>Extensions</summary>
+        <div class="extension-fields">
+          <label data-for="extension-choice">Add an extension</label>
+          <select data-id="extension-choice"><option value="">Choose…</option></select>
+          <label data-for="extension-input">Extension inputs (JSON)</label>
+          <textarea data-id="extension-input" data-option="publicKey.extensions" data-format="object" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <p class="card-copy">Your authenticator may ignore an extension even if your browser supports it. Edit the JSON to change or remove inputs. <a href="https://www.w3.org/TR/webauthn-3/#sctn-defined-extensions" target="_blank" rel="noreferrer">WebAuthn extension reference</a></p>
+        </div>
+      </details>
+    </template>
+    <template id="extension-results">
+      <details class="option-group">
+        <summary>Extension results</summary>
+        <p class="card-copy">Client outputs stay in this tab. Binary values use base64url.</p>
+        <pre></pre>
+      </details>
+    </template>
+    <script type="module" src="/brand/silk.js"></script>
+  </body>
+</html>

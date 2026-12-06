@@ -1,0 +1,14 @@
+name = "protocoldev-oauth-oidc"
+main = "src/worker.js"
+compatibility_date = "2026-11-21"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "oauth.protocoldev.org"
+custom_domain = true
+
+[assets]
+directory = "./dist/site"
+binding = "ASSETS"
+not_found_handling = "single-page-application"

@@ -1,0 +1,46 @@
+{
+  "name": "@protocoldev/ap2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs ap2 protocols/ap2/public",
+    "predev": "npm run prepare:brand",
+    "dev": "vite",
+    "prebuild": "npm run prepare:brand",
+    "build": "vite build && tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict",
+    "test:browser": "node scripts/verify-browser.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.0.11",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "wrangler": "^4.20.0"
+  },
+  "protocoldev": {
+    "title": "AP2 Artifact Inspector",
+    "protocol": "AP2 v0.2.0",
+    "standard": "AP2",
+    "summary": "Inspect real AP2 artifacts, validate signatures and mandate bindings, and prepare editable unsigned mandate claims.",
+    "area": "Commerce & payments",
+    "status": "Live",
+    "order": 6,
+    "url": "https://ap2.protocoldev.org/",
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-ap2",
+      "config": "wrangler.toml"
+    }
+  }
+}

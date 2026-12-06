@@ -1,0 +1,108 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--pd-canvas);
+  color: var(--pd-ink);
+  font: 16px/1.55 var(--pd-font-sans);
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(44px, 7vw, 76px); line-height: 1.08; letter-spacing: -.055em; }
+h2 { margin-bottom: 14px; font-size: 26px; line-height: 1.2; letter-spacing: -.035em; }
+a { color: inherit; }
+code, textarea { font-family: var(--pd-font-mono); }
+button, input, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 3px; }
+
+.page-shell { width: min(1080px, calc(100% - 48px)); margin: 0 auto; padding-block: clamp(36px, 7vw, 72px) 38px; }
+.hero { margin-bottom: 22px; }
+.hero-copy { margin-top: 8px; color: var(--pd-muted); font-size: 18px; }
+.ceremony-settings {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(200px, 240px);
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+  padding: 14px 0;
+  border-block: 1px solid var(--pd-border);
+}
+.ceremony-settings .card-copy { grid-column: 1 / -1; }
+.ceremony-settings code { overflow-wrap: anywhere; font-size: .85em; }
+.field-caption { margin-right: 8px; color: var(--pd-muted); }
+.workbench-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.flow-card, .session-card { min-width: 0; padding: 22px; border: 1px solid var(--pd-border); border-radius: 8px; background: var(--pd-surface); }
+label, summary { font-size: 14px; font-weight: 650; }
+summary { cursor: pointer; }
+form > label, .option-details label { display: block; margin-bottom: 5px; }
+.optional, .card-copy { color: var(--pd-muted); font-size: 14px; font-weight: 400; }
+input, textarea, select {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-radius-control);
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+}
+input, select { height: 44px; }
+input, textarea { width: 100%; }
+textarea { display: block; min-height: 120px; resize: vertical; font-size: 13px; line-height: 1.5; }
+.option-details { min-width: 0; margin-top: 14px; }
+.option-details[open] summary { margin-bottom: 12px; }
+.button-row { margin-top: 16px; }
+.button { min-height: 44px; max-width: 100%; padding: 8px 16px; border: 1px solid transparent; border-radius: var(--pd-radius-control); font-weight: 600; cursor: pointer; }
+.button-primary { background: var(--pd-accent); color: var(--pd-surface); }
+.button-primary:hover:not(:disabled) { background: var(--pd-accent-strong); }
+.button-quiet { border-color: var(--pd-border); background: var(--pd-surface); color: var(--pd-ink); }
+.button:disabled { opacity: .55; cursor: default; }
+.flow-status { margin-top: 10px; color: var(--pd-muted); font-size: 14px; overflow-wrap: anywhere; }
+.flow-status:empty { display: none; }
+.flow-status.good { color: var(--pd-success); }
+.flow-status.bad { color: var(--pd-danger); }
+.flow-status.warn { color: var(--pd-warning); }
+#options-help, #cancel-ceremony, .session-card, .page-footer { margin-top: 14px; }
+.session-card[open] summary { margin-bottom: 8px; }
+.credential-list { margin-block: 12px; padding-left: 24px; overflow-wrap: anywhere; }
+.page-footer { color: var(--pd-muted); font-size: 14px; }
+
+@media (max-width: 660px) {
+  .page-shell { width: calc(100% - 32px); }
+  .workbench-grid { grid-template-columns: minmax(0, 1fr); }
+  .ceremony-settings { grid-template-columns: auto minmax(0, 1fr); }
+  .ceremony-settings > div { grid-column: 1 / -1; }
+  .flow-card, .session-card { padding: 16px; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.option-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+.option-grid, .option-pair { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.option-pair { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; }
+.option-group { min-width: 0; padding-block: 9px; border-top: 1px solid var(--pd-border); }
+.option-details .option-group > summary { margin: 0; }
+.option-group[open] > summary { margin-bottom: 10px; }
+.option-details .option-group[open] > summary { margin-bottom: 10px; }
+.option-group :is(.option-grid, .option-pair, select, textarea) + :is(.option-grid, .option-pair, label, .card-copy),
+.option-picker > .card-copy { margin-top: 10px; }
+.option-picker > .option-group:first-of-type { margin-top: 12px; }
+.option-grid select, .option-pair select, .extension-fields select { width: 100%; text-overflow: ellipsis; }
+.option-group textarea { min-height: 0; }
+.extension-fields select + label { margin-top: 10px; }
+.option-group pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--pd-ink); font: 13px/1.5 var(--pd-font-mono); }
+.option-picker :disabled { color: var(--pd-muted); opacity: 1; }
+.option-details > .card-copy:last-child { margin-top: 4px; }
+textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--pd-danger); }
+
+@media (max-width: 400px) {
+  .option-grid, .option-pair { grid-template-columns: minmax(0, 1fr); }
+}

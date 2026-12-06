@@ -1,0 +1,21 @@
+{
+  "name": "protocoldev",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "protocols/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@protocoldev/poppy",
+    "dev:worker": "npm run dev:worker --workspace=@protocoldev/poppy",
+    "build": "npm run site:build && npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:watch": "npm run test:watch --workspace=@protocoldev/poppy",
+    "deploy": "npm run deploy --workspace=@protocoldev/poppy",
+    "deploy:poppy": "npm run deploy --workspace=@protocoldev/poppy",
+    "deploy:site": "npm run site:build && wrangler pages deploy site/dist --project-name protocoldev --branch main",
+    "dev:site": "npm run site:catalog && python3 -m http.server 8000 --directory site",
+    "site:catalog": "node site/scripts/generate-protocols.mjs && node site/scripts/prepare-brand.mjs",
+    "site:build": "npm run site:catalog && node site/scripts/build.mjs"
+  }
+}

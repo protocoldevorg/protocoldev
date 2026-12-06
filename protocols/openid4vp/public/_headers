@@ -1,0 +1,7 @@
+/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Permissions-Policy: digital-credentials-get=(self), digital-credentials-create=(), camera=(), microphone=(), geolocation=(), publickey-credentials-get=(), publickey-credentials-create=()
+  Cache-Control: no-store, no-transform

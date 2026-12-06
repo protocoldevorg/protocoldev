@@ -1,0 +1,45 @@
+{
+  "name": "@protocoldev/a2a",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs a2a protocols/a2a/public",
+    "predev": "npm run prepare:brand",
+    "dev": "vite",
+    "prebuild": "npm run prepare:brand",
+    "test": "node --test tests/*.test.ts",
+    "build": "vite build && tsc --noEmit",
+    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict",
+    "test:browser": "node scripts/verify-browser.mjs"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "wrangler": "^4.20.0"
+  },
+  "protocoldev": {
+    "title": "A2A Endpoint Inspector",
+    "protocol": "A2A v1.0.1",
+    "standard": "A2A",
+    "summary": "Discover A2A agents, send editable JSON-RPC or HTTP+JSON requests, and inspect real HTTP responses, SSE events, and task state.",
+    "area": "Agents & tools",
+    "status": "Live",
+    "order": 4,
+    "url": "https://a2a.protocoldev.org/",
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-a2a",
+      "config": "wrangler.toml"
+    }
+  }
+}

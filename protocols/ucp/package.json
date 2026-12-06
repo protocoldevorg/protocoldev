@@ -1,0 +1,47 @@
+{
+  "name": "@protocoldev/ucp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs ucp protocols/ucp/public",
+    "prepare:schemas": "node scripts/compile-schemas.mjs",
+    "predev": "npm run prepare:schemas && npm run prepare:brand",
+    "dev": "vite --host 127.0.0.1 --port 4173",
+    "prebuild": "npm run prepare:schemas && npm run prepare:brand",
+    "build": "vite build",
+    "start": "wrangler dev --config wrangler.toml --no-infer-origin-from-routes",
+    "pretest": "npm run prepare:schemas",
+    "test": "node --test",
+    "package:release": "npm run build && node scripts/package-release.mjs",
+    "test:browser": "node scripts/verify-browser.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "^0.25.12",
+    "playwright-core": "^1.65.2",
+    "vite": "6.4.6",
+    "wrangler": "^4.20.0"
+  },
+  "protocoldev": {
+    "title": "Universal Commerce Protocol",
+    "protocol": "UCP v2026-08-25",
+    "standard": "UCP",
+    "summary": "Inspect real merchant profiles, compare declared capability versions, and validate UCP JSON.",
+    "area": "Commerce & payments",
+    "status": "Live",
+    "order": 3,
+    "url": "https://ucp.protocoldev.org/",
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-ucp-workbench",
+      "config": "wrangler.toml"
+    }
+  }
+}

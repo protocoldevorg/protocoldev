@@ -1,0 +1,42 @@
+{
+  "name": "@protocoldev/openid4vp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs openid4vp protocols/openid4vp/public",
+    "prepare:licenses": "node scripts/prepare-licenses.mjs",
+    "predev": "npm run prepare:brand && npm run prepare:licenses",
+    "prebuild": "npm run prepare:brand && npm run prepare:licenses",
+    "dev": "vite --host 127.0.0.1 --port 4177",
+    "build": "vite build",
+    "test": "node --test",
+    "test:browser": "node scripts/verify-browser.mjs",
+    "test:signed-wallet": "node scripts/verify-signed-wallet.mjs",
+    "test:cross-device": "node scripts/verify-cross-device.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "vite": "^6.3.5"
+  },
+  "protocoldev": {
+    "title": "OpenID4VP",
+    "protocol": "OpenID for Verifiable Presentations 1.0",
+    "standard": "OpenID4VP",
+    "summary": "Build editable DCQL requests, inspect signed verifier requests, and verify supported wallet presentations locally.",
+    "area": "Identity & credentials",
+    "status": "In development",
+    "order": 8,
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-openid4vp",
+      "config": "wrangler.toml"
+    }
+  },
+  "dependencies": {
+    "@openeudi/openid4vp": "0.21.1",
+    "jose": "6.2.19",
+    "qrcode": "1.5.4"
+  }
+}

@@ -1,0 +1,49 @@
+name: Deploy ProtocolDev site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'packages/brand/**'
+      - 'protocols/**/package.json'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-protocoldev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish protocoldev.org
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: site-production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Confirm site deploy command exists
+        run: |
+          node -e "if (!require('./package.json').scripts?.['deploy:site']) { console.error('The root Pages site is not ready to deploy: package.json must define deploy:site.'); process.exit(1); }"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy Pages site
+        run: npm run deploy:site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

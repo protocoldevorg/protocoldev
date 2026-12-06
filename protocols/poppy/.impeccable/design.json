@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T21:34:55Z",
+  "title": "Design System: Poppy Lab",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Mineral Paper",
+        "canonical": "#f2f4f0",
+        "tonalRamp": ["#202923", "#303a33", "#465149", "#707c73", "#a7b1a8", "#cdd5ce", "#e3e7e1", "#f2f4f0"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "#fffefa",
+        "tonalRamp": ["#303a33", "#465149", "#707c73", "#a7b1a8", "#cdd5ce", "#e3e7e1", "#f2f4f0", "#fffefa"]
+      },
+      "forest-ink": {
+        "role": "neutral",
+        "displayName": "Forest Ink",
+        "canonical": "#202923",
+        "tonalRamp": ["#111712", "#202923", "#303a33", "#465149", "#56635a", "#707c73", "#a7b1a8", "#d5ddd6"]
+      },
+      "muted-olive": {
+        "role": "neutral",
+        "displayName": "Muted Olive",
+        "canonical": "#56635a",
+        "tonalRamp": ["#202923", "#303a33", "#465149", "#56635a", "#707c73", "#a7b1a8", "#cdd5ce", "#e3e7e1"]
+      },
+      "quiet-border": {
+        "role": "neutral",
+        "displayName": "Quiet Border",
+        "canonical": "#d5ddd6",
+        "tonalRamp": ["#202923", "#303a33", "#465149", "#707c73", "#a7b1a8", "#cdd5ce", "#d5ddd6", "#f2f4f0"]
+      },
+      "poppy-red": {
+        "role": "primary",
+        "displayName": "Poppy Signal",
+        "canonical": "#b53f35",
+        "tonalRamp": ["#351512", "#57201b", "#792b25", "#9b3730", "#b53f35", "#c85f55", "#df958d", "#f8e9e7"]
+      },
+      "forest-green": {
+        "role": "secondary",
+        "displayName": "Forest Green",
+        "canonical": "#28533c",
+        "tonalRamp": ["#13271c", "#1b3828", "#234934", "#28533c", "#477652", "#6c9677", "#a6bea9", "#e7efe8"]
+      },
+      "caution-amber": {
+        "role": "tertiary",
+        "displayName": "Caution Amber",
+        "canonical": "#e9a32e",
+        "tonalRamp": ["#39280b", "#624511", "#8c621c", "#b67f26", "#d9982b", "#e9a32e", "#f0c36f", "#fbf0d9"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Workspace Display",
+        "purpose": "Responsive workspace titles; confident without adding a second typeface."
+      },
+      "display-compact": {
+        "displayName": "Compact Workspace Display",
+        "purpose": "Narrow viewport title size to preserve hierarchy without crowding the form."
+      },
+      "body": {
+        "displayName": "Interface Body",
+        "purpose": "Readable instructions, form values, and explanatory text."
+      },
+      "compact": {
+        "displayName": "Compact Body",
+        "purpose": "Supporting descriptions and compact mobile explanatory text."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Developer actions and compact section headings."
+      },
+      "label": {
+        "displayName": "Control Label",
+        "purpose": "Navigation, buttons, and compact section headings."
+      },
+      "metadata": {
+        "displayName": "Trace Metadata",
+        "purpose": "Short timestamps and secondary protocol details."
+      },
+      "micro": {
+        "displayName": "Trace Status",
+        "purpose": "Sparse status labels in dense traces; never primary instructions."
+      },
+      "code": {
+        "displayName": "Protocol Data",
+        "purpose": "Endpoints, identifiers, and machine-readable payloads."
+      }
+    },
+    "shadows": [
+      {
+        "name": "url-search",
+        "value": "0 7px 20px rgb(28 40 32 / 7%)",
+        "purpose": "Separate the primary URL search from the page canvas without lifting every surface."
+      },
+      {
+        "name": "url-search-focus",
+        "value": "0 0 0 3px rgb(181 63 53 / 16%), 0 7px 20px rgb(28 40 32 / 7%)",
+        "purpose": "Show keyboard and pointer focus on the primary URL entry."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-feedback",
+        "value": "150ms ease",
+        "purpose": "Quick hover, active, and focus feedback on controls."
+      },
+      {
+        "name": "surface-transition",
+        "value": "160ms ease",
+        "purpose": "Quiet border and surface color transitions."
+      },
+      {
+        "name": "workspace-entry",
+        "value": "420ms cubic-bezier(0.2, 0.75, 0.25, 1)",
+        "purpose": "A single short workspace entrance; disabled when reduced motion is preferred."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "639px" },
+      { "name": "tablet", "value": "1023px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action for submitting a URL or confirming a protocol step.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Discover site</button>",
+      "css": ".ds-button-primary { min-height: 48px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--poppy-action); color: #fffefa; font: 600 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; transition: transform 150ms ease, background-color 160ms ease; } .ds-button-primary:hover { transform: translateY(-1px); background: var(--poppy-action-hover); } .ds-button-primary:focus-visible { outline: 2px solid var(--poppy-accent); outline-offset: 3px; } .ds-button-primary:active { transform: translateY(0) scale(.985); }"
+    },
+    {
+      "name": "URL Search Field",
+      "kind": "input",
+      "refersTo": "input-url",
+      "description": "The first and most prominent entry point for a site inspection.",
+      "html": "<label class=\"ds-search\" for=\"ds-url\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"7\"></circle><path d=\"m16 16 4 4\"></path></svg><input id=\"ds-url\" type=\"url\" placeholder=\"Enter a URL to inspect its sign-in options, APIs, and agent tools\"><button type=\"button\">Discover site</button></label>",
+      "css": ".ds-search { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px; border: 1px solid #bbc5bd; border-radius: 9px; background: #fffefa; box-shadow: 0 7px 20px rgb(28 40 32 / 7%); } .ds-search svg { width: 19px; height: 19px; margin-left: 9px; fill: none; stroke: #66746b; stroke-width: 1.8; } .ds-search input { min-width: 0; height: 48px; padding: 0 5px; border: 0; background: transparent; color: var(--poppy-ink); font: 400 16px/1.5 'IBM Plex Sans', system-ui, sans-serif; } .ds-search input::placeholder { color: #59665d; opacity: 1; } .ds-search:focus-within { border-color: var(--poppy-accent); box-shadow: 0 0 0 3px rgb(181 63 53 / 16%), 0 7px 20px rgb(28 40 32 / 7%); } .ds-search button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--poppy-action); color: #fffefa; font: 600 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; } @media (max-width: 639px) { .ds-search { grid-template-columns: auto minmax(0, 1fr); } .ds-search button { grid-column: 1 / -1; width: 100%; } }"
+    },
+    {
+      "name": "Workspace Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Compact, right-aligned workspaces on a forest-ink header.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"#playground\" aria-current=\"page\">Playground</a><a href=\"#validator\">Validator</a><a href=\"#builder\">Manifest builder</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: stretch; gap: 3px; min-height: 68px; background: #202923; } .ds-nav a { position: relative; display: inline-flex; align-items: center; padding: 0 13px; color: #b2bdb4; font: 550 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; text-decoration: none; transition: color 160ms ease, background-color 160ms ease; } .ds-nav a:hover { color: #fffefa; background: rgb(255 255 255 / 7%); } .ds-nav a[aria-current='page'] { color: #fffefa; } .ds-nav a[aria-current='page']::after { position: absolute; right: 11px; bottom: 0; left: 11px; height: 3px; border-radius: 3px 3px 0 0; background: #e65c4e; content: ''; }"
+    },
+    {
+      "name": "Developer Entry",
+      "kind": "card",
+      "refersTo": "developer-entry",
+      "description": "An open, low-emphasis row that routes developers to validation or manifest creation.",
+      "html": "<button class=\"ds-entry\" type=\"button\"><span><strong>Validate a protocol</strong><small>Check a site, token, or discovery document.</small></span><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14m-6-6 6 6-6 6\"></path></svg></button>",
+      "css": ".ds-entry { display: flex; width: 100%; min-height: 76px; align-items: center; gap: 16px; padding: 16px 4px; border: 0; border-bottom: 1px solid var(--poppy-line); background: transparent; color: var(--poppy-ink); text-align: left; cursor: pointer; transition: background-color 160ms ease, transform 160ms ease; } .ds-entry:hover { transform: translateY(-2px); background: rgb(181 63 53 / 4%); } .ds-entry span { display: grid; gap: 4px; } .ds-entry strong { font: 600 15px/1.4 'IBM Plex Sans', system-ui, sans-serif; } .ds-entry small { color: var(--poppy-muted); font: 400 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; } .ds-entry svg { width: 16px; height: 16px; margin-left: auto; fill: none; stroke: #68756c; stroke-width: 1.8; transition: transform 160ms ease, color 160ms ease; } .ds-entry:hover svg { transform: translateX(2px); stroke: var(--poppy-action); } .ds-entry:focus-visible { outline: 3px solid rgb(181 63 53 / 24%); outline-offset: 2px; }"
+    },
+    {
+      "name": "Protocol Route",
+      "kind": "custom",
+      "refersTo": "protocol-route",
+      "description": "A three-step map of discovery, sign-in, and capabilities that previews the inspection sequence.",
+      "html": "<ol class=\"ds-route\"><li><span class=\"ds-node\"></span><strong>Discovery</strong><code>/.well-known/poppy.json</code></li><li><span class=\"ds-node\"></span><strong>Sign-in</strong><code>OAuth metadata · JWKS</code></li><li><span class=\"ds-node\"></span><strong>Capabilities</strong><code>OpenAPI · MCP · agent</code></li></ol>",
+      "css": ".ds-route { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 36px 8px 0; padding: 0; list-style: none; } .ds-route::before { position: absolute; top: 5px; right: 0; left: 0; height: 1px; background: #c8d1ca; content: ''; } .ds-route li { position: relative; display: grid; justify-items: start; gap: 4px; min-width: 0; padding-top: 19px; color: var(--poppy-ink); font: 600 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; } .ds-node { position: absolute; top: 0; left: 0; width: 11px; height: 11px; border: 3px solid #f2f4f0; border-radius: 50%; background: var(--poppy-action); box-shadow: 0 0 0 1px var(--poppy-action); } .ds-route code { overflow: hidden; color: var(--poppy-muted); font: 400 12px/1.5 SFMono-Regular, Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; } @media (max-width: 639px) { .ds-route { grid-template-columns: 1fr; gap: 14px; margin-top: 28px; } .ds-route::before { top: 4px; right: auto; bottom: 4px; left: 5px; width: 1px; height: auto; } .ds-route li { min-height: 21px; padding: 0 0 0 23px; } .ds-node { top: 3px; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Protocol Field Guide",
+    "overview": "Poppy Lab makes a web protocol legible. The interface should feel like a precise instrument for following a site's discovery, sign-in, and capability trail: calm enough for careful reading, direct enough for quick checks, and unmistakably a developer tool. The visual identity pairs a mineral paper canvas and forest ink with a small, deliberate Poppy-red signal. IBM Plex Sans carries both the utility and the editorial headline; monospace is reserved for endpoints and protocol data. The connected discovery route is the signature: it turns the protocol sequence into a compact, scannable map rather than another generic dashboard card.",
+    "keyCharacteristics": [
+      "Mineral paper, forest ink, and a restrained Poppy-red action color.",
+      "A self-hosted IBM Plex Sans family, with monospace for machine-readable values.",
+      "Flat, open layouts with a connected protocol route as the defining motif."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Rarity Rule",
+        "body": "Keep the primary red concentrated on actions, focus, and the protocol route. It should not become a general-purpose decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Sans Rule",
+        "body": "Use IBM Plex Sans for the interface; use monospace only when the content itself is machine-readable.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Keep surfaces flat at rest; reserve shadow for the URL search and use state changes for interaction feedback.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put the target URL at the center of the playground's first view.",
+      "Do show discovery, sign-in, and capabilities as a clear protocol sequence.",
+      "Do use the self-hosted font files and the variable weight axis for real hierarchy.",
+      "Do keep success, warning, and error states distinct in tone and text as well as color.",
+      "Do honor visible keyboard focus and reduced-motion preferences."
+    ],
+    "donts": [
+      "Don't add a second decorative logo beside the Poppy Lab wordmark.",
+      "Don't turn every section into a nested card or status-chip cluster.",
+      "Don't use gradients, decorative illustrations, or extra accent colors to fill empty space.",
+      "Don't animate protocol payloads or delay access to results."
+    ]
+  }
+}

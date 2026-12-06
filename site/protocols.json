@@ -1,0 +1,75 @@
+{
+  "generated_from": "protocols/*/package.json",
+  "protocols": [
+    {
+      "id": "poppy",
+      "title": "Poppy Lab",
+      "protocol": "Personal Agent Protocol",
+      "standard": "PAP",
+      "summary": "Discover real Personal Agent Protocol services, validate published manifests, and inspect OpenAPI and MCP endpoints from your browser.",
+      "area": "Agent protocols",
+      "status": "Live",
+      "url": "https://poppy.protocoldev.org/"
+    },
+    {
+      "id": "oauth-oidc",
+      "title": "OAuth & OpenID Connect",
+      "protocol": "OAuth 2.0 and OpenID Connect",
+      "standard": "OAuth / OIDC",
+      "summary": "Inspect real issuer metadata and signing keys, verify ID tokens, and exercise authorization code with PKCE in the browser.",
+      "area": "Identity & credentials",
+      "status": "Live",
+      "url": "https://oauth.protocoldev.org/"
+    },
+    {
+      "id": "ucp",
+      "title": "Universal Commerce Protocol",
+      "protocol": "UCP v2026-08-25",
+      "standard": "UCP",
+      "summary": "Inspect real merchant profiles, compare declared capability versions, and validate UCP JSON.",
+      "area": "Commerce & payments",
+      "status": "Live",
+      "url": "https://ucp.protocoldev.org/"
+    },
+    {
+      "id": "a2a",
+      "title": "A2A Endpoint Inspector",
+      "protocol": "A2A v1.0.1",
+      "standard": "A2A",
+      "summary": "Discover A2A agents, send editable JSON-RPC or HTTP+JSON requests, and inspect real HTTP responses, SSE events, and task state.",
+      "area": "Agents & tools",
+      "status": "Live",
+      "url": "https://a2a.protocoldev.org/"
+    },
+    {
+      "id": "webauthn",
+      "title": "WebAuthn / Passkeys",
+      "protocol": "W3C Web Authentication (WebAuthn)",
+      "standard": "WebAuthn",
+      "summary": "Run browser registration and authentication ceremonies, then inspect challenge, origin, RP ID, authenticator, and signature checks.",
+      "area": "Identity & credentials",
+      "status": "Live",
+      "url": "https://webauthn.protocoldev.org/"
+    },
+    {
+      "id": "ap2",
+      "title": "AP2 Artifact Inspector",
+      "protocol": "AP2 v0.2.0",
+      "standard": "AP2",
+      "summary": "Inspect real AP2 artifacts, validate signatures and mandate bindings, and prepare editable unsigned mandate claims.",
+      "area": "Commerce & payments",
+      "status": "Live",
+      "url": "https://ap2.protocoldev.org/"
+    },
+    {
+      "id": "openid4vci",
+      "title": "OpenID4VCI",
+      "protocol": "OpenID for Verifiable Credential Issuance 1.0",
+      "standard": "OpenID4VCI",
+      "summary": "Inspect real issuer metadata and credential offers, build wallet requests, and examine issuer responses.",
+      "area": "Identity & credentials",
+      "status": "Live",
+      "url": "https://openid4vci.protocoldev.org/"
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+@import "./tokens.css";
+
+.pd-global-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  border-bottom: 1px solid var(--pd-border);
+  background: var(--pd-canvas);
+}
+
+.pd-global-header-inner {
+  display: flex;
+  width: min(100% - 48px, 1500px);
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto;
+}
+
+.pd-global-header-nav {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(18px, 3vw, 48px);
+}
+
+.pd-global-header-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--pd-ink);
+  font: 600 15px/1.2 var(--pd-font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pd-global-header-link:hover {
+  color: var(--pd-accent-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--pd-accent);
+  text-underline-offset: 5px;
+}
+
+.pd-workbench-identity {
+  display: inline-flex;
+  min-width: 0;
+  flex: none;
+  align-items: center;
+  gap: 13px;
+}
+
+.pd-platform-home {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--pd-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pd-platform-home:hover { opacity: .82; }
+
+.pd-wordmark {
+  font: 700 25px/1 var(--pd-font-sans);
+  letter-spacing: -.075em;
+}
+
+.pd-wordmark-slash { padding: 0 2px; color: var(--pd-accent); }
+
+.pd-workbench-label {
+  overflow: hidden;
+  max-width: 27vw;
+  padding-left: 13px;
+  border-left: 1px solid var(--pd-border);
+  color: var(--pd-ink-soft);
+  font: 600 13px/1.25 var(--pd-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-directory-link {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  color: var(--pd-ink-soft);
+  border-bottom: 1px solid var(--pd-border);
+  font: 600 12px/1 var(--pd-font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pd-directory-link:hover { color: var(--pd-accent-strong); border-color: var(--pd-accent); }
+
+@media (max-width: 600px) {
+  .pd-global-header-inner {
+    width: calc(100% - 32px);
+    min-height: 68px;
+    gap: 10px;
+  }
+  .pd-global-header-nav { gap: 14px; }
+  .pd-global-header-link { min-height: 32px; font-size: 13px; }
+  .pd-workbench-identity { gap: 8px; }
+  .pd-wordmark { font-size: 22px; }
+  .pd-workbench-label { max-width: 26vw; padding-left: 8px; font-size: 11px; }
+  .pd-directory-link { min-height: 30px; font-size: 11px; }
+}
+
+@media (max-width: 380px) {
+  .pd-global-header-inner { width: calc(100% - 24px); gap: 8px; }
+  .pd-global-header-nav { gap: 12px; }
+  .pd-global-header-nav .pd-global-header-link:not(:first-child) { display: none; }
+  .pd-workbench-identity { gap: 6px; }
+  .pd-wordmark { font-size: 20px; }
+  .pd-workbench-label { max-width: 25vw; padding-left: 6px; font-size: 10px; }
+}
+
+.pd-header-glass,
+.pd-workbench-page .pd-global-header {
+  background: var(--pd-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.pd-silk-canvas {
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 69% 37%, color-mix(in srgb, var(--pd-silk-saffron) 55%, transparent), transparent 47%),
+    radial-gradient(ellipse at 92% 33%, color-mix(in srgb, var(--pd-silk-orchid) 47%, transparent), transparent 51%),
+    radial-gradient(ellipse at 60% 5%, color-mix(in srgb, var(--pd-silk-pearl) 68%, transparent), transparent 49%),
+    radial-gradient(ellipse at 91% 77%, color-mix(in srgb, var(--pd-silk-iris) 48%, transparent), transparent 47%),
+    radial-gradient(ellipse at 79% 55%, color-mix(in srgb, var(--pd-silk-coral) 36%, transparent), transparent 56%);
+}
+.pd-silk-canvas.pd-silk-ready { background: transparent; }
+
+.pd-workbench-page { position: relative; isolation: isolate; }
+.pd-workbench-page > .pd-silk-canvas {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  width: 100%;
+  height: clamp(230px, 30vw, 400px);
+  opacity: .78;
+  mask-image: linear-gradient(to bottom, #000 28%, transparent 100%);
+}
+.pd-workbench-page::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(230px, 30vw, 400px);
+  pointer-events: none;
+  background: linear-gradient(101deg, var(--pd-canvas), color-mix(in srgb, var(--pd-canvas) 86%, transparent) 29%, transparent 77%);
+  mask-image: linear-gradient(to bottom, #000 28%, transparent 100%);
+  content: "";
+}
+
+.pd-workbench-page h1 { font-weight: 650; letter-spacing: -.047em; }
+.pd-workbench-page h1 em { color: var(--pd-accent-strong); font: inherit; }
+
+.pd-workbench-page .pd-silk-panel {
+  background: var(--pd-glass-surface);
+  border-color: var(--pd-hairline);
+  box-shadow: 0 8px 30px rgba(32, 41, 35, .055);
+}
+
+/* Let the hero silk language continue into interactive cards. */
+.pd-silk-panel {
+  position: relative;
+  isolation: isolate;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.pd-silk-panel::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 5%, color-mix(in srgb, var(--pd-silk-pearl) 22%, transparent), transparent 46%),
+    radial-gradient(ellipse at 90% 8%, color-mix(in srgb, var(--pd-silk-saffron) 22%, transparent), transparent 45%),
+    radial-gradient(ellipse at 82% 100%, color-mix(in srgb, var(--pd-silk-orchid) 18%, transparent), transparent 50%),
+    radial-gradient(ellipse at 30% 100%, color-mix(in srgb, var(--pd-silk-coral) 14%, transparent), transparent 48%);
+  opacity: .28;
+  content: "";
+  transition: opacity 220ms ease;
+}
+
+.pd-silk-panel:hover,
+.pd-silk-panel:focus-within {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--pd-accent) 36%, var(--pd-border));
+  box-shadow: 0 12px 34px rgba(32, 41, 35, .09);
+}
+
+.pd-silk-panel:hover::before,
+.pd-silk-panel:focus-within::before {
+  opacity: .72;
+  animation: pd-silk-surface-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes pd-silk-surface-drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 1%, 0) scale(1.035); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-silk-panel,
+  .pd-silk-panel::before { transition: none; animation: none !important; }
+  .pd-silk-panel:hover,
+  .pd-silk-panel:focus-within { transform: none; }
+}
+
+@media (max-width: 600px) {
+  .pd-workbench-page > .pd-silk-canvas { opacity: .57; }
+  .pd-workbench-page::after {
+    background: linear-gradient(105deg, var(--pd-canvas), color-mix(in srgb, var(--pd-canvas) 61%, transparent) 56%, transparent);
+  }
+}

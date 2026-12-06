@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f2f4f0" />
+  <meta name="description" content="Inspect OpenID4VP verifier requests, build DCQL queries, and request a presentation from a compatible digital wallet." />
+  <title>OpenID4VP · ProtocolDev</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body class="pd-workbench-page">
+  <canvas class="pd-silk-canvas" data-pd-silk="workbench" aria-hidden="true"></canvas>
+  <header class="pd-global-header">
+    <div class="pd-global-header-inner">
+      <div class="pd-workbench-identity">
+        <a class="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home"><span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span></a>
+        <span class="pd-workbench-label">OpenID4VP</span>
+      </div>
+      <nav class="pd-global-header-nav" aria-label="Platform navigation">
+        <a class="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">OpenID for Verifiable Presentations 1.0</p>
+      <h1>Inspect a request.<br /><em>Ask a real wallet.</em></h1>
+      <p>Build a Digital Credentials Query Language (DCQL) request, inspect one from your verifier, or ask a compatible wallet to present a credential.</p>
+      <nav class="reference-links" aria-label="Specifications">
+        <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html">OpenID4VP 1.0</a>
+        <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-6">DCQL</a>
+        <a href="https://www.w3.org/TR/digital-credentials/">Digital Credentials API</a>
+        <a href="https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html">High Assurance profile</a>
+      </nav>
+    </section>
+    <div class="workbench">
+      <section class="panel pd-silk-panel" aria-labelledby="request-heading">
+        <h2 id="request-heading">Presentation request</h2>
+        <p>Paste authorization JSON, a wallet URI, or a signed or multisigned Request Object.</p>
+        <form id="builder">
+          <details>
+            <summary>Build a credential query</summary>
+            <p>Add one or more credential queries. Each query ID identifies the corresponding presentations in the wallet response.</p>
+            <div class="field-grid">
+              <label>Credential format <select id="format"></select></label>
+              <label>Query ID <input id="query-id" value="credential" spellcheck="false" /></label>
+            </div>
+            <label id="type-label" for="type-value">Document type</label>
+            <input id="type-value" list="document-types" spellcheck="false" />
+            <datalist id="document-types"></datalist>
+            <p id="type-help" class="hint"></p>
+            <label id="claim-label" for="claim-paths">Claim paths</label>
+            <textarea id="claim-paths" class="code" rows="3" spellcheck="false" aria-describedby="claim-help"></textarea>
+            <p id="claim-help" class="hint">JSON array of claim paths. Add claim IDs and value constraints in the request JSON.</p>
+            <div id="claim-presets" class="actions">
+              <label class="inline" for="mdl-claim">Mobile ID claim</label>
+              <select id="mdl-claim"></select>
+              <button type="button" id="add-claim">Add claim path</button>
+            </div>
+            <div class="checks">
+              <label><input type="checkbox" id="holder-binding" checked /> Require cryptographic holder binding</label>
+              <label><input type="checkbox" id="multiple" /> Accept multiple presentations</label>
+            </div>
+            <div class="actions">
+              <button type="submit">Add credential query</button>
+              <button type="button" id="age-request">Add an age check</button>
+            </div>
+            <p class="hint">Use raw JSON for claim sets, credential sets, trust authorities, client metadata, and other request parameters.</p>
+          </details>
+        </form>
+        <label for="request-input">Request input</label>
+        <textarea id="request-input" class="code" rows="14" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{"response_type": "vp_token", ...}'></textarea>
+        <div class="actions">
+          <button id="inspect" type="button">Inspect request</button>
+          <button id="new-nonce" type="button">New nonce</button>
+        </div>
+        <details>
+          <summary>Encrypt the wallet response</summary>
+          <p class="hint">Add an ECDH-ES public key to editable JSON. Its fresh private key stays in this tab. For signed requests, use the encryption configuration provided by your verifier.</p>
+          <label for="content-encryption">Content encryption</label>
+          <select id="content-encryption"><option>A128GCM</option><option>A256GCM</option></select>
+          <button id="prepare-encryption" type="button">Generate ephemeral encryption key</button>
+        </details>
+        <p id="request-status" class="status" role="status" hidden></p>
+        <details id="parsed-request" hidden>
+          <summary>Parsed request and findings</summary>
+          <ul id="findings"></ul>
+          <pre id="parsed-data" class="code"></pre>
+        </details>
+      </section>
+      <section class="panel" aria-labelledby="wallet-heading">
+        <h2 id="wallet-heading">Wallet response</h2>
+        <p>Open a compatible wallet with unsigned JSON or a signed request for this origin. The browser handles wallet selection and consent.</p>
+        <p class="hint">This browser flow keeps credential data in the tab. Use Clear to discard the request and response.</p>
+        <div class="actions">
+          <button id="request-wallet" class="primary" type="button">Request from wallet</button>
+          <button id="cancel-wallet" type="button" hidden>Cancel request</button>
+          <button id="clear" type="button">Clear</button>
+        </div>
+        <p id="wallet-support" class="hint"></p>
+        <details id="cross-device">
+          <summary>Request from another device</summary>
+          <p>Use a wallet that accepts unsigned OpenID4VP links and encrypted <code>direct_post.jwt</code> responses. Use a test credential and share the link only with your test wallet.</p>
+          <p class="hint">The encrypted response is available for up to five minutes. Its decryption key stays in this tab. Start a new link to apply edits to the request.</p>
+          <label for="wallet-base">Wallet link or HTTPS launch URL</label>
+          <input id="wallet-base" value="openid4vp://" spellcheck="false" autocomplete="off" />
+          <label for="cross-device-encryption">Wallet link content encryption</label>
+          <select id="cross-device-encryption"><option>A128GCM</option><option>A256GCM</option></select>
+          <div class="actions">
+            <button id="start-cross-device" type="button">Create wallet link</button>
+            <button id="stop-cross-device" type="button" hidden>Close receiver</button>
+          </div>
+          <div id="cross-device-link" hidden>
+            <canvas id="wallet-qr" class="wallet-qr" role="img" aria-label="QR code for this wallet request" hidden></canvas>
+            <label for="wallet-link">Authorization URI sent to the wallet</label>
+            <textarea id="wallet-link" class="code" rows="3" readonly spellcheck="false"></textarea>
+            <button id="copy-wallet-link" type="button">Copy wallet link</button>
+          </div>
+          <p id="cross-device-status" class="status" role="status" hidden></p>
+        </details>
+        <label for="response-input">Wallet response</label>
+        <textarea id="response-input" class="code" rows="14" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Wallet data will appear here. You can also paste JSON or a direct_post form body."></textarea>
+        <button id="inspect-response" type="button">Inspect response</button>
+        <p id="response-status" class="status" role="status" hidden></p>
+        <details id="parsed-response" hidden>
+          <summary>Parsed response JSON</summary>
+          <pre id="parsed-response-data" class="code"></pre>
+        </details>
+        <details>
+          <summary>Verify presentation proofs</summary>
+          <p class="hint">Check issuer signatures, holder binding, and DCQL for ISO mdoc and SD-JWT VC. Supply trust material obtained separately from the presentation. Revocation and credential status are outside these local checks.</p>
+          <label for="capture-origin">Verifier origin for a DC API capture</label>
+          <input id="capture-origin" type="text" autocomplete="off" spellcheck="false" />
+          <p class="hint">A response requested in this tab uses this page’s origin.</p>
+          <label for="capture-protocol">Browser protocol for a capture</label>
+          <select id="capture-protocol"><option value="openid4vp-v1-unsigned">Unsigned OpenID4VP</option><option value="openid4vp-v1-signed">Signed OpenID4VP</option><option value="openid4vp-v1-multisigned">Multisigned OpenID4VP</option></select>
+          <label for="issuer-trust">Issuer trust JSON</label>
+          <textarea id="issuer-trust" class="code" rows="4" spellcheck="false" autocomplete="off" placeholder='{"query_id":{"certificates":[],"jwks":[]}}'></textarea>
+          <details>
+            <summary>Add a trusted issuer certificate</summary>
+            <label for="trust-query-id">Credential query ID</label>
+            <input id="trust-query-id" type="text" autocomplete="off" spellcheck="false" placeholder="Use the ID in the request JSON" />
+            <label for="issuer-certificate">Issuer certificate PEM or base64 DER</label>
+            <textarea id="issuer-certificate" class="code" rows="3" spellcheck="false" autocomplete="off"></textarea>
+            <button id="add-certificate" type="button">Add certificate to trust JSON</button>
+          </details>
+          <details>
+            <summary>Decrypt a captured response</summary>
+            <label for="private-jwk">Test decryption JWK</label>
+            <textarea id="private-jwk" class="code" rows="4" spellcheck="false" autocomplete="off" placeholder="Optional when the workbench generated the request key."></textarea>
+            <p class="hint">Use a test key that matches the request. Keys and decrypted data stay in this tab.</p>
+            <button id="decrypt-response" type="button">Decrypt response</button>
+          </details>
+          <button id="verify-response" type="button">Verify presentation</button>
+          <p id="verification-status" class="status" role="status" hidden></p>
+          <pre id="verification-result" class="code" hidden></pre>
+        </details>
+      </section>
+    </div>
+    <footer class="reference-links" aria-label="Workbench information">
+      <a href="/licenses/openid4vp-dependencies.txt">Open source licenses</a>
+    </footer>
+  </main>
+  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="/brand/silk.js"></script>
+</body>
+</html>

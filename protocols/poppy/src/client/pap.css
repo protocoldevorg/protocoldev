@@ -1,0 +1,102 @@
+@import "../../../../packages/brand/workbench.css";
+
+.pap-shell { min-height: 100vh; color: var(--pd-ink); }
+.pap-main, .pap-footer { width: min(100% - 48px, 1184px); margin-inline: auto; }
+.pap-main { padding: clamp(32px, 5vw, 68px) 0 64px; }
+.pap-heading { max-width: 800px; margin-bottom: 24px; }
+.pap-kicker { margin: 0 0 10px; color: var(--pd-accent-strong); font-size: .9rem; font-weight: 700; }
+.pap-heading h1 { margin: 0; font-size: clamp(36px, 6vw, 64px); line-height: 1.08; letter-spacing: -.05em; font-weight: 700; }
+.pap-heading > p:last-child { max-width: 62ch; margin-top: 12px; color: var(--pd-ink-soft); font-size: 1.125rem; }
+.pap-tabs, .pap-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pap-tabs { margin-bottom: 16px; }
+.pap-actions { margin-top: 14px; }
+.pap-shell button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px;
+  border: 1px solid var(--pd-border); border-radius: var(--pd-radius-control);
+  color: var(--pd-ink); background: var(--pd-surface); font: inherit; font-weight: 650; cursor: pointer;
+}
+.pap-shell button:enabled:hover { border-color: var(--pd-accent-strong); }
+.pap-shell button:disabled { cursor: not-allowed; opacity: .58; }
+.pap-shell .pap-primary, .pap-tabs button[aria-pressed="true"] {
+  border-color: var(--pd-accent); color: var(--pd-surface); background: var(--pd-accent);
+}
+.pap-shell .pap-primary:enabled:hover, .pap-tabs button[aria-pressed="true"]:hover { background: var(--pd-accent-strong); }
+.pap-shell :focus-visible { outline: 3px solid var(--pd-accent); outline-offset: 3px; }
+.pap-card {
+  min-width: 0; padding: clamp(18px, 3vw, 30px); border: 1px solid var(--pd-border);
+  border-radius: var(--pd-radius-surface); background: var(--pd-surface);
+}
+.pap-card.pd-silk-panel { background: var(--pd-glass-surface); }
+.pap-card h2, .pap-card h3 { margin: 0; line-height: 1.15; letter-spacing: -.03em; font-weight: 700; }
+.pap-card h2 { margin-bottom: 14px; font-size: clamp(23px, 3vw, 28px); }
+.pap-card h3 { font-size: 21px; }
+.pap-card label { display: block; margin: 14px 0 6px; font-weight: 650; }
+.pap-input-row { display: flex; gap: 8px; }
+.pap-input-row input, .pap-code-input {
+  min-width: 0; padding: 10px 13px; border: 1px solid var(--pd-border); border-radius: var(--pd-radius-input);
+  background: var(--pd-surface); color: var(--pd-ink); font: inherit;
+}
+.pap-input-row input { flex: 1; }
+.pap-note, .pap-trace, .pap-transport-trace, .pap-catalog-summary { color: var(--pd-muted); font-size: .9375rem; line-height: 1.55; }
+.pap-card > .pap-note { margin-top: 8px; }
+.pap-shell code, .pap-shell pre, .pap-shell .pap-code-input { font-family: var(--pd-font-mono); overflow-wrap: anywhere; }
+.pap-trace { margin-top: 16px; }
+.pap-alert, .pap-validation {
+  margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--pd-danger);
+  background: var(--pd-danger-soft); color: var(--pd-danger); font-size: .9375rem;
+}
+.pap-validation.is-valid { border-color: var(--pd-success); background: var(--pd-success-soft); color: var(--pd-success); }
+.pap-validation ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; }
+.pap-validation li + li { margin-top: 5px; }
+.pap-shell .pap-text-button { min-height: auto; padding: 0; border: 0; color: inherit; background: transparent; text-decoration: underline; }
+.pap-result { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--pd-border); }
+.pap-result-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pap-result-title p { color: var(--pd-muted); }
+.pap-result-title .pap-version { margin-bottom: 5px; color: var(--pd-accent-strong); font-size: .875rem; font-weight: 650; }
+.pap-result-title h3 + p { margin-top: 4px; }
+.pap-result-title a, .pap-footer a { color: var(--pd-ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--pd-accent); text-underline-offset: 4px; }
+.pap-capabilities { margin: 14px 0; padding: 0; list-style: none; }
+.pap-capabilities li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--pd-border);
+}
+.pap-capabilities li > div { min-width: 0; }
+.pap-capabilities p { margin: 3px 0; }
+.pap-capabilities code { color: var(--pd-muted); font-size: .8125rem; }
+.pap-capabilities button { flex: none; }
+.pap-code-input { display: block; width: 100%; min-height: 280px; margin-top: 12px; resize: vertical; font-size: .875rem; }
+.pap-builder { min-height: 360px; }
+.pap-endpoint-result { background: var(--pd-surface); min-width: 0; margin-top: 16px; padding: clamp(12px, 2.5vw, 22px); border: 1px solid var(--pd-border); border-radius: var(--pd-radius-surface); }
+.pap-endpoint-result h3 { margin-top: 10px; }
+.pap-catalog-summary { margin: 6px 0 10px; }
+.pap-transport-trace { margin: 0; padding: 0; list-style: none; }
+.pap-transport-trace li + li { margin-top: 3px; }
+.pap-wire-list { margin: 12px 0; padding: 0; list-style: none; }
+.pap-wire-list > li { border-top: 1px solid var(--pd-border); }
+.pap-wire-list > li:last-child { border-bottom: 1px solid var(--pd-border); }
+.pap-wire-list > li > details > summary { padding: 10px 0; }
+.pap-wire-list p { margin: 0 0 8px; }
+.pap-shell summary { cursor: pointer; font-weight: 650; }
+.pap-wire-list code { font-size: .875rem; }
+.pap-wire-summary { margin-left: 10px; color: var(--pd-muted); font-weight: 500; }
+.pap-method {
+  display: inline-block; margin-right: 5px; padding: 1px 7px; border-radius: 4px;
+  background: var(--pd-success-soft); color: var(--pd-forest);
+  font: 700 .75rem/1.5 var(--pd-font-mono);
+}
+.pap-raw { margin: 12px 0; }
+.pap-raw pre {
+  max-height: 360px; max-width: 100%; margin: 6px 0 0; padding: 12px; overflow: auto;
+  white-space: pre-wrap; background: var(--pd-canvas); font-size: .8125rem;
+}
+.pap-footer { padding: 18px 0 28px; border-top: 1px solid var(--pd-border); font-size: .9rem; }
+.pap-footer a { display: inline-flex; align-items: center; gap: 6px; }
+.pap-footer svg { width: 16px; height: 16px; }
+
+@media (max-width: 620px) {
+  .pap-main, .pap-footer { width: calc(100% - 28px); }
+  .pap-heading > p:last-child { font-size: 1rem; }
+  .pap-input-row, .pap-result-title, .pap-capabilities li { align-items: stretch; flex-direction: column; }
+  .pap-capabilities button { align-self: start; }
+  .pap-wire-summary { display: block; margin: 3px 0; }
+}

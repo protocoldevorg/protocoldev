@@ -1,0 +1,47 @@
+{
+  "name": "@protocoldev/oauth-oidc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs oauth-oidc protocols/oauth-oidc/hosted/public",
+    "predev": "npm run prepare:brand",
+    "build": "vite build --mode hosted && tsc --noEmit",
+    "prebuild": "npm run prepare:brand",
+    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict",
+    "test": "vitest run",
+    "test:browser": "node scripts/verify-browser.mjs",
+    "package:release": "npm run build && node scripts/package-release.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.0.11",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4",
+    "wrangler": "^4.20.0"
+  },
+  "protocoldev": {
+    "title": "OAuth & OpenID Connect",
+    "protocol": "OAuth 2.0 and OpenID Connect",
+    "standard": "OAuth / OIDC",
+    "summary": "Inspect real issuer metadata and signing keys, verify ID tokens, and exercise authorization code with PKCE in the browser.",
+    "area": "Identity & credentials",
+    "status": "Live",
+    "url": "https://oauth.protocoldev.org/",
+    "order": 2,
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-oauth-oidc",
+      "config": "wrangler.toml"
+    }
+  }
+}

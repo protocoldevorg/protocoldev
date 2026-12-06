@@ -1,0 +1,55 @@
+{
+  "name": "@protocoldev/poppy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs poppy protocols/poppy/public/pap",
+    "predev": "npm run prepare:brand",
+    "dev": "vite",
+    "prebuild": "npm run prepare:brand",
+    "dev:worker": "wrangler dev --config wrangler.dev.toml --port 8787 --var PUBLIC_ORIGIN:http://localhost:8787",
+    "build": "vite build && tsc --noEmit",
+    "package:release": "npm run build && node scripts/package-release.mjs",
+    "test:browser": "node scripts/verify-browser.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict"
+  },
+  "dependencies": {
+    "hono": "^4.7.10",
+    "jose": "^6.0.11",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "playwright-core": "^1.65.2",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4",
+    "wrangler": "^4.20.0"
+  },
+  "protocoldev": {
+    "title": "Poppy Lab",
+    "protocol": "Personal Agent Protocol",
+    "standard": "PAP",
+    "summary": "Discover real Personal Agent Protocol services, validate published manifests, and inspect OpenAPI and MCP endpoints from your browser.",
+    "area": "Agent protocols",
+    "status": "Live",
+    "url": "https://poppy.protocoldev.org/",
+    "order": 1,
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-poppy-oidc",
+      "config": "wrangler.toml"
+    }
+  }
+}

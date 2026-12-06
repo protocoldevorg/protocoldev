@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Live sandboxes, validators, and wire-level inspectors for developers building, testing, and debugging protocols."
+    />
+    <meta name="theme-color" content="#f2f4f0" />
+    <title>ProtocolDev · Protocols are built to be implemented</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/assets/brand/silk.js"></script>
+    <script src="/protocols.js" defer></script>
+  </head>
+  <body>
+    <canvas id="silk-canvas" class="pd-silk-canvas" data-pd-silk="hero" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="pd-global-header pd-header-glass">
+      <div class="pd-global-header-inner">
+        <a class="pd-platform-home" href="#top" aria-label="ProtocolDev home">
+          <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
+        </a>
+        <nav class="pd-global-header-nav" aria-label="Main navigation">
+          <a class="pd-global-header-link" href="#protocols">Protocols</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero page-width" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Protocols are built to be <span class="hero-accent">implemented.</span></h1>
+          <p class="hero-lede">Run real protocol flows and inspect the results.</p>
+
+          <form class="hero-search-form" id="hero-search-form" role="search" aria-label="Quick protocol search">
+            <label class="sr-only" for="hero-search">Find a protocol</label>
+            <div class="hero-search-bar">
+              <span class="hero-search-icon" aria-hidden="true"></span>
+              <input
+                id="hero-search"
+                class="hero-search-input"
+                type="search"
+                placeholder="Search protocols"
+                autocomplete="off"
+              />
+              <kbd class="hero-kbd" id="hero-shortcut-hint" aria-hidden="true">⌘K</kbd>
+              <button class="hero-search-submit" type="submit">Search</button>
+            </div>
+          </form>
+
+          <a class="hero-browse" href="#protocols">Browse all protocols <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="protocols" aria-labelledby="catalog-title">
+        <div class="page-width">
+          <div class="catalog-heading">
+            <h2 id="catalog-title" tabindex="-1">Protocol workbenches</h2>
+            <p>Open any live workbench to run real protocol flows and inspect the results.</p>
+          </div>
+          <div class="protocol-directory protocol-directory-simple">
+            <aside id="protocol-index" class="protocol-index" aria-label="Standards index" hidden>
+              <label class="protocol-search-label" for="protocol-search">Find a standard or protocol</label>
+              <input
+                class="protocol-search"
+                id="protocol-search"
+                type="search"
+                placeholder="Name or acronym"
+                autocomplete="off"
+              />
+              <h3 class="protocol-index-heading" id="protocol-standard-heading">Browse standards</h3>
+              <nav id="protocol-standards" class="protocol-standards" aria-labelledby="protocol-standard-heading">
+                <button class="protocol-standard-filter is-active" type="button" data-standard="all" aria-pressed="true">
+                  <span>All standards</span>
+                  <span class="protocol-standard-count" id="protocol-total">…</span>
+                </button>
+              </nav>
+            </aside>
+            <div class="protocol-results">
+              <p class="protocol-count" id="protocol-count" role="status" hidden></p>
+              <div id="protocol-list" class="protocol-list" aria-live="polite">
+                <p class="catalog-message">Loading protocols…</p>
+              </div>
+            </div>
+          </div>
+          <noscript>
+            <p class="catalog-message">
+              The protocol catalog needs JavaScript to load the current standards list.
+            </p>
+          </noscript>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner page-width">
+        <a class="wordmark footer-wordmark" href="#top"><span>protocol</span><span class="wordmark-slash">/</span><span>dev</span></a>
+        <p>Open workbenches and reference implementations for developers working on protocols.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "@protocoldev/openid4vci",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs openid4vci protocols/openid4vci/public",
+    "predev": "npm run prepare:brand",
+    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict",
+    "prebuild": "npm run prepare:brand",
+    "dev": "vite --host 127.0.0.1 --port 4176",
+    "build": "vite build && tsc --noEmit",
+    "test:browser": "node scripts/verify-browser.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  },
+  "protocoldev": {
+    "title": "OpenID4VCI",
+    "protocol": "OpenID for Verifiable Credential Issuance 1.0",
+    "standard": "OpenID4VCI",
+    "summary": "Inspect real issuer metadata and credential offers, build wallet requests, and examine issuer responses.",
+    "area": "Identity & credentials",
+    "status": "Live",
+    "url": "https://openid4vci.protocoldev.org/",
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-openid4vci",
+      "config": "wrangler.toml"
+    },
+    "order": 7
+  }
+}

@@ -1,0 +1,12 @@
+name = "protocoldev-ucp-workbench"
+compatibility_date = "2026-11-21"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "ucp.protocoldev.org"
+custom_domain = true
+
+[assets]
+directory = "./dist"
+not_found_handling = "none"
