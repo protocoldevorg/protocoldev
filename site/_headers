@@ -13,3 +13,6 @@
 
 /protocols.json
   Cache-Control: no-cache
+
+/discussions/*
+  Cache-Control: no-cache

@@ -3,7 +3,9 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const site = new URL("../", import.meta.url);
 const output = new URL("dist/", site);
-const publicFiles = ["styles.css", "protocols.js", "protocols.json", "_headers", "assets/"];
+const versioned = ["styles.css", "protocols.js", "discussions.js", "discussion-sign-in.js", "assets/brand/silk.js"];
+const publicFiles = ["styles.css", "protocols.js", "protocols.json", "discussions.js", "discussion-sign-in.js", "_headers", "_routes.json", "assets/"];
+const pages = ["index.html", "discussions/index.html", "discussions/signed-in/index.html"];
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -11,10 +13,16 @@ for (const file of publicFiles) {
   await cp(new URL(file, site), new URL(file, output), { recursive: true });
 }
 
-let html = await readFile(new URL("index.html", site), "utf8");
-for (const asset of ["styles.css", "protocols.js", "assets/brand/silk.js"]) {
+const urls = new Map();
+for (const asset of versioned) {
   const contents = await readFile(new URL(asset, output));
   const version = createHash("sha256").update(contents).digest("hex").slice(0, 12);
-  html = html.replace(`"/${asset}"`, `"/${asset}?v=${version}"`);
+  urls.set(asset, `"/${asset}?v=${version}"`);
 }
-await writeFile(new URL("index.html", output), html);
+for (const page of pages) {
+  let html = await readFile(new URL(page, site), "utf8");
+  for (const [asset, url] of urls) html = html.replace(`"/${asset}"`, url);
+  const target = new URL(page, output);
+  await mkdir(new URL(".", target), { recursive: true });
+  await writeFile(target, html);
+}
