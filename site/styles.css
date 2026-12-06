@@ -345,6 +345,10 @@ h1 {
   .protocol-row { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (max-width: 380px) {
+  .pd-global-header-nav .pd-global-header-link.site-discussions-link { display: inline-flex; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
