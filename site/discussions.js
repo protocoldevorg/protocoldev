@@ -44,6 +44,59 @@ async function loadProtocols() {
   }
 }
 
+const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+function relativeTime(iso) {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
+  const minutes = Math.round((then - Date.now()) / 60_000);
+  if (minutes > -60) return relative.format(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours > -24) return relative.format(hours, "hour");
+  const days = Math.round(hours / 24);
+  if (days > -7) return relative.format(days, "day");
+  return date.format(then);
+}
+
+function avatar(author, size) {
+  const image = element("img", "", "thread-avatar");
+  image.src = author?.avatarUrl
+    ? author.avatarUrl + (author.avatarUrl.includes("?") ? "&" : "?") + "s=" + size
+    : "https://avatars.githubusercontent.com/u/0?v=4&s=" + size;
+  image.alt = "";
+  image.width = size;
+  image.height = size;
+  image.loading = "lazy";
+  image.referrerPolicy = "no-referrer";
+  return image;
+}
+
+function byline(post, extraClass = "") {
+  const row = element("p", "", "thread-byline" + (extraClass ? " " + extraClass : ""));
+  const login = post.author?.login ?? "deleted";
+  const name = element("a", login, "thread-author");
+  name.href = "https://github.com/" + encodeURIComponent(login);
+  name.target = "_blank";
+  name.rel = "noreferrer";
+  const time = element("time", relativeTime(post.createdAt), "thread-time");
+  time.dateTime = post.createdAt;
+  time.title = new Date(post.createdAt).toLocaleString();
+  row.append(name, time);
+  return row;
+}
+
+function heartButton(post, onReact) {
+  const button = element("button", "", "thread-heart");
+  button.type = "button";
+  button.dataset.subject = post.id ?? "";
+  button.innerHTML = '<span aria-hidden="true">♥</span>';
+  const count = element("span", String(post.reactions?.totalCount ?? 0), "thread-heart-count");
+  button.append(count);
+  button.setAttribute("aria-label", "React to this post");
+  button.disabled = !post.id;
+  if (onReact) button.addEventListener("click", () => onReact(button, post));
+  return button;
+}
+
 function metadata(post) {
   return ["@" + (post.author?.login ?? "deleted"), date.format(new Date(post.createdAt)), post.category?.name]
     .filter(Boolean).join(" · ");
@@ -142,16 +195,32 @@ function postBody(markup, source) {
   return output;
 }
 
-function commentRow(comment, source) {
+function commentRow(comment, source, react, replyTo) {
   const row = element("li", "", "discussion-comment");
-  row.append(element("p", metadata(comment) + (comment.isAnswer ? " · Accepted answer" : ""), "discussion-meta"),
-    postBody(comment.bodyHTML, source));
+  const card = element("div", "", "thread-card");
+  if (comment.isAnswer) card.classList.add("is-answer");
+
+  const head = element("div", "", "thread-head");
+  head.append(avatar(comment.author, 28), byline(comment));
+  card.append(head, postBody(comment.bodyHTML, source));
+
+  const actions = element("div", "", "thread-actions");
+  if (react) actions.append(heartButton(comment, react));
+  if (replyTo && comment.author?.login) {
+    const reply = element("button", "Reply", "thread-reply");
+    reply.type = "button";
+    reply.addEventListener("click", () => replyTo(comment.author.login));
+    actions.append(reply);
+  }
+  if (actions.childElementCount) card.append(actions);
+
+  row.append(card);
   if (comment.replies?.nodes.length) {
-    const replies = element("ol");
-    for (const reply of comment.replies.nodes) replies.append(commentRow(reply, source));
+    const replies = element("ol", "", "thread-replies");
+    for (const reply of comment.replies.nodes) replies.append(commentRow(reply, source, react, replyTo));
     row.append(replies);
     if (comment.replies.totalCount > comment.replies.nodes.length) {
-      const link = element("a", "See all replies on GitHub", "community-link");
+      const link = element("a", "See all replies on GitHub", "community-link thread-more");
       link.href = source;
       link.target = "_blank";
       link.rel = "noreferrer";
@@ -170,6 +239,38 @@ async function initReader() {
   const source = /^\d+$/u.test(number) ? github + "/" + number : github;
   $("discussion-source").href = source;
   let cursor;
+  const reacting = new Set();
+
+  async function react(button, post) {
+    if (!signedIn) {
+      replyStatus.textContent = "Sign in with GitHub to react.";
+      replyText.focus();
+      return;
+    }
+    if (reacting.has(post.id)) return;
+    reacting.add(post.id);
+    const remove = button.classList.toggle("is-reacted");
+    const counter = button.querySelector(".thread-heart-count");
+    counter.textContent = String(Math.max(0, Number(counter.textContent || 0) + (remove ? -1 : 1)));
+    try {
+      await api("react", { body: { subjectId: post.id, content: "HEART", remove, number: Number(number) } });
+    } catch (error) {
+      button.classList.toggle("is-reacted");
+      counter.textContent = String(Math.max(0, Number(counter.textContent || 0) + (remove ? 1 : -1)));
+      replyStatus.textContent = error.message;
+    } finally {
+      reacting.delete(post.id);
+    }
+  }
+
+  function replyTo(login) {
+    if (!replyText.value.includes("@" + login)) {
+      replyText.value = "@" + login + " " + replyText.value;
+    }
+    replyText.focus();
+    replyText.setSelectionRange(replyText.value.length, replyText.value.length);
+  }
+
   async function load(append = false) {
     more.disabled = true;
     try {
@@ -177,14 +278,18 @@ async function initReader() {
       if (!append) {
         $("discussion-title").textContent = topic.title;
         document.title = topic.title + " · ProtocolDev Discussions";
-        $("discussion-metadata").textContent = metadata(topic);
+        const meta = $("discussion-metadata");
+        meta.replaceChildren(avatar(topic.author, 36), byline(topic, "thread-byline-op"), heartButton(topic, react));
+        if (topic.category?.name) meta.append(element("span", topic.category.name, "thread-category"));
         $("discussion-body").replaceChildren(postBody(topic.bodyHTML, source));
         $("discussion-comments").replaceChildren();
         $("discussion-post").hidden = false;
         $("discussion-replies").hidden = false;
         $("reply-heading").textContent = topic.comments.totalCount === 1 ? "1 reply" : topic.comments.totalCount + " replies";
       }
-      for (const comment of topic.comments.nodes) $("discussion-comments").append(commentRow(comment, source));
+      for (const comment of topic.comments.nodes) {
+        $("discussion-comments").append(commentRow(comment, source, react, replyTo));
+      }
       cursor = topic.comments.pageInfo.endCursor;
       more.hidden = !topic.comments.pageInfo.hasNextPage;
       status.textContent = "";
