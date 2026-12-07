@@ -95,7 +95,8 @@ try {
   assert.equal(silk.status(), 200, "shared ProtocolDev Silk motion asset should be deployed");
   await page.locator('canvas[data-pd-silk="workbench"][data-silk-state]').waitFor();
   await page.getByRole("heading", { name: "Inspect a real PAP service." }).waitFor();
-  assert.deepEqual(await page.locator("header").getByRole("navigation").allTextContents(), ["Protocols"]);
+  assert.deepEqual(await page.locator("header").getByRole("navigation").allTextContents(), ["ProtocolsDiscussions"]);
+  assert.equal(await page.locator("header").getByRole("link", { name: "Discussions" }).getAttribute("href"), "https://protocoldev.org/discussions/");
   const navigation = page.getByLabel("Poppy Lab tools");
   assert.equal(await navigation.locator("button").count(), 4);
   assert.ok(await navigation.evaluate(nav => Boolean(nav.closest("main") && nav.previousElementSibling?.querySelector("h1"))));

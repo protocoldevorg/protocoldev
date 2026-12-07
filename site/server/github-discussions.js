@@ -153,3 +153,16 @@ export async function publishDiscussion(env, token, { title, body, category }) {
   }`, { input: { repositoryId: data.repository.id, categoryId, title, body } });
   return published.createDiscussion.discussion;
 }
+
+export async function addDiscussionComment(env, token, number, body) {
+  const read = await installationToken(env);
+  const found = await graphql(read, `query($number: Int!) {
+    ${repoQuery} { discussion(number: $number) { id } }
+  }`, { number });
+  const discussionId = found.repository?.discussion?.id;
+  if (!discussionId) throw new DiscussionError("This discussion could not be found.", 404);
+  const added = await graphql(token, `mutation($input: AddDiscussionCommentInput!) {
+    addDiscussionComment(input: $input) { comment { databaseId } }
+  }`, { input: { discussionId, body } });
+  return added.addDiscussionComment.comment;
+}

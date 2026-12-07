@@ -140,7 +140,7 @@ export default function App() {
           <a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a>
           <span className="pd-workbench-label">UCP Workbench</span>
         </div>
-        <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a></nav>
+        <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
       </div>
     </header>
     <main className="shell">
@@ -174,6 +174,13 @@ export default function App() {
         <ValidationResult result={validation} label={schemaOptions[schema].label} />
       </details>
       <footer><a href={`https://ucp.dev/${supportedVersion}/specification/overview/`} target="_blank" rel="noreferrer">UCP {supportedVersion} specification ↗</a></footer>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
+          <p>Open workbenches and reference implementations for developers working on protocols.</p>
+        </div>
+      </footer>
     </main>
   </>;
 }
