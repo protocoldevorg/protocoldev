@@ -302,7 +302,7 @@ export function App() {
   return <main className="vci-page">
     <header className="pd-global-header"><div className="pd-global-header-inner">
       <div className="pd-workbench-identity"><a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a><span className="pd-workbench-label">OpenID4VCI</span></div>
-      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a></nav>
+      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
     </div></header>
 
     <div className="vci-content">
@@ -375,6 +375,13 @@ export function App() {
       </section>
 
       <footer className="vci-footer"><span>OpenID for Verifiable Credential Issuance 1.0</span><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html" target="_blank" rel="noreferrer">Open the final specification ↗</a></footer>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
+          <p>Open workbenches and reference implementations for developers working on protocols.</p>
+        </div>
+      </footer>
     </div>
   </main>;
 }

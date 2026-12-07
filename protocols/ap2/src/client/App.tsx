@@ -62,7 +62,7 @@ export function App() {
   return <div className="app-shell">
     <header className="pd-global-header"><div className="pd-global-header-inner">
       <div className="pd-workbench-identity"><a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a><span className="pd-workbench-label">AP2 Artifact Inspector</span></div>
-      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a></nav>
+      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
     </div></header>
     <main className="workspace">
       <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> Agent Payments Protocol · {AP2_VERSION}</div><h1>Inspect AP2 artifacts</h1><p className="lede">Bring signed artifacts from your own merchant, trusted surface, or payment provider. Nothing is generated or sent for you.</p></div><a className="source-link" href="https://github.com/google-agentic-commerce/AP2/tree/v0.2.0/docs/ap2" target="_blank" rel="noreferrer">AP2 v0.2 docs ↗</a></div>
@@ -88,6 +88,13 @@ export function App() {
       {report && <section className="panel"><div className="panel-heading"><div><div className="section-kicker">CHECK-BY-CHECK RESULTS</div><h2>Verification report</h2></div><span className={`count-pill ${report.status}`}>{report.status.toUpperCase()}</span></div><VerificationView report={report} /></section>}
 
       <footer className="page-footer"><span>ProtocolDev · AP2 Artifact Inspector</span><span>AP2 v0.2.0 · Scoped verification</span></footer>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
+          <p>Open workbenches and reference implementations for developers working on protocols.</p>
+        </div>
+      </footer>
     </main>
   </div>;
 }

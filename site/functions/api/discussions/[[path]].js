@@ -1,4 +1,4 @@
-import { categories, DiscussionError, getDiscussion, listDiscussions, publishDiscussion } from "../../../server/github-discussions.js";
+import { addDiscussionComment, categories, DiscussionError, getDiscussion, listDiscussions, publishDiscussion } from "../../../server/github-discussions.js";
 import { clearDiscussionSession, finishSignIn, getDiscussionSession, postingEnabled, productionOrigin, startSignIn } from "../../../server/discussion-session.js";
 
 const json = (data, status = 200, headers) => Response.json(data, {
@@ -7,9 +7,9 @@ const json = (data, status = 200, headers) => Response.json(data, {
 });
 const maxBody = 32_768;
 
-async function readDraft(request) {
+async function readJsonBody(request, message) {
   const reader = request.body?.getReader();
-  if (!reader) throw new DiscussionError("Enter a title and message.", 400);
+  if (!reader) throw new DiscussionError(message.empty, 400);
   let length = 0;
   const decoder = new TextDecoder();
   let raw = "";
@@ -18,25 +18,50 @@ async function readDraft(request) {
       length += part.value.byteLength;
       if (length > maxBody) {
         await reader.cancel();
-        throw new DiscussionError("This discussion draft is too long.", 413);
+        throw new DiscussionError(message.tooLong, 413);
       }
       raw += decoder.decode(part.value, { stream: true });
     }
-    const draft = JSON.parse(raw + decoder.decode());
-    const title = typeof draft?.title === "string" ? draft.title.trim() : "";
-    const body = typeof draft?.body === "string" ? draft.body.trim() : "";
-    const category = draft?.category;
-    if (!title || title.length > 120 || !body || body.length > 12_000 ||
-        !categories.some((item) => item.slug === category)) {
-      throw new DiscussionError("Choose a category and enter a title and message within the character limits.", 400);
-    }
-    return { title, body, category };
+    return JSON.parse(raw + decoder.decode());
   } catch (error) {
     if (error instanceof DiscussionError) throw error;
-    throw new DiscussionError("This discussion draft is invalid.", 400);
+    throw new DiscussionError(message.invalid, 400);
   } finally {
     reader.releaseLock();
   }
+}
+
+async function readDraft(request) {
+  const draft = await readJsonBody(request, {
+    empty: "Enter a title and message.",
+    tooLong: "This discussion draft is too long.",
+    invalid: "This discussion draft is invalid.",
+  });
+  const title = typeof draft?.title === "string" ? draft.title.trim() : "";
+  const body = typeof draft?.body === "string" ? draft.body.trim() : "";
+  const category = draft?.category;
+  if (!title || title.length > 120 || !body || body.length > 12_000 ||
+      !categories.some((item) => item.slug === category)) {
+    throw new DiscussionError("Choose a category and enter a title and message within the character limits.", 400);
+  }
+  return { title, body, category };
+}
+
+async function readReply(request) {
+  const reply = await readJsonBody(request, {
+    empty: "Write a reply first.",
+    tooLong: "This reply is too long.",
+    invalid: "This reply is invalid.",
+  });
+  const number = Number(reply?.number);
+  const body = typeof reply?.body === "string" ? reply.body.trim() : "";
+  if (!Number.isSafeInteger(number) || number <= 0 || number > 2147483647) {
+    throw new DiscussionError("Choose a discussion to reply to.", 400);
+  }
+  if (!body || body.length > 12_000) {
+    throw new DiscussionError("Write a reply within the character limit.", 400);
+  }
+  return { number, body };
 }
 
 export async function onRequest({ request, env, waitUntil }) {
@@ -78,14 +103,26 @@ export async function onRequest({ request, env, waitUntil }) {
       }
     }
 
-    if (request.method === "POST" && (endpoint === "publish" || endpoint === "sign-out") && posting) {
+    if (request.method === "POST" && (endpoint === "publish" || endpoint === "reply" || endpoint === "sign-out") && posting) {
       if (request.headers.get("Origin") !== productionOrigin) return json({ error: "Invalid request origin." }, 403);
       if (endpoint === "sign-out") return json({ login: null }, 200, { "Set-Cookie": clearDiscussionSession() });
       if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
         return json({ error: "Expected a JSON draft." }, 415);
       }
       const session = await getDiscussionSession(request, env);
-      if (!session) return json({ error: "Sign in with GitHub to publish." }, 401);
+      if (!session) {
+        return json({ error: endpoint === "reply" ? "Sign in with GitHub to reply." : "Sign in with GitHub to publish." }, 401);
+      }
+      if (endpoint === "reply") {
+        const reply = await readReply(request);
+        const added = await addDiscussionComment(env, session.token, reply.number, reply.body);
+        const cache = globalThis.caches?.default;
+        if (cache) {
+          waitUntil(cache.delete(productionOrigin + "/api/discussions/list"));
+          waitUntil(cache.delete(productionOrigin + "/api/discussions/topic?number=" + reply.number));
+        }
+        return json(added, 201);
+      }
       const draft = await readDraft(request);
       const published = await publishDiscussion(env, session.token, draft);
       const cache = globalThis.caches?.default;

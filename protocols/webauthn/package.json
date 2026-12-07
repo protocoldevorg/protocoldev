@@ -6,7 +6,7 @@
   "scripts": {
     "prepare:brand": "node scripts/prepare-brand.mjs",
     "dev": "npm run prepare:brand && wrangler dev --config wrangler.toml --no-infer-origin-from-routes --var PUBLIC_ORIGIN:http://localhost:8788",
-    "build": "npm run prepare:brand && node --check public/app.js && node --check public/options.js && node --check public/picker.js && node --check public/discussion.js && node --check src/worker/cbor.js && node --check src/worker/index.js",
+    "build": "npm run prepare:brand && node --check public/app.js && node --check public/options.js && node --check public/picker.js && node --check src/worker/cbor.js && node --check src/worker/index.js",
     "package:release": "npm run build && node scripts/package-release.mjs",
     "test": "node --test",
     "test:browser": "npm run prepare:brand && node scripts/verify-browser.mjs"

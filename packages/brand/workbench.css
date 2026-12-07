@@ -217,3 +217,50 @@
     background: linear-gradient(105deg, var(--pd-canvas), color-mix(in srgb, var(--pd-canvas) 61%, transparent) 56%, transparent);
   }
 }
+
+/* Shared platform footer — one footer on every ProtocolDev page. */
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--pd-ink);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.055em;
+  text-decoration: none;
+}
+
+.wordmark-slash { padding-inline: 2px; color: var(--pd-accent); font-weight: 500; }
+
+.site-footer {
+  position: relative;
+  background: var(--pd-ink);
+  color: var(--pd-surface);
+}
+
+.footer-inner {
+  width: min(1120px, calc(100% - 2 * clamp(16px, 4vw, 48px)));
+  min-height: 96px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.footer-wordmark { flex-shrink: 0; color: var(--pd-surface); }
+
+.footer-inner p {
+  max-width: 450px;
+  margin: 0 auto 0 0;
+  color: #e0e6df;
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .footer-inner {
+    min-height: 0;
+    padding-block: 24px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}

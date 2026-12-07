@@ -66,49 +66,68 @@
         <section id="discussion-replies" class="discussion-panel discussion-post" aria-labelledby="reply-heading" hidden>
           <div class="discussion-reply-heading">
             <h2 id="reply-heading">Replies</h2>
-            <a id="discussion-source" class="community-link" href="https://github.com/protocoldevorg/protocoldev/discussions" target="_blank" rel="noreferrer">Reply on GitHub ↗</a>
+            <a id="discussion-source" class="community-link" href="https://github.com/protocoldevorg/protocoldev/discussions" target="_blank" rel="noreferrer">View on GitHub ↗</a>
           </div>
           <ol id="discussion-comments" class="discussion-comments"></ol>
           <button id="discussion-load-replies" class="community-button secondary" type="button" hidden>Load more replies</button>
         </section>
-      </section>
 
-      <section id="discussion-compose" aria-labelledby="compose-title" hidden>
-        <a class="community-back" href="/discussions/">← All discussions</a>
-        <div class="discussion-intro">
-          <div>
-            <h1 id="compose-title">Start a topic<span class="hero-accent">.</span></h1>
-            <p>Your post will be public and attributed to your GitHub account.</p>
-          </div>
-        </div>
-        <div class="discussion-panel">
+        <section id="discussion-reply-panel" class="discussion-panel discussion-post" aria-labelledby="reply-form-heading">
+          <h2 id="reply-form-heading">Reply</h2>
           <div class="discussion-account">
-            <p id="discussion-session" role="status">Checking sign-in…</p>
-            <a id="discussion-login" class="community-button secondary" href="/api/discussions/login" target="_blank" rel="noreferrer" hidden>Sign in with GitHub ↗</a>
-            <button id="discussion-logout" class="community-button secondary" type="button" hidden>Sign out</button>
+            <p id="reply-session" role="status">Checking sign-in…</p>
+            <span class="compose-session-actions">
+              <a id="reply-login" class="community-button secondary" href="/api/discussions/login" target="_blank" rel="noreferrer" hidden>Sign in with GitHub ↗</a>
+              <button id="reply-logout" class="community-button secondary" type="button" hidden>Sign out</button>
+            </span>
           </div>
-          <form id="discussion-draft" class="discussion-draft">
-            <div>
-              <label for="draft-category">Category</label>
-              <select id="draft-category" name="category" required></select>
-            </div>
-            <div>
-              <label for="draft-title">Title</label>
-              <input id="draft-title" name="title" maxlength="120" required />
-            </div>
-            <div>
-              <label for="draft-body">Message</label>
-              <textarea id="draft-body" name="body" rows="9" maxlength="12000" aria-describedby="draft-help" required></textarea>
-              <p id="draft-help" class="discussion-meta">Markdown is supported. Share redacted examples and keep credentials out of your post.</p>
-            </div>
-            <p id="draft-status" class="community-status" role="status"></p>
-            <div class="discussion-draft-actions">
-              <button class="community-button primary" id="discussion-publish" type="submit" disabled>Publish topic</button>
-              <a class="community-link" href="/discussions/">Cancel</a>
+          <form id="reply-draft" class="reply-form">
+            <textarea id="reply-body" name="body" rows="5" maxlength="12000" required placeholder="Write a reply. Markdown works — keep credentials out." aria-label="Your reply"></textarea>
+            <p id="reply-status" class="community-status" role="status"></p>
+            <div class="compose-actions">
+              <button class="community-button primary" id="reply-publish" type="submit" disabled>Post reply</button>
             </div>
           </form>
-        </div>
+        </section>
       </section>
+
+      <dialog id="discussion-compose" class="compose-dialog" aria-labelledby="compose-title">
+        <div class="compose-head">
+          <div>
+            <h2 id="compose-title">Start a topic</h2>
+            <p class="compose-sub">Public and attributed to your GitHub account.</p>
+          </div>
+          <button id="compose-close" class="compose-close" type="button" aria-label="Close compose dialog">×</button>
+        </div>
+        <div class="discussion-account">
+          <p id="discussion-session" role="status">Checking sign-in…</p>
+          <span class="compose-session-actions">
+            <a id="discussion-login" class="community-button secondary" href="/api/discussions/login" target="_blank" rel="noreferrer" hidden>Sign in with GitHub ↗</a>
+            <button id="discussion-logout" class="community-button secondary" type="button" hidden>Sign out</button>
+          </span>
+        </div>
+        <form id="discussion-draft" class="compose-form">
+          <input id="draft-title" name="title" maxlength="120" required autocomplete="off" placeholder="Give the topic a clear title" aria-label="Topic title" />
+          <textarea id="draft-body" name="body" rows="7" maxlength="12000" required placeholder="Share your question, experiment, or deep dive. Markdown works — include redacted examples and keep credentials out." aria-label="Topic message"></textarea>
+          <div class="compose-meta">
+            <label class="compose-field" for="draft-protocol">
+              <span>Protocol <small>optional</small></span>
+              <select id="draft-protocol" name="protocol">
+                <option value="">No specific protocol</option>
+              </select>
+            </label>
+            <label class="compose-field" for="draft-category">
+              <span>Category</span>
+              <select id="draft-category" name="category" required></select>
+            </label>
+          </div>
+          <p id="draft-status" class="community-status" role="status"></p>
+          <div class="compose-actions">
+            <button type="button" class="community-button secondary" id="compose-cancel">Cancel</button>
+            <button class="community-button primary" id="discussion-publish" type="submit" disabled>Publish topic</button>
+          </div>
+        </form>
+      </dialog>
 
       <noscript>
         <p class="discussion-panel">JavaScript is needed to load the discussion directory. <a class="community-link" href="https://github.com/protocoldevorg/protocoldev/discussions">Browse discussions on GitHub</a>.</p>

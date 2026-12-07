@@ -48,7 +48,7 @@ function ClientHeader() {
         <span className="pd-workbench-label">OAuth &amp; OpenID Connect</span>
       </div>
       <nav className="pd-global-header-nav" aria-label="Platform navigation">
-        <a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a>
+        <a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a>
       </nav>
     </div>
   </header>;
@@ -393,5 +393,11 @@ export function IssuerWorkbench() {
       {screen === "token" && <TokenScreen source={source} />}
       {screen === "authorization" && <AuthorizationScreen source={source} />}
     </main>}
-  </>;
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
+          <p>Open workbenches and reference implementations for developers working on protocols.</p>
+        </div>
+      </footer>  </>;
 }

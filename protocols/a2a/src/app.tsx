@@ -346,7 +346,7 @@ export function App() {
   return <>
     <header className="pd-global-header"><div className="pd-global-header-inner">
       <div className="pd-workbench-identity"><a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev platform home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a><span className="pd-workbench-label">A2A Workbench</span></div>
-      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a></nav>
+      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
     </div></header>
     <main className="shell">
       <section className="intro"><div><div className="eyebrow">Agent2Agent protocol · live endpoint inspector</div><h1>Inspect an agent.<br /><em>Follow every event.</em></h1><p>Discover a real Agent Card, call its advertised JSON-RPC or HTTP+JSON interface, and inspect task updates from the endpoint.</p><div className="intro-links"><a href={SPEC} target="_blank" rel="noreferrer">A2A v{A2A_SPEC_RELEASE} specification ↗</a><span>Requests run directly from your browser</span></div></div><div className="intro-state"><div className="orbit" /><div className="orbit orbit-inner" /><strong>A2A</strong><span>LIVE INSPECTOR</span></div></section>
@@ -391,6 +391,13 @@ export function App() {
 
       <details className="release-notes"><summary>Scope and current limitations</summary><ul><li>This browser client supports A2A JSON-RPC and HTTP+JSON over HTTP(S), including SSE when an endpoint returns <code>text/event-stream</code>. It does not implement gRPC.</li><li>Agent Card JWS signatures are displayed as raw card data but are not cryptographically verified.</li><li>Push notification configuration CRUD can be sent, but this workbench does not provide a public callback receiver. Do not configure a callback URL unless you operate and secure that receiver.</li><li>Network requests run directly in your browser. CORS, mixed-content rules, TLS, browser policy, and the agent's authentication requirements apply. There is no server-side proxy.</li></ul></details>
       <footer className="page-footer"><span>Agent2Agent Protocol · live endpoint inspector</span><a href={`https://a2a-protocol.org/v${A2A_SPEC_RELEASE}/topics/streaming-and-async/`} target="_blank" rel="noreferrer">Streaming and asynchronous operations ↗</a></footer>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
+          <p>Open workbenches and reference implementations for developers working on protocols.</p>
+        </div>
+      </footer>
     </main>
   </>;
 }

@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="/brand/workbench.css" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/app.js"></script>
-    <script type="module" src="/discussion.js"></script>
   </head>
   <body class="pd-workbench-page">
     <canvas class="pd-silk-canvas" data-pd-silk="workbench" aria-hidden="true"></canvas>
@@ -22,6 +21,7 @@
       </div>
       <nav class="pd-global-header-nav" aria-label="Platform navigation">
         <a class="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a>
+        <a class="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a>
       </nav>
       </div>
     </header>
@@ -252,27 +252,22 @@
         <h2 id="discussion-title">WebAuthn discussions</h2>
         <p class="card-copy">Start a separate thread for each question, experiment, or deep dive. Include WebAuthn in the title so others can find it.</p>
         <div class="discussion-actions">
-          <a class="button button-quiet" href="https://protocoldev.org/discussions/?protocol=webauthn" target="_blank" rel="noreferrer">Browse WebAuthn topics</a>
-          <a class="button button-quiet" href="https://protocoldev.org/discussions/?new=1&amp;protocol=webauthn" target="_blank" rel="noreferrer">Start a topic</a>
+          <a class="button button-quiet" href="https://protocoldev.org/discussions/?protocol=webauthn">Browse WebAuthn topics</a>
+          <a class="button button-quiet" href="https://protocoldev.org/discussions/?new=1&amp;protocol=webauthn">Start a topic</a>
         </div>
-        <details id="discussion" class="discussion-feedback">
-          <summary>Workbench feedback</summary>
-          <a id="discussion-link" href="https://github.com/protocoldevorg/protocoldev/discussions/11" target="_blank" rel="noreferrer">Open on GitHub <span aria-hidden="true">↗</span></a>
-          <p id="discussion-status" class="flow-status" role="status"></p>
-          <iframe
-            id="discussion-frame"
-            title="WebAuthn workbench feedback on GitHub"
-            referrerpolicy="no-referrer"
-            sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
-            hidden
-          ></iframe>
-        </details>
       </section>
 
       <footer class="page-footer">
         <a href="https://www.w3.org/TR/webauthn-3/" target="_blank" rel="noreferrer">WebAuthn Level 3 specification <span aria-hidden="true">↗</span></a>
       </footer>
     </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span class="wordmark-slash">/</span><span>dev</span></a>
+        <p>Open workbenches and reference implementations for developers working on protocols.</p>
+      </div>
+    </footer>
     <template id="extension-controls">
       <details class="option-group">
         <summary>Extensions</summary>

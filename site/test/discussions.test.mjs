@@ -117,3 +117,46 @@ test("OAuth state and PKCE protect login and a same-origin draft publishes as th
   const signOut = await call("sign-out", { method: "POST", headers });
   assert.match(signOut.headers.getSetCookie()[0], /Max-Age=0/u);
 });
+
+test("a signed-in same-origin reply adds a comment to the matching discussion", async (t) => {
+  const login = await call("login");
+  assert.equal(login.status, 303);
+  const destination = new URL(login.headers.get("Location"));
+  const oauth = login.headers.getSetCookie()[0];
+  const state = destination.searchParams.get("state");
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.endsWith("/installation")) return Response.json({ id: 17 });
+    if (url.endsWith("/access_tokens")) {
+      return Response.json({ token: "read-fixture", expires_at: new Date(Date.now() + 300_000).toISOString() });
+    }
+    if (url.endsWith("/access_token")) {
+      return Response.json({ access_token: "ghu_testfixture", expires_in: 3600 });
+    }
+    if (url.endsWith("/user")) {
+      return Response.json({ login: "example-person" });
+    }
+    const { query, variables } = JSON.parse(options.body);
+    if (query.includes("discussion(number: $number)") && query.includes("id")) {
+      assert.equal(options.headers.Authorization, "Bearer read-fixture");
+      assert.equal(variables.number, 42);
+      return Response.json({ data: { repository: { discussion: { id: "discussion-node" } } } });
+    }
+    assert.equal(options.headers.Authorization, "Bearer ghu_testfixture");
+    assert.deepEqual(variables.input, { discussionId: "discussion-node", body: "A repro reply." });
+    return Response.json({ data: { addDiscussionComment: { comment: { databaseId: 777 } } } });
+  });
+
+  const signedIn = await call("callback?code=fixture-code&state=" + state, { headers: { Cookie: cookiePair(oauth) } });
+  assert.equal(signedIn.headers.get("Location"), "/discussions/signed-in/");
+  const session = signedIn.headers.getSetCookie()[1];
+  const headers = { Cookie: cookiePair(session), "Content-Type": "application/json", Origin: origin };
+
+  assert.equal((await call("reply", { method: "POST", headers: { ...headers, Origin: "https://example.org" }, body: JSON.stringify({ number: 42, body: "x" }) })).status, 403);
+  assert.equal((await call("reply", { method: "POST", headers: { ...headers, Cookie: "" }, body: JSON.stringify({ number: 42, body: "x" }) })).status, 401);
+  assert.equal((await call("reply", { method: "POST", headers, body: JSON.stringify({ number: 0, body: "x" }) })).status, 400);
+  assert.equal((await call("reply", { method: "POST", headers, body: JSON.stringify({ number: "NaN", body: "x" }) })).status, 400);
+  assert.equal((await call("reply", { method: "POST", headers, body: JSON.stringify({ number: 42, body: "" }) })).status, 400);
+  const added = await call("reply", { method: "POST", headers, body: JSON.stringify({ number: 42, body: " A repro reply. " }) });
+  assert.equal(added.status, 201);
+  assert.deepEqual(await added.json(), { databaseId: 777 });
+});

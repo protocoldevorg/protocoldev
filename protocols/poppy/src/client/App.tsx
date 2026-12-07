@@ -162,7 +162,7 @@ export function App() {
           <a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev platform home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a>
           <span className="pd-workbench-label">Poppy Lab</span>
         </div>
-        <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a></nav>
+        <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
       </div>
     </header>
     <main className="pap-main">
@@ -264,6 +264,13 @@ export function App() {
       </section>}
     </main>
     <footer className="pap-footer"><a href="https://personalagentprotocol.org/docs/1.0/spec" target="_blank" rel="noreferrer">PAP 1.0 specification <BookOpen aria-hidden="true" /></a></footer>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
+          <p>Open workbenches and reference implementations for developers working on protocols.</p>
+        </div>
+      </footer>
   </div>;
 }
 

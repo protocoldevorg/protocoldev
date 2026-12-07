@@ -178,7 +178,8 @@ async function initReader() {
         $("discussion-title").textContent = topic.title;
         document.title = topic.title + " · ProtocolDev Discussions";
         $("discussion-metadata").textContent = metadata(topic);
-        $("discussion-body").replaceWith(postBody(topic.bodyHTML, source));
+        $("discussion-body").replaceChildren(postBody(topic.bodyHTML, source));
+        $("discussion-comments").replaceChildren();
         $("discussion-post").hidden = false;
         $("discussion-replies").hidden = false;
         $("reply-heading").textContent = topic.comments.totalCount === 1 ? "1 reply" : topic.comments.totalCount + " replies";
@@ -195,27 +196,90 @@ async function initReader() {
   }
   more.addEventListener("click", () => load(true));
   await load();
+
+  // Reply form
+  const replyForm = $("reply-draft");
+  const replyText = $("reply-body");
+  const replyStatus = $("reply-status");
+  const replyPublish = $("reply-publish");
+  const replySession = $("reply-session");
+  const replyLogin = $("reply-login");
+  const replyLogout = $("reply-logout");
+  let replying = false;
+  let signedIn = false;
+
+  async function refreshReplySession() {
+    try {
+      const info = await api("session");
+      signedIn = Boolean(info.login && info.posting);
+      replySession.textContent = signedIn ? "Replying as @" + info.login
+        : info.posting ? "Sign in with GitHub to reply." : "On-site replies are temporarily unavailable.";
+      replyLogin.hidden = !info.posting || signedIn;
+      replyLogout.hidden = !signedIn;
+    } catch (error) {
+      signedIn = false;
+      replySession.textContent = error.message;
+    }
+    replyPublish.disabled = !signedIn || replying;
+  }
+
+  window.addEventListener("focus", refreshReplySession);
+  if ("BroadcastChannel" in window) {
+    const channel = new BroadcastChannel("protocoldev-discussions");
+    channel.addEventListener("message", refreshReplySession);
+  }
+  replyLogout.addEventListener("click", async () => {
+    try {
+      await api("sign-out", { body: {} });
+      await refreshReplySession();
+    } catch (error) {
+      replyStatus.textContent = error.message;
+    }
+  });
+  replyForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!signedIn || replying || !/^\d+$/u.test(number ?? "")) return;
+    replying = true;
+    replyPublish.disabled = true;
+    replyStatus.textContent = "Posting reply…";
+    try {
+      await api("reply", { body: { number: Number(number), body: replyText.value } });
+      replyText.value = "";
+      cursor = undefined;
+      await load();
+      replyStatus.textContent = "";
+    } catch (error) {
+      replyStatus.textContent = error.message;
+    } finally {
+      replying = false;
+      await refreshReplySession();
+    }
+  });
+
+  void refreshReplySession();
 }
 
-async function initComposer() {
-  $("discussion-index").hidden = true;
-  $("discussion-compose").hidden = false;
+function initComposer() {
+  const dialog = $("discussion-compose");
   const form = $("discussion-draft");
   const category = $("draft-category");
+  const protocolSelect = $("draft-protocol");
   const login = $("discussion-login");
   const logout = $("discussion-logout");
   const publish = $("discussion-publish");
   const session = $("discussion-session");
   const status = $("draft-status");
+  const title = $("draft-title");
   let publishing = false;
   let signedIn = false;
+  let protocolsCache = [];
 
   async function refreshSession() {
     try {
       const info = await api("session");
       signedIn = Boolean(info.login && info.posting);
       session.textContent = signedIn ? "Signed in as @" + info.login
-        : info.posting ? "Sign in with GitHub to publish your draft." : "On-site publishing is temporarily unavailable.";
+        : info.posting ? "Sign in with GitHub to publish." : "On-site publishing is temporarily unavailable.";
       login.hidden = !info.posting || signedIn;
       logout.hidden = !signedIn;
       if (category.options.length === 0) {
@@ -227,6 +291,48 @@ async function initComposer() {
     }
     publish.disabled = !signedIn || publishing;
   }
+
+  async function loadProtocolPicker() {
+    if (protocolsCache.length) return;
+    protocolsCache = await loadProtocols();
+    for (const entry of protocolsCache) {
+      protocolSelect.add(new Option(entry.standard || entry.title, entry.id));
+    }
+  }
+
+  function chosenStandard() {
+    const entry = protocolsCache.find((item) => item.id === protocolSelect.value);
+    return entry ? (entry.standard || entry.title) : "";
+  }
+
+  async function openCompose(protocolId) {
+    await loadProtocolPicker();
+    protocolSelect.value = protocolId
+      && [...protocolSelect.options].some((option) => option.value === protocolId) ? protocolId : "";
+    status.textContent = "";
+    await refreshSession();
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    title.focus();
+  }
+
+  const openButton = $("new-topic");
+  if (openButton) {
+    openButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      void openCompose(params.get("protocol") ?? "");
+    });
+  }
+  $("compose-close").addEventListener("click", () => dialog.close());
+  $("compose-cancel").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    status.textContent = "";
+    publishing = false;
+    publish.disabled = !signedIn;
+  });
 
   window.addEventListener("focus", refreshSession);
   if ("BroadcastChannel" in window) {
@@ -249,7 +355,13 @@ async function initComposer() {
     status.textContent = "Publishing…";
     try {
       const draft = Object.fromEntries(new FormData(form));
-      const result = await api("publish", { body: draft });
+      let text = draft.body;
+      const standard = chosenStandard();
+      if (standard && !text.toLowerCase().includes(standard.toLowerCase())) {
+        text = "**Protocol:** " + standard + "\n\n" + text;
+      }
+      const result = await api("publish", { body: { title: draft.title, body: text, category: draft.category } });
+      dialog.close();
       location.assign(discussionURL({ topic: result.number }));
     } catch (error) {
       status.textContent = error.message;
@@ -258,19 +370,14 @@ async function initComposer() {
     }
   });
 
-  const protocolId = params.get("protocol");
-  if (protocolId) {
-    const target = $("draft-title");
-    const protocol = (await loadProtocols()).find((entry) => entry.id === protocolId);
-    if (protocol && !target.value) target.value = (protocol.standard || protocol.title) + " ";
-  }
-  await refreshSession();
+  void refreshSession();
+  return openCompose;
 }
 
-if (params.has("new")) {
-  await initComposer();
-} else if (params.has("topic")) {
+if (params.has("topic")) {
   await initReader();
 } else {
+  const openCompose = initComposer();
   await initIndex();
+  if (params.has("new")) void openCompose(params.get("protocol") ?? "");
 }
