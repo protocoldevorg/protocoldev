@@ -78,9 +78,10 @@ async function installationToken(env) {
 
 const repoQuery = 'repository(owner: "protocoldevorg", name: "protocoldev")';
 const pageInfo = "pageInfo { endCursor hasNextPage }";
-const topicFields = `number title createdAt updatedAt author { login } category { name slug }
-  comments { totalCount }`;
-const postFields = "bodyHTML createdAt author { login }";
+const topicFields = `number title createdAt updatedAt author { login avatarUrl(size: 64) } category { name slug }
+  comments { totalCount } reactions { totalCount }`;
+const postFields = `id bodyHTML createdAt author { login avatarUrl(size: 64) } reactions { totalCount }`;
+const reactionContents = new Set(["THUMBS_UP", "THUMBS_DOWN", "HEART", "HOORAY", "ROCKET", "EYES", "LAUGH", "CONFUSED"]);
 
 export async function listDiscussions(env, search, after) {
   const token = await installationToken(env);
@@ -109,7 +110,7 @@ export async function getDiscussion(env, number, after) {
   const data = await graphql(token, `query($number: Int!, $after: String) {
     ${repoQuery} {
       discussion(number: $number) {
-        number title createdAt author { login } category { name slug } bodyHTML
+        number title createdAt author { login avatarUrl(size: 64) } category { name slug } bodyHTML reactions { totalCount }
         comments(first: 12, after: $after) {
           totalCount ${pageInfo}
           nodes { ${postFields} isAnswer isMinimized
@@ -126,6 +127,15 @@ export async function getDiscussion(env, number, after) {
     comment.replies.nodes = comment.replies.nodes.filter((reply) => !reply.isMinimized);
   }
   return topic;
+}
+
+export async function toggleReaction(env, token, subjectId, content, remove) {
+  if (!reactionContents.has(content)) throw new DiscussionError("That reaction is not available.", 400);
+  const mutation = remove ? "removeReaction" : "addReaction";
+  const added = await graphql(token, `mutation($input: ${remove ? "Remove" : "Add"}ReactionInput!) {
+    ${mutation}(input: $input) { reaction { content } }
+  }`, { input: { subjectId, content } });
+  return added[mutation].reaction;
 }
 
 export async function getViewer(token) {

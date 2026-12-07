@@ -19,3 +19,4 @@ site/assets/brand/
 !.env.example
 *.tsbuildinfo
 .DS_Store
+.specify/

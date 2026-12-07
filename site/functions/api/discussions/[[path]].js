@@ -1,4 +1,4 @@
-import { addDiscussionComment, categories, DiscussionError, getDiscussion, listDiscussions, publishDiscussion } from "../../../server/github-discussions.js";
+import { addDiscussionComment, categories, DiscussionError, getDiscussion, listDiscussions, publishDiscussion, toggleReaction } from "../../../server/github-discussions.js";
 import { clearDiscussionSession, finishSignIn, getDiscussionSession, postingEnabled, productionOrigin, startSignIn } from "../../../server/discussion-session.js";
 
 const json = (data, status = 200, headers) => Response.json(data, {
@@ -64,6 +64,20 @@ async function readReply(request) {
   return { number, body };
 }
 
+function readReactionInput(value) {
+  const subjectId = typeof value?.subjectId === "string" ? value.subjectId : "";
+  if (!/^[A-Za-z0-9+/=_-]{8,128}$/u.test(subjectId)) {
+    throw new DiscussionError("That post could not be found.", 400);
+  }
+  const content = value?.content === undefined || value?.content === null ? "HEART" : String(value.content);
+  const remove = value?.remove === true;
+  const number = value?.number === undefined ? null : Number(value.number);
+  if (number !== null && (!Number.isSafeInteger(number) || number <= 0 || number > 2147483647)) {
+    throw new DiscussionError("That post could not be found.", 400);
+  }
+  return { subjectId, content, remove, number };
+}
+
 export async function onRequest({ request, env, waitUntil }) {
   const url = new URL(request.url);
   const endpoint = url.pathname.split("/").at(-1);
@@ -103,7 +117,7 @@ export async function onRequest({ request, env, waitUntil }) {
       }
     }
 
-    if (request.method === "POST" && (endpoint === "publish" || endpoint === "reply" || endpoint === "sign-out") && posting) {
+    if (request.method === "POST" && (endpoint === "publish" || endpoint === "reply" || endpoint === "react" || endpoint === "sign-out") && posting) {
       if (request.headers.get("Origin") !== productionOrigin) return json({ error: "Invalid request origin." }, 403);
       if (endpoint === "sign-out") return json({ login: null }, 200, { "Set-Cookie": clearDiscussionSession() });
       if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
@@ -122,6 +136,19 @@ export async function onRequest({ request, env, waitUntil }) {
           waitUntil(cache.delete(productionOrigin + "/api/discussions/topic?number=" + reply.number));
         }
         return json(added, 201);
+      }
+      if (endpoint === "react") {
+        const reaction = readReactionInput(await readJsonBody(request, {
+          empty: "That post could not be found.",
+          tooLong: "That post could not be found.",
+          invalid: "That post could not be found.",
+        }));
+        const result = await toggleReaction(env, session.token, reaction.subjectId, reaction.content, reaction.remove);
+        if (reaction.number !== null) {
+          const cache = globalThis.caches?.default;
+          if (cache) waitUntil(cache.delete(productionOrigin + "/api/discussions/topic?number=" + reaction.number));
+        }
+        return json(result, 200);
       }
       const draft = await readDraft(request);
       const published = await publishDiscussion(env, session.token, draft);

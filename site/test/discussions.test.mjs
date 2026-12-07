@@ -160,3 +160,45 @@ test("a signed-in same-origin reply adds a comment to the matching discussion", 
   assert.equal(added.status, 201);
   assert.deepEqual(await added.json(), { databaseId: 777 });
 });
+
+test("a signed-in same-origin reaction toggles HEART on a post", async (t) => {
+  const login = await call("login");
+  const destination = new URL(login.headers.get("Location"));
+  const oauth = login.headers.getSetCookie()[0];
+  const state = destination.searchParams.get("state");
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.endsWith("/installation")) return Response.json({ id: 17 });
+    if (url.endsWith("/access_tokens")) {
+      return Response.json({ token: "read-fixture", expires_at: new Date(Date.now() + 300_000).toISOString() });
+    }
+    if (url.endsWith("/access_token")) {
+      return Response.json({ access_token: "ghu_testfixture", expires_in: 3600 });
+    }
+    if (url.endsWith("/user")) {
+      return Response.json({ login: "example-person" });
+    }
+    const { query, variables } = JSON.parse(options.body);
+    assert.equal(options.headers.Authorization, "Bearer ghu_testfixture");
+    if (query.includes("addReaction") && !variables.input.remove) {
+      assert.deepEqual(variables.input, { subjectId: "comment-node", content: "HEART" });
+      return Response.json({ data: { addReaction: { reaction: { content: "HEART" } } } });
+    }
+    assert.deepEqual(variables.input, { subjectId: "comment-node", content: "HEART" });
+    return Response.json({ data: { removeReaction: { reaction: { content: "HEART" } } } });
+  });
+
+  const signedIn = await call("callback?code=fixture-code&state=" + state, { headers: { Cookie: cookiePair(oauth) } });
+  const session = signedIn.headers.getSetCookie()[1];
+  const headers = { Cookie: cookiePair(session), "Content-Type": "application/json", Origin: origin };
+
+  assert.equal((await call("react", { method: "POST", headers: { ...headers, Origin: "https://example.org" }, body: JSON.stringify({ subjectId: "comment-node" }) })).status, 403);
+  assert.equal((await call("react", { method: "POST", headers: { ...headers, Cookie: "" }, body: JSON.stringify({ subjectId: "comment-node" }) })).status, 401);
+  assert.equal((await call("react", { method: "POST", headers, body: JSON.stringify({ subjectId: "short" }) })).status, 400);
+  assert.equal((await call("react", { method: "POST", headers, body: JSON.stringify({ subjectId: "comment-node", content: "GOLDSTAR" }) })).status, 400);
+  const added = await call("react", { method: "POST", headers, body: JSON.stringify({ subjectId: "comment-node", number: 42 }) });
+  assert.equal(added.status, 200);
+  assert.deepEqual(await added.json(), { content: "HEART" });
+  const removed = await call("react", { method: "POST", headers, body: JSON.stringify({ subjectId: "comment-node", remove: true }) });
+  assert.equal(removed.status, 200);
+  assert.deepEqual(await removed.json(), { content: "HEART" });
+});
