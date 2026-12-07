@@ -106,13 +106,18 @@
   .pd-directory-link { min-height: 30px; font-size: 11px; }
 }
 
+@media (max-width: 480px) {
+  .pd-global-header-nav { gap: 12px; }
+  .pd-wordmark { font-size: 20px; }
+  .pd-workbench-label { max-width: 18vw; font-size: 11px; }
+}
+
 @media (max-width: 380px) {
   .pd-global-header-inner { width: calc(100% - 24px); gap: 8px; }
   .pd-global-header-nav { gap: 12px; }
-  .pd-global-header-nav .pd-global-header-link:not(:first-child) { display: none; }
   .pd-workbench-identity { gap: 6px; }
   .pd-wordmark { font-size: 20px; }
-  .pd-workbench-label { max-width: 25vw; padding-left: 6px; font-size: 10px; }
+  .pd-workbench-label { display: none; }
 }
 
 .pd-header-glass,
