@@ -156,15 +156,6 @@ export function App() {
   const organization = asRecord(manifest?.organization);
 
   return <div className="pap-shell">
-    <header className="pd-global-header">
-      <div className="pd-global-header-inner">
-        <div className="pd-workbench-identity">
-          <a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev platform home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a>
-          
-        </div>
-        <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
-      </div>
-    </header>
     <main className="pap-main">
       <section className="pap-heading" aria-labelledby="pap-title">
         <p className="pap-kicker">Personal Agent Protocol</p>

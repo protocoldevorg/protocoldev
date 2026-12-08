@@ -60,10 +60,6 @@ export function App() {
   }
 
   return <div className="app-shell">
-    <header className="pd-global-header"><div className="pd-global-header-inner">
-      <div className="pd-workbench-identity"><a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a></div>
-      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
-    </div></header>
     <main className="workspace">
       <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> Agent Payments Protocol · {AP2_VERSION}</div><h1>Inspect AP2 artifacts</h1><p className="lede">Bring signed artifacts from your own merchant, trusted surface, or payment provider. Nothing is generated or sent for you.</p></div><a className="source-link" href="https://github.com/google-agentic-commerce/AP2/tree/v0.2.0/docs/ap2" target="_blank" rel="noreferrer">AP2 v0.2 docs ↗</a></div><nav className="pd-spec-links" aria-label="Specifications"><span className="pd-spec-links-label">Specs</span><a href="https://github.com/google-agentic-commerce/AP2/tree/v0.2.0/docs/ap2" target="_blank" rel="noreferrer">AP2 v0.2 specification <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://github.com/google-agentic-commerce/AP2/tree/v0.2.0/docs/ap2#sd-jwt" target="_blank" rel="noreferrer">SD-JWT <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://github.com/google-agentic-commerce/AP2/tree/v0.2.0/docs/ap2#mandates" target="_blank" rel="noreferrer">Mandates <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a></nav>
 

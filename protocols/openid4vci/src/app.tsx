@@ -300,11 +300,6 @@ export function App() {
   const errors = offerResult?.fatal ?? [];
 
   return <main className="vci-page">
-    <header className="pd-global-header"><div className="pd-global-header-inner">
-      <div className="pd-workbench-identity"><a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a></div>
-      <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
-    </div></header>
-
     <div className="vci-content">
       <section className="page-intro"><p className="eyebrow">ISSUER · WALLET · CREDENTIAL INSPECTION</p><h1>OpenID4VCI workbench</h1><p>Inspect a real issuer, review a credential offer, build wallet requests, and inspect the complete response.</p><nav className="pd-spec-links" aria-label="Specifications"><span className="pd-spec-links-label">Specs</span><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html" target="_blank" rel="noreferrer">OpenID4VCI 1.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html#section-7" target="_blank" rel="noreferrer">Credential offer <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html" target="_blank" rel="noreferrer">High Assurance profile <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a></nav>
         <div className="trust-note"><strong>Requests are not sent.</strong> Metadata and offer URL fetches run from this browser and can fail when the issuer does not allow CORS. Authorization, token, credential, deferred, and notification requests are generated for inspection only. Paste responses when a browser cannot read them.</div>

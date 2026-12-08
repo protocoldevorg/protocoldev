@@ -26,22 +26,6 @@ function JsonDetails({ label, value }: { label: string; value: unknown }) {
   return <details className="issuer-details"><summary>{label}</summary><pre><code>{JSON.stringify(value, null, 2)}</code></pre></details>;
 }
 
-function ClientHeader() {
-  return <header className="pd-global-header">
-    <div className="pd-global-header-inner">
-      <div className="pd-workbench-identity">
-        <a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home">
-          <span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span>
-        </a>
-        
-      </div>
-      <nav className="pd-global-header-nav" aria-label="Platform navigation">
-        <a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a>
-      </nav>
-    </div>
-  </header>;
-}
-
 function DiscoveryScreen({ open }: { open: (screen: Screen, source: Source) => void }) {
   const [kind, setKind] = useState<DiscoveryKind>("openid");
   const [issuer, setIssuer] = useState("");
@@ -365,7 +349,6 @@ export function IssuerWorkbench() {
     setScreen(target);
   }
   return <>
-    <ClientHeader />
     {location.pathname.startsWith("/oauth-callback") ? <CallbackPage /> : <main className="issuer-shell">
       <h1>Personal Agent Protocol</h1>
       <p className="issuer-intro">Poppy Lab is the ProtocolDev workbench for PAP. The tools below inspect OAuth and OpenID Connect issuers, verify ID tokens, and test authorization code with PKCE.</p>

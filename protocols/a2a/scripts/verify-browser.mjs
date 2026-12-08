@@ -68,7 +68,7 @@ try {
     assert.equal(headers["referrer-policy"], "no-referrer");
     assert.equal(headers["x-frame-options"], "DENY");
   }
-  await page.getByRole("link", { name: "ProtocolDev platform home" }).waitFor().catch(async (error) => {
+  await page.getByRole("link", { name: "ProtocolDev home" }).waitFor().catch(async (error) => {
     throw new Error(`${error.message}\nPage title: ${await page.title()}\nBody: ${(await page.locator("body").innerText()).slice(0, 1500)}\nBrowser errors: ${pageErrors.join(" | ")}`);
   });
   await page.locator('canvas[data-pd-silk="workbench"][data-silk-state]').waitFor({ state: "attached" });

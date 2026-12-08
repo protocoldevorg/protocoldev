@@ -134,15 +134,6 @@ export default function App() {
   }
 
   return <>
-    <header className="pd-global-header">
-      <div className="pd-global-header-inner">
-        <div className="pd-workbench-identity">
-          <a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a>
-          <span className="pd-workbench-label">UCP Workbench</span>
-        </div>
-        <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
-      </div>
-    </header>
     <main className="shell">
       <h1>UCP profile inspector</h1>
       <p className="intro">Fetch a merchant’s public profile and see which services, capabilities, and payment handlers it advertises.</p>
