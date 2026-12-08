@@ -432,8 +432,33 @@ h1 {
 .discussion-topics { margin-top: 16px; }
 
 /* feed items - compact, continuous */
-.discussion-feed { margin: 0; padding: 0; list-style: none; margin-top: 18px; }
-.discussion-feed-item { border-top: 1px solid var(--line); padding: 12px 0; }
+.discussion-feed {
+  margin: 18px 0 0;
+  padding: 4px clamp(14px, 3vw, 22px);
+  list-style: none;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--pd-glass-surface);
+  box-shadow: 0 10px 34px rgba(32, 41, 35, .06);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.discussion-feed::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--pd-silk-pearl) 30%, transparent), transparent 48%),
+    radial-gradient(ellipse at 96% 4%, color-mix(in srgb, var(--pd-silk-saffron) 26%, transparent), transparent 46%),
+    radial-gradient(ellipse at 84% 100%, color-mix(in srgb, var(--pd-silk-orchid) 20%, transparent), transparent 50%);
+  opacity: .5;
+  content: "";
+}
+.discussion-feed-item { border-top: 1px solid var(--line); padding: 13px 0; }
 .discussion-feed-item:first-child { border-top: 0; }
 .discussion-feed-item a { display: block; text-decoration: none; overflow-wrap: anywhere; }
 .discussion-feed-item a:hover .discussion-feed-title { color: var(--red-deep); }

@@ -36,11 +36,13 @@
   </div>
 </header>
 
-    <main class="page-shell">
-      <section class="hero" aria-labelledby="page-title">
-        <h1 id="page-title">Passkeys</h1>
-        <p class="hero-copy">Create a passkey or sign in with your device. Use a test name.</p>
-        <nav class="pd-spec-links" aria-label="Specifications">
+    <main class="page-shell pd-page">
+      <section class="hero pd-page-head" aria-labelledby="page-title">
+        <div class="pd-page-head-text">
+          <h1 id="page-title" class="pd-page-title">Passkeys</h1>
+          <p class="hero-copy pd-page-lede">Create a passkey or sign in with your device. Use a test name.</p>
+        </div>
+        <nav class="pd-spec-links pd-spec-links-top" aria-label="Specifications">
           <span class="pd-spec-links-label">Specs</span>
           <a href="https://www.w3.org/TR/webauthn-3/" target="_blank" rel="noreferrer">WebAuthn Level 3 <span class="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
           <a href="https://www.w3.org/TR/credential-management-1/" target="_blank" rel="noreferrer">Credential Management <span class="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
@@ -306,7 +308,7 @@
       <details class="option-group">
         <summary>Extension results</summary>
         <p class="card-copy">Client outputs stay in this tab. Binary values use base64url.</p>
-        <pre></pre>
+        <pre class="pd-json"></pre>
       </details>
     </template>
     <script type="module" src="/brand/silk.js"></script>

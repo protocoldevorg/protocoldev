@@ -34,12 +34,14 @@
     </nav>
   </div>
 </header>
-  <main class="shell">
-    <section class="hero">
-      <p class="eyebrow">OpenID for Verifiable Presentations 1.0</p>
-      <h1>Inspect a request.<br /><em>Ask a real wallet.</em></h1>
-      <p>Build a Digital Credentials Query Language (DCQL) request, inspect one from your verifier, or ask a compatible wallet to present a credential.</p>
-      <nav class="pd-spec-links" aria-label="Specifications">
+  <main class="shell pd-page">
+    <section class="hero pd-page-head">
+      <div class="pd-page-head-text">
+        <p class="eyebrow pd-eyebrow">OpenID for Verifiable Presentations 1.0</p>
+        <h1 class="pd-page-title">Inspect a request.<br /><em>Ask a real wallet.</em></h1>
+        <p class="pd-page-lede">Build a Digital Credentials Query Language (DCQL) request, inspect one from your verifier, or ask a compatible wallet to present a credential.</p>
+      </div>
+      <nav class="pd-spec-links pd-spec-links-top" aria-label="Specifications">
         <span class="pd-spec-links-label">Specs</span>
         <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html">OpenID4VP 1.0 <span class="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
         <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-6">DCQL <span class="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
@@ -99,7 +101,7 @@
         <details id="parsed-request" hidden>
           <summary>Parsed request and findings</summary>
           <ul id="findings"></ul>
-          <pre id="parsed-data" class="code"></pre>
+          <pre id="parsed-data" class="code pd-json"></pre>
         </details>
       </section>
       <section class="panel" aria-labelledby="wallet-heading">
@@ -138,7 +140,7 @@
         <p id="response-status" class="status" role="status" hidden></p>
         <details id="parsed-response" hidden>
           <summary>Parsed response JSON</summary>
-          <pre id="parsed-response-data" class="code"></pre>
+          <pre id="parsed-response-data" class="code pd-json"></pre>
         </details>
         <details>
           <summary>Verify presentation proofs</summary>
@@ -167,7 +169,7 @@
           </details>
           <button id="verify-response" type="button">Verify presentation</button>
           <p id="verification-status" class="status" role="status" hidden></p>
-          <pre id="verification-result" class="code" hidden></pre>
+          <pre id="verification-result" class="code pd-json" hidden></pre>
         </details>
       </section>
     </div>

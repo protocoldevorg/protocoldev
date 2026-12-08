@@ -1,11 +1,11 @@
 @import "../../../../packages/brand/workbench.css";
 
 .pap-shell { min-height: 100vh; color: var(--pd-ink); }
-.pap-main, .pap-footer { width: min(100% - 48px, 1184px); margin-inline: auto; }
-.pap-main { padding: clamp(32px, 5vw, 68px) 0 64px; }
+.pap-footer { width: min(100% - 48px, 1184px); margin-inline: auto; }
+
 .pap-heading { max-width: 800px; margin-bottom: 24px; }
 .pap-kicker { margin: 0 0 10px; color: var(--pd-accent-strong); font-size: .9rem; font-weight: 700; }
-.pap-heading h1 { margin: 0; font-size: clamp(36px, 6vw, 64px); line-height: 1.08; letter-spacing: -.05em; font-weight: 700; }
+.pap-heading .pd-page-title { margin: 0; }
 .pap-heading > p:last-child { max-width: 62ch; margin-top: 12px; color: var(--pd-ink-soft); font-size: 1.125rem; }
 .pap-tabs, .pap-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .pap-tabs { margin-bottom: 16px; }
@@ -86,15 +86,14 @@
 }
 .pap-raw { margin: 12px 0; }
 .pap-raw pre {
-  max-height: 360px; max-width: 100%; margin: 6px 0 0; padding: 12px; overflow: auto;
-  white-space: pre-wrap; background: var(--pd-canvas); font-size: .8125rem;
+  max-height: 360px; max-width: 100%; margin: 6px 0 0;
 }
 .pap-footer { padding: 18px 0 28px; border-top: 1px solid var(--pd-border); font-size: .9rem; }
 .pap-footer a { display: inline-flex; align-items: center; gap: 6px; }
 .pap-footer svg { width: 16px; height: 16px; }
 
 @media (max-width: 620px) {
-  .pap-main, .pap-footer { width: calc(100% - 28px); }
+  .pap-footer { width: calc(100% - 28px); }
   .pap-heading > p:last-child { font-size: 1rem; }
   .pap-input-row, .pap-result-title, .pap-capabilities li { align-items: stretch; flex-direction: column; }
   .pap-capabilities button { align-self: start; }

@@ -23,7 +23,7 @@ function errorText(error: unknown, fallback: string) {
 }
 
 function JsonDetails({ label, value }: { label: string; value: unknown }) {
-  return <details className="issuer-details"><summary>{label}</summary><pre><code>{JSON.stringify(value, null, 2)}</code></pre></details>;
+  return <details className="issuer-details"><summary>{label}</summary><pre className="pd-json"><code>{JSON.stringify(value, null, 2)}</code></pre></details>;
 }
 
 function DiscoveryScreen({ open }: { open: (screen: Screen, source: Source) => void }) {

@@ -9,9 +9,10 @@ code { overflow-wrap: anywhere; font-size: .89em; }
 :focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 3px; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.06; letter-spacing: -.05em; }
+h1.pd-page-title { font-size: clamp(34px, 5vw, 54px); line-height: 1.03; letter-spacing: -.055em; }
 h2 { font-size: 25px; line-height: 1.2; letter-spacing: -.025em; }
 h3 { font-size: 17px; }
-.shell { width: min(1000px, calc(100% - 44px)); margin: 0 auto; padding-block: clamp(36px, 7vw, 74px) 40px; }
+.shell { margin: 0 auto; }
 .intro { max-width: 630px; margin: 10px 0 20px; color: var(--pd-muted); font-size: 18px; }
 .panel { min-width: 0; margin-bottom: 14px; padding: 20px; border: 1px solid var(--pd-border); border-radius: 8px; background: var(--pd-surface); }
 label { display: block; margin-bottom: 5px; font-weight: 650; }
@@ -40,7 +41,6 @@ summary span { margin-left: 6px; color: var(--pd-muted); font-size: 14px; font-w
 .json { max-height: 470px; overflow: auto; margin-bottom: 0; padding: 13px; background: var(--pd-canvas); }
 footer { color: var(--pd-muted); font-size: 14px; }
 @media (max-width: 680px) {
-  .shell { width: calc(100% - 30px); }
   .fetch-row { grid-template-columns: minmax(0, 1fr); }
   .entries { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .entries dd { margin-bottom: 8px; }

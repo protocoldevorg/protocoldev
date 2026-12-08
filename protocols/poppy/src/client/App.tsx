@@ -156,12 +156,14 @@ export function App() {
   const organization = asRecord(manifest?.organization);
 
   return <div className="pap-shell">
-    <main className="pap-main">
-      <section className="pap-heading" aria-labelledby="pap-title">
-        <p className="pap-kicker">Personal Agent Protocol</p>
-        <h1 id="pap-title">Inspect a real PAP service.</h1>
-        <p>Discover what a site publishes, read its API operations and MCP tools, and validate its manifest.</p>
-        <nav className="pd-spec-links" aria-label="Specifications">
+    <main className="pap-main pd-page">
+      <section className="pap-heading pd-page-head" aria-labelledby="pap-title">
+        <div className="pd-page-head-text">
+          <p className="pap-kicker pd-eyebrow">Personal Agent Protocol</p>
+          <h1 id="pap-title" className="pd-page-title">Inspect a real PAP service.</h1>
+          <p className="pd-page-lede">Discover what a site publishes, read its API operations and MCP tools, and validate its manifest.</p>
+        </div>
+        <nav className="pd-spec-links pd-spec-links-top" aria-label="Specifications">
           <span className="pd-spec-links-label">Specs</span>
           <a href="https://personalagentprotocol.org/docs/1.0/spec" target="_blank" rel="noreferrer">PAP 1.0 specification <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
         </nav>
@@ -258,7 +260,7 @@ export function App() {
         <Validation report={builderReport} />
       </section>}
     </main>
-    <footer className="pap-footer"><a href="https://personalagentprotocol.org/docs/1.0/spec" target="_blank" rel="noreferrer">PAP 1.0 specification <BookOpen aria-hidden="true" /></a></footer>
+    <footer className="pap-footer"><span>Personal Agent Protocol workbench</span></footer>
 
       <footer className="site-footer">
         <div className="footer-inner">

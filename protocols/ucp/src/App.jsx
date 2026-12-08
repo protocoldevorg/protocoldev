@@ -90,7 +90,7 @@ function ProfileResult({ result, source, attempt }) {
       </>}
       <details className="registry">
         <summary>Profile JSON</summary>
-        <pre className="json"><code>{JSON.stringify(profile, null, 2)}</code></pre>
+        <pre className="json pd-json"><code>{JSON.stringify(profile, null, 2)}</code></pre>
       </details>
     </section>
   );
@@ -134,14 +134,18 @@ export default function App() {
   }
 
   return <>
-    <main className="shell">
-      <h1>UCP profile inspector</h1>
-      <p className="intro">Fetch a merchant’s public profile and see which services, capabilities, and payment handlers it advertises.</p>
-      <nav className="pd-spec-links" aria-label="Specifications">
-        <span className="pd-spec-links-label">Specs</span>
-        <a href="https://ucp.dev/specification" target="_blank" rel="noreferrer">UCP specification <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
-        <a href="https://ucp.dev/" target="_blank" rel="noreferrer">Universal Commerce Protocol <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
-      </nav>
+    <main className="shell pd-page">
+      <div className="pd-page-head">
+        <div className="pd-page-head-text">
+          <h1 className="pd-page-title">UCP profile inspector</h1>
+          <p className="intro pd-page-lede">Fetch a merchant’s public profile and see which services, capabilities, and payment handlers it advertises.</p>
+        </div>
+        <nav className="pd-spec-links pd-spec-links-top" aria-label="Specifications">
+          <span className="pd-spec-links-label">Specs</span>
+          <a href="https://ucp.dev/specification" target="_blank" rel="noreferrer">UCP specification <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://ucp.dev/" target="_blank" rel="noreferrer">Universal Commerce Protocol <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
       <section className="panel pd-silk-panel" aria-label="Merchant discovery">
         <form onSubmit={(event) => { event.preventDefault(); void inspect(input); }}>
           <label htmlFor="business-url">Merchant site or profile URL</label>

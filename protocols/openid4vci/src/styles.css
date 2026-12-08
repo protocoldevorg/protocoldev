@@ -5,10 +5,10 @@
 body { margin: 0; background: var(--pd-canvas); color: var(--pd-ink); }
 button, input, select, textarea { font: inherit; }
 .vci-page { min-height: 100vh; }
-.vci-content { width: min(1160px, calc(100% - 48px)); margin: 0 auto; padding: 44px 0 60px; }
+.vci-content { margin: 0 auto; }
 .page-intro { max-width: 850px; padding: 0 0 28px; }
 .eyebrow, .section-number, .source-label { color: var(--pd-accent); font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
-.page-intro h1 { margin: 10px 0 8px; font-size: clamp(36px, 5vw, 62px); line-height: 1.02; letter-spacing: -.055em; }
+.page-intro .pd-page-title { margin: 6px 0 8px; }
 .page-intro > p:not(.eyebrow) { margin: 0; color: var(--pd-muted); font-size: 19px; }
 .trust-note { margin-top: 22px; padding: 14px 17px; border-left: 3px solid var(--pd-accent); background: var(--pd-surface); color: var(--pd-muted); line-height: 1.55; }
 .trust-note strong { color: var(--pd-ink); }
@@ -77,11 +77,11 @@ dt { color: var(--pd-muted); } dd { margin: 0; overflow-wrap: anywhere; }
 .credential-detail h4 { margin: 0 0 12px; font-size: 16px; }
 .json-view { margin: 8px 0; border: 1px solid var(--pd-border); border-radius: 8px; background: var(--pd-surface); }
 .json-view summary { padding: 10px 12px; color: var(--pd-forest); cursor: pointer; font-weight: 650; }
-.json-view pre { max-height: 520px; overflow: auto; margin: 0; padding: 14px; border-top: 1px solid var(--pd-border); background: var(--pd-canvas); color: var(--pd-ink); font: 13px/1.5 var(--pd-font-mono); white-space: pre-wrap; word-break: break-word; }
+.json-view pre { max-height: 520px; border-top: 0; }
 .vci-footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 26px; padding: 18px 0 0; border-top: 1px solid var(--pd-border); color: var(--pd-muted); }
 .vci-footer a { color: var(--pd-ink); text-underline-offset: 3px; }
 @media (max-width: 760px) {
-  .vci-content { width: min(100% - 30px, 1160px); padding-top: 28px; }
+
   .section { padding: 18px 15px; }
   .two-col, .raw-grid { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }

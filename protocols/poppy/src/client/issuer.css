@@ -5,6 +5,7 @@
 body { margin: 0; background: var(--pd-canvas); color: var(--pd-ink); font: 16px/1.55 var(--pd-font-sans); }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.08; letter-spacing: -.05em; }
+h1.pd-page-title { font-size: clamp(34px, 5vw, 54px); line-height: 1.03; letter-spacing: -.055em; }
 h2 { margin-bottom: 12px; font-size: 25px; line-height: 1.15; letter-spacing: -.03em; }
 code, textarea { font-family: var(--pd-font-mono); }
 code { font-size: .9em; overflow-wrap: anywhere; }
@@ -37,7 +38,7 @@ p.issuer-muted, .issuer-trace, .issuer-good, .issuer-error, .issuer-details, .is
 .issuer-good { background: var(--pd-success-soft); color: var(--pd-success); }
 .issuer-details { padding: 8px 0; border-top: 1px solid var(--pd-border); }
 summary { cursor: pointer; font-weight: 650; }
-pre { max-height: 420px; overflow: auto; margin: 8px 0 0; padding: 12px; background: var(--pd-canvas); font-size: 14px; }
+pre { max-height: 420px; margin: 8px 0 0; }
 ul.issuer-findings, .issuer-findings ul { padding-left: 22px; }
 @media (max-width: 580px) {
   .issuer-shell { width: calc(100% - 32px); }

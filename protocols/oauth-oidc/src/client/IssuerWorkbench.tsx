@@ -35,7 +35,7 @@ function discoveryReadError(issuer: string) {
 }
 
 function JsonDetails({ label, value }: { label: string; value: unknown }) {
-  return <details className="issuer-details"><summary>{label}</summary><pre><code>{JSON.stringify(value, null, 2)}</code></pre></details>;
+  return <details className="issuer-details"><summary>{label}</summary><pre className="pd-json"><code>{JSON.stringify(value, null, 2)}</code></pre></details>;
 }
 
 function DiscoveryScreen({ open }: { open: (screen: Screen, source: Source) => void }) {
@@ -365,16 +365,20 @@ export function IssuerWorkbench() {
     setScreen(target);
   }
   return <>
-    {location.pathname.startsWith("/oauth-callback") ? <CallbackPage /> : <main className="issuer-shell">
-      <h1>OAuth and OpenID Connect tools</h1>
-      <p className="issuer-intro">Inspect real OAuth and OpenID Connect issuers, verify ID tokens, and test authorization code with PKCE.</p>
-      <nav className="pd-spec-links" aria-label="Specifications">
-        <span className="pd-spec-links-label">Specs</span>
-        <a href="https://www.rfc-editor.org/rfc/rfc6749" target="_blank" rel="noreferrer">RFC 6749 · OAuth 2.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
-        <a href="https://openid.net/specs/openid-connect-core-1_0.html" target="_blank" rel="noreferrer">OpenID Connect Core 1.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
-        <a href="https://www.rfc-editor.org/rfc/rfc7636" target="_blank" rel="noreferrer">RFC 7636 · PKCE <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
-        <a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noreferrer">RFC 9700 · Security BCP <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
-      </nav>
+    {location.pathname.startsWith("/oauth-callback") ? <CallbackPage /> : <main className="issuer-shell pd-page">
+      <div className="pd-page-head">
+        <div className="pd-page-head-text">
+          <h1 className="pd-page-title">OAuth and OpenID Connect tools</h1>
+          <p className="issuer-intro pd-page-lede">Inspect real OAuth and OpenID Connect issuers, verify ID tokens, and test authorization code with PKCE.</p>
+        </div>
+        <nav className="pd-spec-links pd-spec-links-top" aria-label="Specifications">
+          <span className="pd-spec-links-label">Specs</span>
+          <a href="https://www.rfc-editor.org/rfc/rfc6749" target="_blank" rel="noreferrer">RFC 6749 · OAuth 2.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://openid.net/specs/openid-connect-core-1_0.html" target="_blank" rel="noreferrer">OpenID Connect Core 1.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.rfc-editor.org/rfc/rfc7636" target="_blank" rel="noreferrer">RFC 7636 · PKCE <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noreferrer">RFC 9700 · Security BCP <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
       <h2 className="issuer-tools-title">OAuth and OpenID Connect tools</h2>
       <nav className="issuer-nav" aria-label="OAuth and OpenID Connect tools">
         {tabs.map(({ key, label }) => <button key={key} type="button" aria-pressed={screen === key} onClick={() => setScreen(key)}>{label}</button>)}

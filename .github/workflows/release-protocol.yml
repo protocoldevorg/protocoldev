@@ -253,7 +253,7 @@ jobs:
         if: needs.gate.outputs.type == 'pages'
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy ${{ needs.gate.outputs.output }} --project-name=${{ needs.gate.outputs.target }} --branch=main
 
@@ -261,7 +261,7 @@ jobs:
         if: needs.gate.outputs.type == 'worker'
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config=${{ needs.gate.outputs.config }}
 

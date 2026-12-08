@@ -49,6 +49,10 @@
   --pd-space-8: 32px;
   --pd-space-12: 48px;
   --pd-control-height: 44px;
+  --pd-code-bg: #1b241f;
+  --pd-code-ink: #e6ece7;
+  --pd-code-muted: #a8b6ac;
+  --pd-code-border: #2c3830;
 }
 
 :root {

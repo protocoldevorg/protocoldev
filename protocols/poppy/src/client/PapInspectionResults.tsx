@@ -8,7 +8,7 @@ export function RawJson({ label, value }: { label: string; value: unknown }) {
   let display;
   try { display = JSON.stringify(value, null, 2); }
   catch { display = "The document is too deeply nested to format."; }
-  return <details className="pap-raw"><summary>{label}</summary><pre>{display}</pre></details>;
+  return <details className="pap-raw"><summary>{label}</summary><pre className="pd-json">{display}</pre></details>;
 }
 
 function TransportTrace({ entries }: { entries: Trace[] }) {

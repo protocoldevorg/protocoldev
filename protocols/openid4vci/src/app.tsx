@@ -27,7 +27,7 @@ function TextArea({ label, value, onChange, rows = 8, hint }: { label: string; v
 }
 
 function JsonView({ title, value }: { title: string; value: unknown }) {
-  return <details className="json-view"><summary>{title}</summary><pre>{pretty(value)}</pre></details>;
+  return <details className="json-view"><summary>{title}</summary><pre className="pd-json">{pretty(value)}</pre></details>;
 }
 
 function CredentialDetail({ value, index }: { value: unknown; index: number }) {
@@ -42,7 +42,7 @@ function CredentialDetail({ value, index }: { value: unknown; index: number }) {
       {decoded ? <>
         <p className="notice notice-warn">JWT structure decoded only. Signature, issuer trust, dates, status, holder binding, and credential semantics were not verified.</p>
         <JsonView title="JWT header" value={decoded.header} /><JsonView title="JWT payload" value={decoded.payload} />
-        <details className="json-view"><summary>Compact credential</summary><pre>{decoded.compact}</pre></details>
+        <details className="json-view"><summary>Compact credential</summary><pre className="pd-json">{decoded.compact}</pre></details>
       </> : looksCompactJwt ? <p className="notice notice-error">{error}</p> : <><p className="muted">Opaque or non-JWT credential value. The workbench preserves it without format-specific decoding.</p><JsonView title="Credential value" value={compact} /></>}
     </> : <JsonView title="Credential value" value={value} />}
   </article>;
@@ -300,8 +300,8 @@ export function App() {
   const errors = offerResult?.fatal ?? [];
 
   return <main className="vci-page">
-    <div className="vci-content">
-      <section className="page-intro"><p className="eyebrow">ISSUER · WALLET · CREDENTIAL INSPECTION</p><h1>OpenID4VCI workbench</h1><p>Inspect a real issuer, review a credential offer, build wallet requests, and inspect the complete response.</p><nav className="pd-spec-links" aria-label="Specifications"><span className="pd-spec-links-label">Specs</span><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html" target="_blank" rel="noreferrer">OpenID4VCI 1.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html#section-7" target="_blank" rel="noreferrer">Credential offer <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html" target="_blank" rel="noreferrer">High Assurance profile <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a></nav>
+    <div className="vci-content pd-page">
+      <section className="page-intro pd-page-head"><div className="pd-page-head-text"><p className="eyebrow pd-eyebrow">ISSUER · WALLET · CREDENTIAL INSPECTION</p><h1 className="pd-page-title">OpenID4VCI workbench</h1><p className="pd-page-lede">Inspect a real issuer, review a credential offer, build wallet requests, and inspect the complete response.</p></div><nav className="pd-spec-links pd-spec-links-top" aria-label="Specifications"><span className="pd-spec-links-label">Specs</span><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html" target="_blank" rel="noreferrer">OpenID4VCI 1.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html#section-7" target="_blank" rel="noreferrer">Credential offer <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a><a href="https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html" target="_blank" rel="noreferrer">High Assurance profile <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a></nav>
         <div className="trust-note"><strong>Requests are not sent.</strong> Metadata and offer URL fetches run from this browser and can fail when the issuer does not allow CORS. Authorization, token, credential, deferred, and notification requests are generated for inspection only. Paste responses when a browser cannot read them.</div>
       </section>
 
