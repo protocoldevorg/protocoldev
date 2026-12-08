@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 const github = "https://github.com/protocoldevorg/protocoldev/discussions";
 const params = new URLSearchParams(location.search);
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const reacting = new Set();
+let signedIn = false;
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -44,6 +46,8 @@ async function loadProtocols() {
   }
 }
 
+const REACTIONS = [["THUMBS_UP", "👍"], ["THUMBS_DOWN", "👎"], ["LAUGH", "😄"], ["HOORAY", "🎉"],
+  ["CONFUSED", "😕"], ["HEART", "❤️"], ["ROCKET", "🚀"], ["EYES", "👀"]];
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
 function relativeTime(iso) {
   const then = new Date(iso).getTime();
@@ -84,17 +88,106 @@ function byline(post, extraClass = "") {
   return row;
 }
 
-function heartButton(post, onReact) {
-  const button = element("button", "", "thread-heart");
-  button.type = "button";
-  button.dataset.subject = post.id ?? "";
-  button.innerHTML = '<span aria-hidden="true">♥</span>';
-  const count = element("span", String(post.reactions?.totalCount ?? 0), "thread-heart-count");
-  button.append(count);
-  button.setAttribute("aria-label", "React to this post");
-  button.disabled = !post.id;
-  if (onReact) button.addEventListener("click", () => onReact(button, post));
-  return button;
+function reactionBar(post, react, requireSignIn) {
+  const bar = element("span", "", "thread-reactions");
+  if (!post.id) return bar;
+  const active = new Set();
+  const counts = post.reactions?.counts ?? {};
+
+  function chip(content, emoji) {
+    const chip = element("button", "", "thread-chip");
+    chip.type = "button";
+    chip.dataset.content = content;
+    chip.append(element("span", emoji, "thread-chip-emoji"), element("span", String(counts[content] ?? 0), "thread-chip-count"));
+    chip.setAttribute("aria-label", "React " + emoji);
+    chip.hidden = (counts[content] ?? 0) === 0;
+    chip.addEventListener("click", () => toggle(content));
+    return chip;
+  }
+
+  const add = element("button", "", "thread-react-add");
+  add.type = "button";
+  add.innerHTML = '<span aria-hidden="true">☺</span><span aria-hidden="true" class="thread-react-plus">+</span>';
+  add.setAttribute("aria-label", "Add reaction");
+  add.setAttribute("aria-expanded", "false");
+
+  const pop = element("span", "", "thread-react-pop");
+  pop.hidden = true;
+  const options = new Map();
+  for (const [content, emoji] of REACTIONS) {
+    const option = element("button", "", "thread-react-option");
+    option.type = "button";
+    option.dataset.content = content;
+    option.append(element("span", emoji, "thread-react-emoji"), element("span", String(counts[content] ?? 0), "thread-react-count"));
+    option.title = content.charAt(0) + content.slice(1).toLowerCase().replace(/_/g, " ");
+    option.addEventListener("click", () => { close(); toggle(content); });
+    options.set(content, option);
+    pop.append(option);
+  }
+
+  function close() {
+    pop.hidden = true;
+    add.setAttribute("aria-expanded", "false");
+    document.removeEventListener("click", onOutside, true);
+  }
+  function onOutside(event) {
+    if (!bar.contains(event.target)) close();
+  }
+  add.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const open = pop.hidden;
+    if (open) {
+      pop.hidden = false;
+      add.setAttribute("aria-expanded", "true");
+      document.addEventListener("click", onOutside, true);
+    } else close();
+  });
+
+  function paint(content) {
+    const on = active.has(content);
+    const chip = [...bar.querySelectorAll(".thread-chip")].find((c) => c.dataset.content === content);
+    if (chip) chip.classList.toggle("is-on", on);
+    const option = options.get(content);
+    if (option) option.classList.toggle("is-on", on);
+  }
+  function setCount(content, delta) {
+    counts[content] = Math.max(0, (counts[content] ?? 0) + delta);
+    const chip = [...bar.querySelectorAll(".thread-chip")].find((c) => c.dataset.content === content);
+    if (chip) {
+      chip.querySelector(".thread-chip-count").textContent = String(counts[content]);
+      chip.hidden = counts[content] === 0;
+    }
+    const option = options.get(content);
+    if (option) option.querySelector(".thread-react-count").textContent = String(counts[content]);
+  }
+
+  async function toggle(content) {
+    if (reacting.has(post.id + ":" + content)) return;
+    if (!signedIn) {
+      requireSignIn?.();
+      return;
+    }
+    reacting.add(post.id + ":" + content);
+    const remove = active.has(content);
+    active[remove ? "delete" : "add"](content);
+    setCount(content, remove ? -1 : 1);
+    paint(content);
+    try {
+      await react(post, content, remove);
+    } catch (error) {
+      active[remove ? "add" : "delete"](content);
+      setCount(content, remove ? 1 : -1);
+      paint(content);
+      requireSignIn?.(error.message);
+    } finally {
+      reacting.delete(post.id + ":" + content);
+    }
+  }
+
+  const chips = element("span", "", "thread-chips");
+  for (const [content, emoji] of REACTIONS) chips.append(chip(content, emoji));
+  bar.append(chips, add, pop);
+  return bar;
 }
 
 function metadata(post) {
@@ -112,7 +205,6 @@ function showErrorWithLink(target, error, href = github) {
 
 async function initIndex() {
   const form = $("discussion-search");
-  const protocol = $("discussion-protocol");
   const search = $("discussion-query");
   const status = $("discussion-list-status");
   const more = $("discussion-load-topics");
@@ -120,13 +212,10 @@ async function initIndex() {
   const activeProtocol = params.get("protocol") ?? "";
   search.value = q;
   const protocols = await loadProtocols();
-  for (const entry of protocols) protocol.add(new Option(entry.standard || entry.title, entry.id));
-  protocol.value = activeProtocol;
-  $("discussion-protocol-field").hidden = protocols.length === 0;
   $("new-topic").href = discussionURL({ new: "1", protocol: activeProtocol });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    location.assign(discussionURL({ q: search.value.trim(), protocol: protocol.value }));
+    location.assign(discussionURL({ q: search.value.trim(), protocol: activeProtocol }));
   });
   const standard = protocols.find((entry) => entry.id === activeProtocol)?.standard;
   const query = [standard?.split("/")[0].trim(), q].filter(Boolean).join(" ");
@@ -195,29 +284,30 @@ function postBody(markup, source) {
   return output;
 }
 
-function commentRow(comment, source, react, replyTo) {
+function commentRow(comment, source, react, replyTo, requireSignIn) {
   const row = element("li", "", "discussion-comment");
-  const card = element("div", "", "thread-card");
-  if (comment.isAnswer) card.classList.add("is-answer");
+  if (comment.isAnswer) row.classList.add("is-answer");
 
-  const head = element("div", "", "thread-head");
-  head.append(avatar(comment.author, 28), byline(comment));
-  card.append(head, postBody(comment.bodyHTML, source));
-
-  const actions = element("div", "", "thread-actions");
-  if (react) actions.append(heartButton(comment, react));
+  const row1 = element("div", "", "thread-row");
+  row1.append(avatar(comment.author, 24), byline(comment));
+  if (comment.isAnswer) row1.append(element("span", "✓ Answer", "thread-answer-tag"));
+  const end = element("span", "", "thread-row-end");
+  if (react) end.append(reactionBar(comment, react, requireSignIn));
   if (replyTo && comment.author?.login) {
     const reply = element("button", "Reply", "thread-reply");
     reply.type = "button";
     reply.addEventListener("click", () => replyTo(comment.author.login));
-    actions.append(reply);
+    end.append(reply);
   }
-  if (actions.childElementCount) card.append(actions);
+  if (end.childElementCount) row1.append(end);
 
-  row.append(card);
+  const body = element("div", "", "thread-body");
+  body.append(postBody(comment.bodyHTML, source));
+  row.append(row1, body);
+
   if (comment.replies?.nodes.length) {
     const replies = element("ol", "", "thread-replies");
-    for (const reply of comment.replies.nodes) replies.append(commentRow(reply, source, react, replyTo));
+    for (const reply of comment.replies.nodes) replies.append(commentRow(reply, source, react, replyTo, requireSignIn));
     row.append(replies);
     if (comment.replies.totalCount > comment.replies.nodes.length) {
       const link = element("a", "See all replies on GitHub", "community-link thread-more");
@@ -239,31 +329,18 @@ async function initReader() {
   const source = /^\d+$/u.test(number) ? github + "/" + number : github;
   $("discussion-source").href = source;
   let cursor;
-  const reacting = new Set();
 
-  async function react(button, post) {
-    if (!signedIn) {
-      replyStatus.textContent = "Sign in with GitHub to react.";
-      replyText.focus();
-      return;
-    }
-    if (reacting.has(post.id)) return;
-    reacting.add(post.id);
-    const remove = button.classList.toggle("is-reacted");
-    const counter = button.querySelector(".thread-heart-count");
-    counter.textContent = String(Math.max(0, Number(counter.textContent || 0) + (remove ? -1 : 1)));
-    try {
-      await api("react", { body: { subjectId: post.id, content: "HEART", remove, number: Number(number) } });
-    } catch (error) {
-      button.classList.toggle("is-reacted");
-      counter.textContent = String(Math.max(0, Number(counter.textContent || 0) + (remove ? 1 : -1)));
-      replyStatus.textContent = error.message;
-    } finally {
-      reacting.delete(post.id);
-    }
+  async function react(post, content, remove) {
+    await api("react", { body: { subjectId: post.id, content, remove, number: Number(number) } });
+  }
+
+  function requireSignIn(message) {
+    openComposer();
+    replyStatus.textContent = message ?? "Sign in with GitHub to react.";
   }
 
   function replyTo(login) {
+    openComposer();
     if (!replyText.value.includes("@" + login)) {
       replyText.value = "@" + login + " " + replyText.value;
     }
@@ -279,16 +356,20 @@ async function initReader() {
         $("discussion-title").textContent = topic.title;
         document.title = topic.title + " · ProtocolDev Discussions";
         const meta = $("discussion-metadata");
-        meta.replaceChildren(avatar(topic.author, 36), byline(topic, "thread-byline-op"), heartButton(topic, react));
+        meta.replaceChildren(avatar(topic.author, 28), byline(topic, "thread-byline-op"));
         if (topic.category?.name) meta.append(element("span", topic.category.name, "thread-category"));
+        const opEnd = element("span", "", "thread-row-end");
+        opEnd.append(reactionBar(topic, react, requireSignIn));
+        meta.append(opEnd);
         $("discussion-body").replaceChildren(postBody(topic.bodyHTML, source));
         $("discussion-comments").replaceChildren();
+        $("discussion-thread").hidden = false;
         $("discussion-post").hidden = false;
         $("discussion-replies").hidden = false;
         $("reply-heading").textContent = topic.comments.totalCount === 1 ? "1 reply" : topic.comments.totalCount + " replies";
       }
       for (const comment of topic.comments.nodes) {
-        $("discussion-comments").append(commentRow(comment, source, react, replyTo));
+        $("discussion-comments").append(commentRow(comment, source, react, replyTo, requireSignIn));
       }
       cursor = topic.comments.pageInfo.endCursor;
       more.hidden = !topic.comments.pageInfo.hasNextPage;
@@ -310,8 +391,25 @@ async function initReader() {
   const replySession = $("reply-session");
   const replyLogin = $("reply-login");
   const replyLogout = $("reply-logout");
+  const replyOpen = $("reply-open");
+  const replyCancel = $("reply-cancel");
   let replying = false;
-  let signedIn = false;
+
+  function openComposer(focus = true) {
+    replyOpen.hidden = true;
+    replyForm.hidden = false;
+    if (focus) replyText.focus();
+  }
+
+  function closeComposer() {
+    if (replying) return;
+    replyForm.hidden = true;
+    replyOpen.hidden = false;
+    replyStatus.textContent = "";
+  }
+
+  replyOpen.addEventListener("click", () => openComposer());
+  replyCancel.addEventListener("click", closeComposer);
 
   async function refreshReplySession() {
     try {
@@ -352,7 +450,7 @@ async function initReader() {
       replyText.value = "";
       cursor = undefined;
       await load();
-      replyStatus.textContent = "";
+      closeComposer();
     } catch (error) {
       replyStatus.textContent = error.message;
     } finally {
@@ -365,7 +463,7 @@ async function initReader() {
 }
 
 function initComposer() {
-  const dialog = $("discussion-compose");
+  const compose = $("discussion-compose");
   const form = $("discussion-draft");
   const category = $("draft-category");
   const protocolSelect = $("draft-protocol");
@@ -375,6 +473,12 @@ function initComposer() {
   const session = $("discussion-session");
   const status = $("draft-status");
   const title = $("draft-title");
+  const cancel = $("compose-cancel");
+  const closed = $("compose-closed");
+  const closedAvatar = $("compose-avatar");
+  const closedPrompt = $("compose-prompt");
+  const openAvatar = $("compose-open-avatar");
+  const openName = $("compose-open-name");
   let publishing = false;
   let signedIn = false;
   let protocolsCache = [];
@@ -383,8 +487,20 @@ function initComposer() {
     try {
       const info = await api("session");
       signedIn = Boolean(info.login && info.posting);
-      session.textContent = signedIn ? "Signed in as @" + info.login
-        : info.posting ? "Sign in with GitHub to publish." : "On-site publishing is temporarily unavailable.";
+      if (signedIn) {
+        session.textContent = "Signed in as @" + info.login;
+        openName.textContent = "Posting as @" + info.login;
+        const av = info.avatarUrl || "https://github.com/" + info.login + ".png?size=32";
+        closedAvatar.style.backgroundImage = "url('" + av + "')";
+        openAvatar.style.backgroundImage = "url('" + av + "')";
+        closedPrompt.textContent = "What do you want to share?";
+      } else {
+        session.textContent = info.posting ? "Sign in with GitHub to publish." : "On-site publishing is temporarily unavailable.";
+        openName.textContent = "Sign in to post";
+        closedAvatar.style.backgroundImage = "";
+        openAvatar.style.backgroundImage = "";
+        closedPrompt.textContent = "Start a topic... markdown works";
+      }
       login.hidden = !info.posting || signedIn;
       logout.hidden = !signedIn;
       if (category.options.length === 0) {
@@ -393,6 +509,7 @@ function initComposer() {
     } catch (error) {
       signedIn = false;
       session.textContent = error.message;
+      openName.textContent = "Sign in to post";
     }
     publish.disabled = !signedIn || publishing;
   }
@@ -410,15 +527,27 @@ function initComposer() {
     return entry ? (entry.standard || entry.title) : "";
   }
 
-  async function openCompose(protocolId) {
-    await loadProtocolPicker();
+  function openCompose(protocolId) {
+    compose.hidden = false;
+    closed.hidden = true;
+    form.hidden = false;
+    form.hidden = false;
+    loadProtocolPicker();
     protocolSelect.value = protocolId
       && [...protocolSelect.options].some((option) => option.value === protocolId) ? protocolId : "";
     status.textContent = "";
-    await refreshSession();
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
+    refreshSession();
     title.focus();
+  }
+
+  function closeCompose() {
+    if (publishing) return;
+    form.hidden = true;
+    closed.hidden = false;
+    compose.hidden = true;
+    status.textContent = "";
+    publishing = false;
+    publish.disabled = !signedIn;
   }
 
   const openButton = $("new-topic");
@@ -428,16 +557,8 @@ function initComposer() {
       void openCompose(params.get("protocol") ?? "");
     });
   }
-  $("compose-close").addEventListener("click", () => dialog.close());
-  $("compose-cancel").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog.addEventListener("close", () => {
-    status.textContent = "";
-    publishing = false;
-    publish.disabled = !signedIn;
-  });
+  closed.addEventListener("click", () => { compose.hidden = false; openCompose(params.get("protocol") ?? ""); });
+  cancel.addEventListener("click", closeCompose);
 
   window.addEventListener("focus", refreshSession);
   if ("BroadcastChannel" in window) {
@@ -457,7 +578,7 @@ function initComposer() {
     if (!signedIn || publishing) return;
     publishing = true;
     publish.disabled = true;
-    status.textContent = "Publishing…";
+    status.textContent = "Publishing...";
     try {
       const draft = Object.fromEntries(new FormData(form));
       let text = draft.body;
@@ -466,7 +587,7 @@ function initComposer() {
         text = "**Protocol:** " + standard + "\n\n" + text;
       }
       const result = await api("publish", { body: { title: draft.title, body: text, category: draft.category } });
-      dialog.close();
+      closeCompose();
       location.assign(discussionURL({ topic: result.number }));
     } catch (error) {
       status.textContent = error.message;

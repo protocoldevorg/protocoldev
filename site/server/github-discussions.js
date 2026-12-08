@@ -78,10 +78,28 @@ async function installationToken(env) {
 
 const repoQuery = 'repository(owner: "protocoldevorg", name: "protocoldev")';
 const pageInfo = "pageInfo { endCursor hasNextPage }";
-const topicFields = `number title createdAt updatedAt author { login avatarUrl(size: 64) } category { name slug }
-  comments { totalCount } reactions { totalCount }`;
-const postFields = `id bodyHTML createdAt author { login avatarUrl(size: 64) } reactions { totalCount }`;
+const reactionCounts = `reactions { totalCount }
+  plusOne: reactions(content: THUMBS_UP, first: 0) { totalCount }
+  minusOne: reactions(content: THUMBS_DOWN, first: 0) { totalCount }
+  laugh: reactions(content: LAUGH, first: 0) { totalCount }
+  hooray: reactions(content: HOORAY, first: 0) { totalCount }
+  confused: reactions(content: CONFUSED, first: 0) { totalCount }
+  heart: reactions(content: HEART, first: 0) { totalCount }
+  rocket: reactions(content: ROCKET, first: 0) { totalCount }
+  eyes: reactions(content: EYES, first: 0) { totalCount }`;
+const topicFields = `id number title createdAt updatedAt author { login avatarUrl(size: 64) } category { name slug }
+  comments { totalCount } ${reactionCounts}`;
+const postFields = `id bodyHTML createdAt author { login avatarUrl(size: 64) } ${reactionCounts}`;
 const reactionContents = new Set(["THUMBS_UP", "THUMBS_DOWN", "HEART", "HOORAY", "ROCKET", "EYES", "LAUGH", "CONFUSED"]);
+const reactionAliases = [["plusOne", "THUMBS_UP"], ["minusOne", "THUMBS_DOWN"], ["laugh", "LAUGH"],
+  ["hooray", "HOORAY"], ["confused", "CONFUSED"], ["heart", "HEART"], ["rocket", "ROCKET"], ["eyes", "EYES"]];
+
+function shapeReactions(post) {
+  if (!post?.reactions) return;
+  const counts = {};
+  for (const [alias, content] of reactionAliases) counts[content] = post.reactions[alias]?.totalCount ?? 0;
+  post.reactions = { totalCount: post.reactions.totalCount, counts };
+}
 
 export async function listDiscussions(env, search, after) {
   const token = await installationToken(env);
@@ -122,9 +140,12 @@ export async function getDiscussion(env, number, after) {
   }`, { number, after });
   const topic = data.repository?.discussion;
   if (!topic) throw new DiscussionError("This discussion could not be found.", 404);
+  shapeReactions(topic);
   topic.comments.nodes = topic.comments.nodes.filter((comment) => !comment.isMinimized);
   for (const comment of topic.comments.nodes) {
+    shapeReactions(comment);
     comment.replies.nodes = comment.replies.nodes.filter((reply) => !reply.isMinimized);
+    for (const reply of comment.replies.nodes) shapeReactions(reply);
   }
   return topic;
 }
