@@ -371,6 +371,16 @@ h1 {
 .discussion-intro { margin-bottom: 24px; }
 .discussion-intro h1 { margin-bottom: 6px; font-size: clamp(38px, 6vw, 68px); overflow-wrap: anywhere; }
 .discussion-intro p { color: var(--ink-soft); }
+.discussion-index-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.discussion-index-header h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); }
+.discussion-index-header p { color: var(--ink-soft); margin: 4px 0 0; font-size: 15px; }
 .community-back { display: inline-block; margin-bottom: 20px; color: var(--red-deep); font-weight: 650; }
 .community-back:hover, .community-link { text-decoration: underline; text-underline-offset: 4px; }
 
@@ -420,6 +430,91 @@ h1 {
 
 .discussion-topics, .discussion-comments { margin: 0; padding: 0; list-style: none; }
 .discussion-topics { margin-top: 16px; }
+
+/* feed items - compact, continuous */
+.discussion-feed { margin: 0; padding: 0; list-style: none; margin-top: 18px; }
+.discussion-feed-item { border-top: 1px solid var(--line); padding: 12px 0; }
+.discussion-feed-item:first-child { border-top: 0; }
+.discussion-feed-item a { display: block; text-decoration: none; overflow-wrap: anywhere; }
+.discussion-feed-item a:hover .discussion-feed-title { color: var(--red-deep); }
+.discussion-feed-title { font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 0 0 4px; }
+.discussion-feed-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 12.5px; }
+.discussion-feed-meta .feed-author { color: var(--ink); font-weight: 600; }
+.discussion-feed-meta .feed-author:hover { color: var(--red-deep); text-decoration: underline; text-underline-offset: 3px; }
+.discussion-feed-category { padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .03em; color: var(--ink-soft); }
+.discussion-feed-replies { font-weight: 500; }
+.feed-reactions { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.feed-reaction {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px 1px 6px; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  font-size: 11.5px; line-height: 1.5; color: var(--ink-soft);
+}
+.feed-reaction-emoji { font-size: 12.5px; line-height: 1; }
+.feed-reaction-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.load-sentinel { height: 1px; margin: 16px 0; }
+
+/* site-wide search */
+.search-shell { width: 100%; }
+.site-search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.site-search-form label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 650; }
+.site-search-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--pd-radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.search-results { margin-top: 22px; }
+.search-group + .search-group { margin-top: 26px; }
+.search-group-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.search-list { margin: 0; padding: 0; list-style: none; }
+.search-item { border-top: 1px solid var(--line); }
+.search-item:first-child { border-top: 0; }
+.search-item-link { display: block; padding: 12px 0; text-decoration: none; }
+.search-item-link:hover .search-item-title { color: var(--red-deep); text-decoration: underline; text-underline-offset: 3px; }
+.search-item-title { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
+.search-item-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.search-item-badge {
+  padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 10px; font-weight: 700; letter-spacing: .03em; color: var(--ink-soft);
+}
+.search-item-summary { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.search-item-summary > span + span::before { content: " · "; }
+.search-item-author { color: var(--ink); font-weight: 600; }
+.search-item-replies { font-weight: 500; }
+.search-empty {
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.search-empty-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+.search-empty-label { margin-top: 10px; color: var(--muted); font-size: 13px; }
+.search-empty-hint { margin-top: 6px; color: var(--muted); font-size: 14px; }
+.search-suggestions { margin: 6px 0 0; padding-left: 18px; }
+.search-suggestion a { color: var(--red-deep); font-weight: 600; }
+.search-suggestion a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.search-empty-actions { margin-top: 14px; color: var(--muted); font-size: 13.5px; }
+.search-empty-actions a { color: var(--red-deep); font-weight: 600; }
+.search-empty-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.search-empty-sep { margin: 0 8px; }
+.search-empty-note {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-style: italic;
+}
 .discussion-topic { border-top: 1px solid var(--line); }
 .discussion-topic a { display: block; padding: 14px 0; overflow-wrap: anywhere; }
 .discussion-topic a:hover h2 { color: var(--red-deep); }
@@ -537,7 +632,6 @@ h1 {
 .thread-replies .thread-row .thread-avatar { width: 20px; height: 20px; }
 .thread-replies .thread-body { margin-left: 28px; font-size: 13.5px; }
 .thread-more { display: inline-block; margin-top: 4px; font-size: 12.5px; }
-#discussion-load-replies { margin-top: 8px; }
 
 /* composer */
 .thread-composer { border-top: 1px solid var(--line); background: #fbfbfa; }
@@ -608,14 +702,6 @@ h1 {
 }
 
 /* closed state - single line with avatar */
-.compose-closed {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 16px;
-  cursor: text;
-}
-.compose-closed:hover { background: #fafafa; }
-.compose-closed .thread-avatar { width: 40px; height: 40px; background: var(--paper); background-size: cover; background-position: center; }
-.compose-prompt { color: var(--muted); font-size: 15px; flex: 1; }
 
 /* open state */
 .compose-open-head {

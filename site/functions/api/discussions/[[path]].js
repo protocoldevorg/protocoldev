@@ -86,7 +86,7 @@ export async function onRequest({ request, env, waitUntil }) {
     if (request.method === "GET") {
       if (endpoint === "session") {
         const session = posting ? await getDiscussionSession(request, env) : null;
-        return json({ posting, login: session?.login ?? null, categories });
+        return json({ posting, login: session?.login ?? null, avatarUrl: session?.avatarUrl ?? null, categories });
       }
       if (endpoint === "login" && posting) return await startSignIn(env);
       if (endpoint === "callback" && posting) return await finishSignIn(request, env, url);

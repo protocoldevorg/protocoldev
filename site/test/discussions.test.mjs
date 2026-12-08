@@ -202,3 +202,66 @@ test("a signed-in same-origin reaction toggles HEART on a post", async (t) => {
   assert.equal(removed.status, 200);
   assert.deepEqual(await removed.json(), { content: "HEART" });
 });
+
+test("per-emoji reaction counts are read from GitHub's sibling reaction fields", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.endsWith("/installation")) return Response.json({ id: 17 });
+    if (url.endsWith("/access_tokens")) {
+      return Response.json({ token: "read-fixture", expires_at: new Date(Date.now() + 300_000).toISOString() });
+    }
+    const { query } = JSON.parse(options.body);
+    assert.match(query, /plusOne: reactions\(content: THUMBS_UP/u);
+    return Response.json({ data: { repository: { discussion: {
+      number: 11, title: "Thread", bodyHTML: "<p>hi</p>",
+      reactions: { totalCount: 1 },
+      plusOne: { totalCount: 1 }, minusOne: { totalCount: 0 }, laugh: { totalCount: 0 },
+      hooray: { totalCount: 0 }, confused: { totalCount: 0 }, heart: { totalCount: 0 },
+      rocket: { totalCount: 0 }, eyes: { totalCount: 0 },
+      comments: { totalCount: 1, pageInfo: { hasNextPage: false }, nodes: [{
+        id: "comment-node", bodyHTML: "<p>yo</p>", createdAt: new Date().toISOString(),
+        author: { login: "example-person", avatarUrl: "https://example.org/a.png" },
+        reactions: { totalCount: 2 },
+        plusOne: { totalCount: 1 }, minusOne: { totalCount: 0 }, laugh: { totalCount: 0 },
+        hooray: { totalCount: 0 }, confused: { totalCount: 0 }, heart: { totalCount: 1 },
+        rocket: { totalCount: 0 }, eyes: { totalCount: 0 },
+        isAnswer: false, isMinimized: false,
+        replies: { totalCount: 0, nodes: [] },
+      }] },
+    } } } });
+  });
+  const response = await call("topic?number=11");
+  assert.equal(response.status, 200);
+  const topic = await response.json();
+  assert.equal(topic.reactions.counts.THUMBS_UP, 1);
+  const comment = topic.comments.nodes[0];
+  assert.equal(comment.reactions.counts.THUMBS_UP, 1);
+  assert.equal(comment.reactions.counts.HEART, 1);
+  assert.equal(comment.reactions.counts.ROCKET, 0);
+  assert.equal(comment.reactions.totalCount, 2);
+});
+
+test("the discussion feed carries reaction counts for each topic", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.endsWith("/installation")) return Response.json({ id: 17 });
+    if (url.endsWith("/access_tokens")) {
+      return Response.json({ token: "read-fixture", expires_at: new Date(Date.now() + 300_000).toISOString() });
+    }
+    return Response.json({ data: { repository: { discussions: {
+      pageInfo: { hasNextPage: false, endCursor: "cursor" },
+      nodes: [{
+        number: 11, title: "Thread", createdAt: new Date().toISOString(),
+        author: { login: "example-person", avatarUrl: "https://example.org/a.png" },
+        category: { name: "General", slug: "general" }, comments: { totalCount: 2 },
+        reactions: { totalCount: 3 },
+        plusOne: { totalCount: 3 }, minusOne: { totalCount: 0 }, laugh: { totalCount: 0 },
+        hooray: { totalCount: 0 }, confused: { totalCount: 0 }, heart: { totalCount: 0 },
+        rocket: { totalCount: 0 }, eyes: { totalCount: 0 },
+      }],
+    } } } });
+  });
+  const response = await call("list");
+  assert.equal(response.status, 200);
+  const { nodes } = await response.json();
+  assert.equal(nodes[0].reactions.counts.THUMBS_UP, 3);
+  assert.equal(nodes[0].reactions.totalCount, 3);
+});

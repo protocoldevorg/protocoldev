@@ -160,7 +160,7 @@ export function App() {
       <div className="pd-global-header-inner">
         <div className="pd-workbench-identity">
           <a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev platform home"><span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span></a>
-          <span className="pd-workbench-label">Poppy Lab</span>
+          
         </div>
         <nav className="pd-global-header-nav" aria-label="Platform navigation"><a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a></nav>
       </div>
@@ -170,6 +170,10 @@ export function App() {
         <p className="pap-kicker">Personal Agent Protocol</p>
         <h1 id="pap-title">Inspect a real PAP service.</h1>
         <p>Discover what a site publishes, read its API operations and MCP tools, and validate its manifest.</p>
+        <nav className="pd-spec-links" aria-label="Specifications">
+          <span className="pd-spec-links-label">Specs</span>
+          <a href="https://personalagentprotocol.org/docs/1.0/spec" target="_blank" rel="noreferrer">PAP 1.0 specification <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+        </nav>
       </section>
       <nav className="pap-tabs" aria-label="Poppy Lab tools">
         {tabs.map(({ id, label }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}

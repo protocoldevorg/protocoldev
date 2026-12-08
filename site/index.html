@@ -17,39 +17,36 @@
     <canvas id="silk-canvas" class="pd-silk-canvas" data-pd-silk="hero" aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="pd-global-header pd-header-glass">
-      <div class="pd-global-header-inner">
-        <a class="pd-platform-home" href="#top" aria-label="ProtocolDev home">
-          <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
-        </a>
-        <nav class="pd-global-header-nav" aria-label="Main navigation">
-          <a class="pd-global-header-link" href="#protocols">Protocols</a>
-          <a class="pd-global-header-link site-discussions-link" href="/discussions/">Discussions</a>
-        </nav>
-      </div>
-    </header>
+    <!-- Shared header - injected at build time -->
+<header class="pd-global-header pd-header-glass">
+  <div class="pd-global-header-inner">
+    <a class="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home">
+      <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
+    </a>
+    <form class="pd-global-search" action="https://protocoldev.org/search/" method="get" role="search">
+      <label class="pd-sr-only" for="pd-global-search-input">Search ProtocolDev</label>
+      <input class="pd-global-search-input" id="pd-global-search-input" name="q" type="search"
+        placeholder="Search protocols & discussions" autocomplete="off" maxlength="120" />
+      <button class="pd-global-search-submit" type="submit" aria-label="Search">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" width="16" height="16">
+          <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M13.5 13.5 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+    <script src="/brand/shell.js" defer></script>
+    <nav class="pd-global-header-nav" aria-label="Main navigation">
+      <a class="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a>
+      <a class="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a>
+    </nav>
+  </div>
+</header>
 
     <main id="main">
       <section class="hero page-width" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
           <h1 id="hero-title">Protocols are built to be <span class="hero-accent">implemented.</span></h1>
           <p class="hero-lede">Run real protocol flows and inspect the results.</p>
-
-          <form class="hero-search-form" id="hero-search-form" role="search" aria-label="Quick protocol search">
-            <label class="sr-only" for="hero-search">Find a protocol</label>
-            <div class="hero-search-bar">
-              <span class="hero-search-icon" aria-hidden="true"></span>
-              <input
-                id="hero-search"
-                class="hero-search-input"
-                type="search"
-                placeholder="Search protocols"
-                autocomplete="off"
-              />
-              <kbd class="hero-kbd" id="hero-shortcut-hint" aria-hidden="true">⌘K</kbd>
-              <button class="hero-search-submit" type="submit">Search</button>
-            </div>
-          </form>
 
           <a class="hero-browse" href="#protocols">Browse all protocols <span aria-hidden="true">↓</span></a>
         </div>
@@ -63,14 +60,6 @@
           </div>
           <div class="protocol-directory protocol-directory-simple">
             <aside id="protocol-index" class="protocol-index" aria-label="Standards index" hidden>
-              <label class="protocol-search-label" for="protocol-search">Find a standard or protocol</label>
-              <input
-                class="protocol-search"
-                id="protocol-search"
-                type="search"
-                placeholder="Name or acronym"
-                autocomplete="off"
-              />
               <h3 class="protocol-index-heading" id="protocol-standard-heading">Browse standards</h3>
               <nav id="protocol-standards" class="protocol-standards" aria-labelledby="protocol-standard-heading">
                 <button class="protocol-standard-filter is-active" type="button" data-standard="all" aria-pressed="true">
@@ -95,11 +84,17 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="footer-inner page-width">
-        <a class="wordmark footer-wordmark" href="#top"><span>protocol</span><span class="wordmark-slash">/</span><span>dev</span></a>
-        <p>Open workbenches and reference implementations for developers working on protocols.</p>
-      </div>
-    </footer>
+    <!-- Shared footer - injected at build time -->
+<footer class="site-footer">
+  <div class="footer-inner page-width">
+    <a class="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span class="wordmark-slash">/</span><span>dev</span></a>
+    <p>Open workbenches and reference implementations for developers working on protocols.</p>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="https://protocoldev.org/discussions/">Discussions</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/protocoldevorg/protocoldev" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </div>
+</footer>
   </body>
 </html>

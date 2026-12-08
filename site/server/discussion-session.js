@@ -87,9 +87,9 @@ export async function finishSignIn(request, env, url) {
     });
     const token = await response.json();
     if (!response.ok || !/^ghu_[\w]+$/u.test(token.access_token ?? "")) return failed();
-    const login = await getViewer(token.access_token);
+    const viewer = await getViewer(token.access_token);
     const duration = Math.min(sessionSeconds, Number(token.expires_in) || sessionSeconds);
-    const encrypted = await seal(env, sessionCookie, { token: token.access_token, login }, duration);
+    const encrypted = await seal(env, sessionCookie, { token: token.access_token, login: viewer.login, avatarUrl: viewer.avatarUrl }, duration);
     return redirect("/discussions/signed-in/", [clear, cookie(sessionCookie, encrypted, duration)]);
   } catch {
     return failed();

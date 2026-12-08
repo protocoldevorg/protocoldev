@@ -14,4 +14,9 @@ const target = resolve(repositoryRoot, publicDirectory, "brand/silk.js");
 if (!target.startsWith(`${resolve(repositoryRoot)}/`)) throw new Error("Public directory must stay inside the repository.");
 await mkdir(dirname(target), { recursive: true });
 await cp(source, target);
+
+const shellSource = resolve(repositoryRoot, "packages/brand/shell.js");
+const shellTarget = resolve(repositoryRoot, publicDirectory, "brand/shell.js");
+await cp(shellSource, shellTarget);
 console.log(`Prepared shared motion asset for ${protocol}: ${publicDirectory}/brand/silk.js`);
+console.log(`Prepared shared shell script for ${protocol}: ${publicDirectory}/brand/shell.js`);

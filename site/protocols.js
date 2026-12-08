@@ -1,18 +1,10 @@
 const list = document.querySelector("#protocol-list");
 const standardFilters = document.querySelector("#protocol-standards");
-const searchInput = document.querySelector("#protocol-search");
-const heroSearchInput = document.querySelector("#hero-search");
-const heroSearchForm = document.querySelector("#hero-search-form");
-const heroShortcutHint = document.querySelector("#hero-shortcut-hint");
 const resultCount = document.querySelector("#protocol-count");
 const index = document.querySelector("#protocol-index");
 
 let protocols = [];
 let selectedStandard = "all";
-
-if (heroShortcutHint && !/Mac|iPhone|iPad|iPod/i.test(navigator.platform || "")) {
-  heroShortcutHint.textContent = "Ctrl K";
-}
 
 function makeText(tag, className, value) {
   const element = document.createElement(tag);
@@ -74,19 +66,13 @@ function renderStandardFilters() {
 }
 
 function renderProtocols() {
-  const query = (searchInput?.value || "").trim().toLocaleLowerCase();
   const visible = protocols.filter(protocol => {
     const standard = protocol.standard || protocol.protocol || protocol.title || "Protocol";
     if (selectedStandard !== "all" && standard !== selectedStandard) return false;
-    if (!query) return true;
-    return [protocol.standard, protocol.title, protocol.protocol, protocol.area, protocol.summary]
-      .filter(Boolean)
-      .join(" ")
-      .toLocaleLowerCase()
-      .includes(query);
+    return true;
   });
 
-  resultCount.textContent = query || selectedStandard !== "all"
+  resultCount.textContent = selectedStandard !== "all"
     ? `Showing ${visible.length} of ${protocols.length} protocols`
     : `${protocols.length} protocols`;
 
@@ -108,42 +94,6 @@ standardFilters.addEventListener("click", event => {
   renderProtocols();
 });
 
-searchInput.addEventListener("input", () => {
-  if (heroSearchInput && heroSearchInput.value !== searchInput.value) {
-    heroSearchInput.value = searchInput.value;
-  }
-  renderProtocols();
-});
-
-if (heroSearchInput) {
-  heroSearchInput.addEventListener("input", () => {
-    if (selectedStandard !== "all") {
-      selectedStandard = "all";
-      renderStandardFilters();
-    }
-    if (searchInput.value !== heroSearchInput.value) {
-      searchInput.value = heroSearchInput.value;
-    }
-    renderProtocols();
-  });
-}
-
-if (heroSearchForm) {
-  heroSearchForm.addEventListener("submit", event => {
-    event.preventDefault();
-    const target = document.getElementById("protocols");
-    target?.scrollIntoView({ block: "start" });
-    document.getElementById("catalog-title")?.focus({ preventScroll: true });
-  });
-}
-
-window.addEventListener("keydown", event => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-    event.preventDefault();
-    const targetInput = heroSearchInput && (index.hidden || window.scrollY < 320) ? heroSearchInput : searchInput;
-    targetInput?.focus();
-  }
-});
 
 async function loadCatalog() {
   try {

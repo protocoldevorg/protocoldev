@@ -45,7 +45,7 @@ function ClientHeader() {
         <a className="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home">
           <span className="pd-wordmark">protocol<span className="pd-wordmark-slash">/</span>dev</span>
         </a>
-        <span className="pd-workbench-label">OAuth &amp; OpenID Connect</span>
+        
       </div>
       <nav className="pd-global-header-nav" aria-label="Platform navigation">
         <a className="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a><a className="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a>
@@ -385,6 +385,13 @@ export function IssuerWorkbench() {
     {location.pathname.startsWith("/oauth-callback") ? <CallbackPage /> : <main className="issuer-shell">
       <h1>OAuth and OpenID Connect tools</h1>
       <p className="issuer-intro">Inspect real OAuth and OpenID Connect issuers, verify ID tokens, and test authorization code with PKCE.</p>
+      <nav className="pd-spec-links" aria-label="Specifications">
+        <span className="pd-spec-links-label">Specs</span>
+        <a href="https://www.rfc-editor.org/rfc/rfc6749" target="_blank" rel="noreferrer">RFC 6749 · OAuth 2.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+        <a href="https://openid.net/specs/openid-connect-core-1_0.html" target="_blank" rel="noreferrer">OpenID Connect Core 1.0 <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+        <a href="https://www.rfc-editor.org/rfc/rfc7636" target="_blank" rel="noreferrer">RFC 7636 · PKCE <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+        <a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noreferrer">RFC 9700 · Security BCP <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+      </nav>
       <h2 className="issuer-tools-title">OAuth and OpenID Connect tools</h2>
       <nav className="issuer-nav" aria-label="OAuth and OpenID Connect tools">
         {tabs.map(({ key, label }) => <button key={key} type="button" aria-pressed={screen === key} onClick={() => setScreen(key)}>{label}</button>)}

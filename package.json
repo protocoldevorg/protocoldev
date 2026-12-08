@@ -16,6 +16,7 @@
     "deploy:site": "npm run site:build && wrangler pages deploy dist --cwd site --project-name protocoldev --branch main",
     "dev:site": "npm run site:build && wrangler pages dev dist --cwd site --port 8000",
     "site:catalog": "node site/scripts/generate-protocols.mjs && node site/scripts/prepare-brand.mjs",
-    "site:build": "npm run site:catalog && node site/scripts/build.mjs"
+    "site:build": "npm run site:catalog && node site/scripts/build.mjs",
+    "check:shell": "node scripts/check-shell.mjs"
   }
 }

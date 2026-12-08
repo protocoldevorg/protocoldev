@@ -1,0 +1,24 @@
+<!-- Shared header - injected at build time -->
+<header class="pd-global-header pd-header-glass">
+  <div class="pd-global-header-inner">
+    <a class="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home">
+      <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
+    </a>
+    <form class="pd-global-search" action="https://protocoldev.org/search/" method="get" role="search">
+      <label class="pd-sr-only" for="pd-global-search-input">Search ProtocolDev</label>
+      <input class="pd-global-search-input" id="pd-global-search-input" name="q" type="search"
+        placeholder="Search protocols & discussions" autocomplete="off" maxlength="120" />
+      <button class="pd-global-search-submit" type="submit" aria-label="Search">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" width="16" height="16">
+          <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M13.5 13.5 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+    <script src="/brand/shell.js" defer></script>
+    <nav class="pd-global-header-nav" aria-label="Main navigation">
+      <a class="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a>
+      <a class="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a>
+    </nav>
+  </div>
+</header>

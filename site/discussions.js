@@ -190,6 +190,20 @@ function reactionBar(post, react, requireSignIn) {
   return bar;
 }
 
+function feedReactionChips(topic) {
+  const counts = topic?.reactions?.counts ?? {};
+  const active = REACTIONS.filter(([content]) => (counts[content] ?? 0) > 0);
+  if (!active.length) return null;
+  const wrap = element("span", "", "feed-reactions");
+  for (const [content, emoji] of active) {
+    const chip = element("span", "", "feed-reaction");
+    chip.append(element("span", emoji, "feed-reaction-emoji"), element("span", String(counts[content]), "feed-reaction-count"));
+    chip.title = emoji + " " + counts[content];
+    wrap.append(chip);
+  }
+  return wrap;
+}
+
 function metadata(post) {
   return ["@" + (post.author?.login ?? "deleted"), date.format(new Date(post.createdAt)), post.category?.name]
     .filter(Boolean).join(" · ");
@@ -204,47 +218,65 @@ function showErrorWithLink(target, error, href = github) {
 }
 
 async function initIndex() {
-  const form = $("discussion-search");
-  const search = $("discussion-query");
   const status = $("discussion-list-status");
-  const more = $("discussion-load-topics");
+  const sentinel = $("discussion-load-sentinel");
+  const feed = $("discussion-topics");
+  const newTopicBtn = $("new-topic");
+  if (!feed) return;
+
   const q = params.get("q") ?? "";
   const activeProtocol = params.get("protocol") ?? "";
-  search.value = q;
   const protocols = await loadProtocols();
-  $("new-topic").href = discussionURL({ new: "1", protocol: activeProtocol });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    location.assign(discussionURL({ q: search.value.trim(), protocol: activeProtocol }));
-  });
+  if (newTopicBtn) newTopicBtn.href = discussionURL({ new: "1", protocol: activeProtocol });
   const standard = protocols.find((entry) => entry.id === activeProtocol)?.standard;
   const query = [standard?.split("/")[0].trim(), q].filter(Boolean).join(" ");
   let cursor;
+  let loading = false;
+  let hasMore = true;
+
   async function load(append = false) {
-    status.textContent = "Loading discussions…";
-    more.disabled = true;
+    if (loading || (!append && !hasMore)) return;
+    loading = true;
+    if (!append) status.textContent = "Loading discussions\u2026";
     try {
       const { nodes, pageInfo } = await api("list", { query: { q: query, after: append ? cursor : null } });
       for (const topic of nodes) {
-        const row = element("li", "", "discussion-topic");
+        const item = element("li", "", "discussion-feed-item");
         const link = element("a");
         link.href = discussionURL({ topic: topic.number });
         const comments = topic.comments.totalCount;
-        link.append(element("h2", topic.title), element("p", metadata(topic) + " · " +
-          (comments === 1 ? "1 reply" : comments + " replies"), "discussion-meta"));
-        row.append(link);
-        $("discussion-topics").append(row);
+        const metaParts = [];
+        metaParts.push(element("span", "@" + (topic.author?.login ?? "deleted"), "feed-author"));
+        metaParts.push(element("span", date.format(new Date(topic.createdAt))));
+        if (topic.category?.name) metaParts.push(element("span", topic.category.name, "discussion-feed-category"));
+        metaParts.push(element("span", comments === 1 ? "1 reply" : comments + " replies", "discussion-feed-replies"));
+        const meta = element("p", "", "discussion-feed-meta");
+        meta.append(...metaParts);
+        link.append(element("h2", topic.title, "discussion-feed-title"), meta);
+        const chips = feedReactionChips(topic);
+        if (chips) link.append(chips);
+        item.append(link);
+        feed.append(item);
       }
-      status.textContent = $("discussion-topics").childElementCount ? "" : "No discussions found.";
+      status.textContent = feed.childElementCount ? "" : "No discussions found.";
       cursor = pageInfo.endCursor;
-      more.hidden = !pageInfo.hasNextPage;
+      hasMore = pageInfo.hasNextPage;
+      if (sentinel) sentinel.hidden = !hasMore;
     } catch (error) {
       showErrorWithLink(status, error);
     } finally {
-      more.disabled = false;
+      loading = false;
     }
   }
-  more.addEventListener("click", () => load(true));
+
+  if (sentinel) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting && hasMore && !loading) {
+        load(true);
+      }
+    }, { rootMargin: "200px" });
+    observer.observe(sentinel);
+  }
   await load();
 }
 
@@ -324,7 +356,7 @@ async function initReader() {
   $("discussion-index").hidden = true;
   $("discussion-reader").hidden = false;
   const status = $("discussion-reader-status");
-  const more = $("discussion-load-replies");
+  const sentinel = $("discussion-replies-sentinel");
   const number = params.get("topic");
   const source = /^\d+$/u.test(number) ? github + "/" + number : github;
   $("discussion-source").href = source;
@@ -348,8 +380,11 @@ async function initReader() {
     replyText.setSelectionRange(replyText.value.length, replyText.value.length);
   }
 
+  let loading = false;
+  let hasMore = false;
+
   async function load(append = false) {
-    more.disabled = true;
+    loading = true;
     try {
       const topic = await api("topic", { query: { number, after: append ? cursor : null } });
       if (!append) {
@@ -372,15 +407,24 @@ async function initReader() {
         $("discussion-comments").append(commentRow(comment, source, react, replyTo, requireSignIn));
       }
       cursor = topic.comments.pageInfo.endCursor;
-      more.hidden = !topic.comments.pageInfo.hasNextPage;
+      hasMore = Boolean(topic.comments.pageInfo.hasNextPage);
+      if (sentinel) sentinel.hidden = !hasMore;
       status.textContent = "";
     } catch (error) {
       showErrorWithLink(status, error, source);
     } finally {
-      more.disabled = false;
+      loading = false;
     }
   }
-  more.addEventListener("click", () => load(true));
+  // Infinite scroll via IntersectionObserver
+  if (sentinel) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting && hasMore && !loading) {
+        void load(true);
+      }
+    }, { rootMargin: "200px" });
+    observer.observe(sentinel);
+  }
   await load();
 
   // Reply form
@@ -474,9 +518,6 @@ function initComposer() {
   const status = $("draft-status");
   const title = $("draft-title");
   const cancel = $("compose-cancel");
-  const closed = $("compose-closed");
-  const closedAvatar = $("compose-avatar");
-  const closedPrompt = $("compose-prompt");
   const openAvatar = $("compose-open-avatar");
   const openName = $("compose-open-name");
   let publishing = false;
@@ -491,15 +532,11 @@ function initComposer() {
         session.textContent = "Signed in as @" + info.login;
         openName.textContent = "Posting as @" + info.login;
         const av = info.avatarUrl || "https://github.com/" + info.login + ".png?size=32";
-        closedAvatar.style.backgroundImage = "url('" + av + "')";
         openAvatar.style.backgroundImage = "url('" + av + "')";
-        closedPrompt.textContent = "What do you want to share?";
       } else {
         session.textContent = info.posting ? "Sign in with GitHub to publish." : "On-site publishing is temporarily unavailable.";
         openName.textContent = "Sign in to post";
-        closedAvatar.style.backgroundImage = "";
         openAvatar.style.backgroundImage = "";
-        closedPrompt.textContent = "Start a topic... markdown works";
       }
       login.hidden = !info.posting || signedIn;
       logout.hidden = !signedIn;
@@ -529,21 +566,19 @@ function initComposer() {
 
   function openCompose(protocolId) {
     compose.hidden = false;
-    closed.hidden = true;
-    form.hidden = false;
     form.hidden = false;
     loadProtocolPicker();
     protocolSelect.value = protocolId
       && [...protocolSelect.options].some((option) => option.value === protocolId) ? protocolId : "";
     status.textContent = "";
     refreshSession();
-    title.focus();
+    compose.scrollIntoView({ behavior: "smooth", block: "center" });
+    title.focus({ preventScroll: true });
   }
 
   function closeCompose() {
     if (publishing) return;
     form.hidden = true;
-    closed.hidden = false;
     compose.hidden = true;
     status.textContent = "";
     publishing = false;
@@ -557,8 +592,9 @@ function initComposer() {
       void openCompose(params.get("protocol") ?? "");
     });
   }
-  closed.addEventListener("click", () => { compose.hidden = false; openCompose(params.get("protocol") ?? ""); });
-  cancel.addEventListener("click", closeCompose);
+  if (cancel) {
+    cancel.addEventListener("click", closeCompose);
+  }
 
   window.addEventListener("focus", refreshSession);
   if ("BroadcastChannel" in window) {

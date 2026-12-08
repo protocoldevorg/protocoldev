@@ -14,7 +14,8 @@
     "test:browser": "node scripts/verify-browser.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict"
+    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict",
+    "postbuild": "node ../../scripts/inject-shell.mjs dist/client/index.html dist/client/index.html"
   },
   "dependencies": {
     "hono": "^4.7.10",

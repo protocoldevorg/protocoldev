@@ -14,7 +14,8 @@
     "pretest": "npm run prepare:schemas",
     "test": "node --test",
     "package:release": "npm run build && node scripts/package-release.mjs",
-    "test:browser": "node scripts/verify-browser.mjs"
+    "test:browser": "node scripts/verify-browser.mjs",
+    "postbuild": "node ../../scripts/inject-shell.mjs dist/index.html dist/index.html"
   },
   "dependencies": {
     "react": "19.3.1",

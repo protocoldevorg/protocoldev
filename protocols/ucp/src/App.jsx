@@ -146,6 +146,11 @@ export default function App() {
     <main className="shell">
       <h1>UCP profile inspector</h1>
       <p className="intro">Fetch a merchant’s public profile and see which services, capabilities, and payment handlers it advertises.</p>
+      <nav className="pd-spec-links" aria-label="Specifications">
+        <span className="pd-spec-links-label">Specs</span>
+        <a href="https://ucp.dev/specification" target="_blank" rel="noreferrer">UCP specification <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+        <a href="https://ucp.dev/" target="_blank" rel="noreferrer">Universal Commerce Protocol <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
+      </nav>
       <section className="panel pd-silk-panel" aria-label="Merchant discovery">
         <form onSubmit={(event) => { event.preventDefault(); void inspect(input); }}>
           <label htmlFor="business-url">Merchant site or profile URL</label>

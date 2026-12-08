@@ -13,7 +13,8 @@
     "test": "node --test",
     "test:browser": "node scripts/verify-browser.mjs",
     "test:signed-wallet": "node scripts/verify-signed-wallet.mjs",
-    "test:cross-device": "node scripts/verify-cross-device.mjs"
+    "test:cross-device": "node scripts/verify-cross-device.mjs",
+    "postbuild": "node ../../scripts/inject-shell.mjs dist/index.html dist/index.html"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2",

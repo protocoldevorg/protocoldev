@@ -36,6 +36,9 @@ jobs:
       - name: Build all workspaces
         run: npm run build
 
+      - name: Verify shared header, footer, and search on every page
+        run: npm run check:shell
+
       - name: Test all workspaces
         run: npm test
 

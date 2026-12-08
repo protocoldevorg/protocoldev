@@ -12,39 +12,43 @@
   <body>
     <canvas id="silk-canvas" class="pd-silk-canvas" data-pd-silk="workbench" aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="pd-global-header pd-header-glass">
-      <div class="pd-global-header-inner">
-        <a class="pd-platform-home" href="/" aria-label="ProtocolDev home">
-          <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
-        </a>
-        <nav class="pd-global-header-nav" aria-label="Main navigation">
-          <a class="pd-global-header-link" href="/#protocols">Protocols</a>
-          <a class="pd-global-header-link site-discussions-link" href="/discussions/" aria-current="page">Discussions</a>
-        </nav>
-      </div>
-    </header>
+    <!-- Shared header - injected at build time -->
+<header class="pd-global-header pd-header-glass">
+  <div class="pd-global-header-inner">
+    <a class="pd-platform-home" href="https://protocoldev.org/" aria-label="ProtocolDev home">
+      <span class="pd-wordmark">protocol<span class="pd-wordmark-slash">/</span>dev</span>
+    </a>
+    <form class="pd-global-search" action="https://protocoldev.org/search/" method="get" role="search">
+      <label class="pd-sr-only" for="pd-global-search-input">Search ProtocolDev</label>
+      <input class="pd-global-search-input" id="pd-global-search-input" name="q" type="search"
+        placeholder="Search protocols & discussions" autocomplete="off" maxlength="120" />
+      <button class="pd-global-search-submit" type="submit" aria-label="Search">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" width="16" height="16">
+          <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M13.5 13.5 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+    <script src="/brand/shell.js" defer></script>
+    <nav class="pd-global-header-nav" aria-label="Main navigation">
+      <a class="pd-global-header-link" href="https://protocoldev.org/#protocols">Protocols</a>
+      <a class="pd-global-header-link" href="https://protocoldev.org/discussions/">Discussions</a>
+    </nav>
+  </div>
+</header>
 
     <main class="discussion-shell page-width" id="main">
       <section id="discussion-index" aria-labelledby="discussion-index-title">
-        <div class="discussion-intro">
+        <header class="discussion-index-header">
           <div>
             <h1 id="discussion-index-title">Discussions<span class="hero-accent">.</span></h1>
             <p>Ask a protocol question, compare implementations, or share a deep dive.</p>
           </div>
           <button class="community-button primary" id="new-topic" type="button">Start a topic</button>
-        </div>
-        <div class="discussion-panel">
-          <form id="discussion-search" class="discussion-search" action="/discussions/" method="get" role="search">
-            <div>
-              <label for="discussion-query">Search discussions</label>
-              <input id="discussion-query" name="q" type="search" placeholder="Search titles and posts" maxlength="120" />
-            </div>
-            <button class="community-button secondary" type="submit">Search</button>
-          </form>
-          <p id="discussion-list-status" class="community-status" role="status">Loading discussions…</p>
-          <ul id="discussion-topics" class="discussion-topics"></ul>
-          <button id="discussion-load-topics" class="community-button secondary" type="button" hidden>Load more topics</button>
-        </div>
+        </header>
+        <p id="discussion-list-status" class="community-status" role="status">Loading discussions…</p>
+        <ul id="discussion-topics" class="discussion-feed"></ul>
+        <div id="discussion-load-sentinel" class="load-sentinel" hidden aria-hidden="true"></div>
       </section>
 
       <section id="discussion-reader" aria-labelledby="discussion-title" hidden>
@@ -64,10 +68,10 @@
               <a id="discussion-source" class="thread-gh" href="https://github.com/protocoldevorg/protocoldev/discussions" target="_blank" rel="noreferrer">View on GitHub ↗</a>
             </div>
             <ol id="discussion-comments" class="discussion-comments"></ol>
-            <button id="discussion-load-replies" class="community-button secondary" type="button" hidden>Load more replies</button>
+            <div id="discussion-replies-sentinel" class="load-sentinel" hidden aria-hidden="true"></div>
           </section>
           <footer id="discussion-reply-panel" class="thread-composer">
-            <button id="reply-open" class="thread-compose-bar" type="button">Add a reply… markdown works</button>
+            <button id="reply-open" class="thread-compose-bar" type="button">Add a reply…</button>
             <form id="reply-draft" class="reply-form" hidden>
               <div class="thread-compose-head">
                 <p id="reply-session" role="status">Checking sign-in…</p>
@@ -87,13 +91,10 @@
         </article>
       </section>
 
-      <section id="discussion-compose" aria-labelledby="compose-title">
+      <section id="discussion-compose" aria-labelledby="compose-title" hidden>
         <a class="community-back" href="/discussions/">← All discussions</a>
         <div class="compose-card">
-          <div id="compose-closed" class="compose-closed">
-            <span id="compose-avatar" class="thread-avatar" aria-hidden="true"></span>
-            <span id="compose-prompt" class="compose-prompt">Start a topic… markdown works</span>
-          </div>
+            <h2 id="compose-title" class="pd-sr-only">Start a topic</h2>
           <form id="discussion-draft" class="compose-form" hidden>
             <div class="compose-open-head">
               <span id="compose-open-avatar" class="thread-avatar" aria-hidden="true"></span>
@@ -137,11 +138,17 @@
       </noscript>
     </main>
 
-    <footer class="site-footer">
-      <div class="footer-inner page-width">
-        <a class="wordmark footer-wordmark" href="/"><span>protocol</span><span class="wordmark-slash">/</span><span>dev</span></a>
-        <p>Open workbenches and reference implementations for developers working on protocols.</p>
-      </div>
-    </footer>
+    <!-- Shared footer - injected at build time -->
+<footer class="site-footer">
+  <div class="footer-inner page-width">
+    <a class="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span class="wordmark-slash">/</span><span>dev</span></a>
+    <p>Open workbenches and reference implementations for developers working on protocols.</p>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="https://protocoldev.org/discussions/">Discussions</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/protocoldevorg/protocoldev" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </div>
+</footer>
   </body>
 </html>

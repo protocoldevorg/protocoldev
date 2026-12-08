@@ -97,8 +97,12 @@ const reactionAliases = [["plusOne", "THUMBS_UP"], ["minusOne", "THUMBS_DOWN"], 
 function shapeReactions(post) {
   if (!post?.reactions) return;
   const counts = {};
-  for (const [alias, content] of reactionAliases) counts[content] = post.reactions[alias]?.totalCount ?? 0;
-  post.reactions = { totalCount: post.reactions.totalCount, counts };
+  // GraphQL returns the per-emoji connections as sibling fields on the post
+  // (post.plusOne, post.heart, ...) rather than nested inside post.reactions.
+  for (const [alias, content] of reactionAliases) {
+    counts[content] = post[alias]?.totalCount ?? post.reactions[alias]?.totalCount ?? 0;
+  }
+  post.reactions = { totalCount: post.reactions.totalCount ?? 0, counts };
 }
 
 export async function listDiscussions(env, search, after) {
@@ -113,6 +117,7 @@ export async function listDiscussions(env, search, after) {
     // Only present discussions from the configured public repository.
     discussions.nodes = discussions.nodes.filter((topic) =>
       topic?.repository?.nameWithOwner.toLowerCase() === owner + "/" + repository);
+    for (const topic of discussions.nodes) shapeReactions(topic);
     return discussions;
   }
   const data = await graphql(token, `query($after: String) {
@@ -120,6 +125,7 @@ export async function listDiscussions(env, search, after) {
       ${pageInfo} nodes { ${topicFields} }
     } }
   }`, { after });
+  for (const topic of data.repository.discussions.nodes) shapeReactions(topic);
   return data.repository.discussions;
 }
 
@@ -128,7 +134,7 @@ export async function getDiscussion(env, number, after) {
   const data = await graphql(token, `query($number: Int!, $after: String) {
     ${repoQuery} {
       discussion(number: $number) {
-        number title createdAt author { login avatarUrl(size: 64) } category { name slug } bodyHTML reactions { totalCount }
+        number title createdAt author { login avatarUrl(size: 64) } category { name slug } bodyHTML ${reactionCounts}
         comments(first: 12, after: $after) {
           totalCount ${pageInfo}
           nodes { ${postFields} isAnswer isMinimized
@@ -160,7 +166,8 @@ export async function toggleReaction(env, token, subjectId, content, remove) {
 }
 
 export async function getViewer(token) {
-  return (await github(api + "/user", { token })).login;
+  const user = await github(api + "/user", { token });
+  return { login: user.login, avatarUrl: user.avatar_url };
 }
 
 export const categories = [
