@@ -408,6 +408,8 @@
   margin-bottom: 22px;
 }
 
+.pd-page-head > * { min-width: 0; }
+
 .pd-page-head-text { flex: 1 1 300px; min-width: 0; max-width: 62ch; }
 
 .pd-page-title {
@@ -436,6 +438,7 @@
 /* Spec links row, right aligned at the top of the page ------------------ */
 .pd-spec-links-top {
   flex: 0 1 auto;
+  min-width: 0;
   justify-content: flex-end;
   margin: 0 0 18px;
   max-width: min(100%, 460px);
@@ -598,7 +601,7 @@
 /* Narrow screens ------------------------------------------------------- */
 @media (max-width: 720px) {
   .pd-page { width: calc(100% - 30px); }
-  .pd-spec-links-top { justify-content: flex-start; }
+  .pd-spec-links-top { justify-content: flex-start; max-width: 100%; }
   .pd-panel { padding: 16px; border-radius: 12px; }
   .pd-panel-title { font-size: 20px; }
 }
