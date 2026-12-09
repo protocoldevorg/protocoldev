@@ -28,6 +28,8 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `xml-crypto` | MIT | Exclusive and inclusive XML canonicalization for the XML-DSig verification of the SAML inspector. |
 | `protobufjs` | BSD-3-Clause | Decoding of the OpenTelemetry payloads with the protocol definitions of the OpenTelemetry project. |
 | `dns-packet` | MIT | Building of the DNS queries of the test fixtures. The inspector itself decodes the wire format without a library. |
+| `@eslint-community/regexpp` | MIT | Parsing of the regular expressions. |
+| `regexp-ast-analysis` | MIT | Character set analysis of the regular expressions for the detection of the ambiguous alternatives. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -46,3 +48,5 @@ The OpenTelemetry protocol definitions under `src/proto/opentelemetry/` are the 
 The DNS test fixtures under `test/fixtures/dns/` were captured from a live public resolver with the queries that the `dns-packet` package (MIT) builds. The generator script is stored next to the fixtures as `test/fixtures/dns/gen_dns.cjs`. The signatures of the fixtures were cross checked with dnspython (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
 
 The Parquet test fixtures under `test/fixtures/parquet/` were written with pyarrow (Apache-2.0), the reference implementation of the Parquet format; the Apache License 2.0 text covering that project is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The generator script is stored next to the fixtures as `test/fixtures/parquet/gen_parquet.py`.
+
+The regular expression fixtures under `test/fixtures/regex/` hold the classic patterns of the OWASP regular expression denial of service page. The expectations were cross checked with safe-regex2 (MIT); the generator script is stored next to the fixtures as `test/fixtures/regex/gen_regex.cjs`.

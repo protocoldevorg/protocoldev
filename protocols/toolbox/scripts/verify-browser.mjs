@@ -260,10 +260,29 @@ try {
   assert.match(parquetResult ?? "", /"SNAPPY"/u);
   assert.match(parquetResult ?? "", /"createdBy": "parquet-cpp-arrow version 21\.0\.0"/u);
 
+  console.log("Checking the regular expression analyzer…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("regex");
+  await page.getByLabel("Pattern").fill("^(a+)+$");
+  await page.getByLabel("Test string").fill(`${"a".repeat(24)}!`);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const regexResult = await page.locator("pre.pd-json").textContent();
+  assert.match(regexResult ?? "", /"starHeight": 2/u);
+  assert.match(regexResult ?? "", /"exhausted": true/u);
+  assert.match(regexResult ?? "", /nests 2 quantifiers/u);
+
+  await page.getByLabel("Pattern").fill("(?<year>\\d{4})-(?<month>\\d{2})");
+  await page.getByLabel("Test string").fill("on 2026-12 ok");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const safeRegexResult = await page.locator("pre.pd-json").textContent();
+  assert.match(safeRegexResult ?? "", /"matched": true/u);
+  assert.match(safeRegexResult ?? "", /"2026"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

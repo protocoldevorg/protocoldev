@@ -476,6 +476,29 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "regex",
+    opportunity: "OP-57",
+    label: "Regex step-through & ReDoS analyzer",
+    shortLabel: "Regex",
+    description: "Parses a regular expression, reports the structural risks of a catastrophic backtracking, and simulates the search of the engine with a step budget so that the behaviour on untrusted input becomes visible.",
+    spec: { label: "ECMAScript regular expressions", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions" },
+    fields: [
+      { name: "pattern", label: "Pattern", kind: "text", defaultValue: "^(a+)+$", placeholder: "^(a+)+$" },
+      { name: "flags", label: "Flags", kind: "text", defaultValue: "", placeholder: "gimsu" },
+      { name: "input", label: "Test string", kind: "textarea", rows: 6, defaultValue: "aaaaaaaaaaaaaaaaaaaaaaaa!" },
+      { name: "budget", label: "Step budget of the simulation", kind: "number", defaultValue: "200000" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/regex");
+      return engine.inspectRegex({
+        pattern: values.pattern,
+        flags: values.flags,
+        input: values.input,
+        budget: Number(values.budget)
+      });
+    }
+  },
+  {
     id: "webrtc",
     opportunity: "OP-21",
     label: "WebRTC SDP diff & STUN packet inspector",

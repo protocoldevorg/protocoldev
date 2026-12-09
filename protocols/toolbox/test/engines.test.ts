@@ -29,6 +29,7 @@ import { inspectQrPayload } from "../src/engines/qrcode";
 import { inspectOtlp } from "../src/engines/otlp";
 import { inspectDnsMessage } from "../src/engines/dns";
 import { inspectParquetFile } from "../src/engines/parquet";
+import { inspectRegex } from "../src/engines/regex";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1592,5 +1593,86 @@ describe("Apache Parquet files", () => {
   it("rejects an input that is not a Parquet file", async () => {
     await expect(inspectParquetFile({ file: "" })).rejects.toThrow(/Choose a Parquet file/);
     await expect(inspectParquetFile({ file: "not a parquet file" })).rejects.toThrow(/neither a Base64 nor a hexadecimal/);
+  });
+});
+
+describe("regular expressions", () => {
+  it("reports the nested quantifiers of a catastrophic backtracking", async () => {
+    const result = await inspectRegex({ pattern: "^(a+)+$", input: `${"a".repeat(24)}!` });
+    expect(result.summary.starHeight).toBe(2);
+    expect(result.summary.quantifiers).toBe(2);
+    const findings = result.findings.map((item) => item.title);
+    expect(findings.some((title) => title.includes("nests 2 quantifiers"))).toBe(true);
+    expect(findings.some((title) => title.includes("repetition that matches at least once"))).toBe(true);
+    // The search runs into the step budget, so the native engine is skipped.
+    const data = result.data as { simulation: { steps: number; exhausted: boolean } };
+    expect(data.simulation.exhausted).toBe(true);
+    expect(data.simulation.steps).toBeGreaterThan(200_000);
+    expect(findings.some((title) => title.includes("native engine was not used"))).toBe(true);
+  });
+
+  it("reports the ambiguous alternatives of a repetition", async () => {
+    const result = await inspectRegex({ pattern: "^(a|ab)*$", input: "ab" });
+    expect(result.findings.some((item) => item.title.includes("alternatives of a repetition"))).toBe(true);
+  });
+
+  it("reports a repetition that can match the empty string", async () => {
+    const result = await inspectRegex({ pattern: "^(a?)*$", input: "aaaa" });
+    expect(result.findings.some((item) => item.title.includes("match the empty string"))).toBe(true);
+  });
+
+  it("accepts a pattern without a risk and reports the capture groups", async () => {
+    const result = await inspectRegex({
+      pattern: "(?<year>\\d{4})-(?<month>\\d{2})",
+      input: "on 2026-12 ok"
+    });
+    expect(result.summary.starHeight).toBe(0);
+    expect(result.summary.matched).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("no sign of catastrophic backtracking"))).toBe(true);
+    const data = result.data as {
+      match?: { matched: boolean; index: number; groups: Array<string | undefined> };
+      captures: Array<string | undefined>;
+    };
+    expect(data.match?.groups).toEqual(["2026-12", "2026", "12"]);
+    expect(data.match?.index).toBe(3);
+    expect(data.captures).toEqual(["2026", "12"]);
+  });
+
+  it("does not report a risk for the disjoint alternatives of a repetition", async () => {
+    const result = await inspectRegex({ pattern: "^(a|b)*$", input: "ab" });
+    expect(result.findings.some((item) => item.title.includes("alternatives of a repetition"))).toBe(false);
+    expect(result.findings.some((item) => item.title.includes("no sign of catastrophic backtracking"))).toBe(true);
+  });
+
+  it("rejects a pattern that cannot be parsed", async () => {
+    await expect(inspectRegex({ pattern: "", input: "x" })).rejects.toThrow(/Paste a regular expression/);
+    await expect(inspectRegex({ pattern: "a(", input: "x" })).rejects.toThrow(/could not be parsed/);
+  });
+});
+
+describe("regular expression fixtures", () => {
+  it("matches the expectations of the classic patterns", async () => {
+    const patterns = JSON.parse(await readFile(fixture("regex/patterns.json"), "utf8")) as Array<{
+      name: string;
+      pattern: string;
+      input: string;
+      starHeight: number;
+      repetitionNesting: number;
+      warning: boolean;
+      safeRegex: boolean | null;
+    }>;
+    expect(patterns.length).toBeGreaterThan(5);
+    for (const entry of patterns) {
+      const result = await inspectRegex({ pattern: entry.pattern, input: entry.input });
+      expect(result.summary.starHeight, entry.name).toBe(entry.starHeight);
+      expect(result.summary.repetitionNesting, entry.name).toBe(entry.repetitionNesting);
+      const warning = result.findings.some((item) => item.severity === "warning");
+      expect(warning, entry.name).toBe(entry.warning);
+      // safe-regex2 reports the patterns with a star height larger than one
+      // as unsafe; the analyzer computes the same star height.
+      if (entry.safeRegex !== null) {
+        expect(entry.repetitionNesting > 1, entry.name).toBe(!entry.safeRegex);
+      }
+    }
   });
 });
