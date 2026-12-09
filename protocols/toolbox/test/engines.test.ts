@@ -12,6 +12,7 @@ import { inspectCacheAndCookies } from "../src/engines/cache-cookie";
 import { inspectCtap2 } from "../src/engines/cbor";
 import { inspectCronSchedule } from "../src/engines/cron";
 import { inspectWebPolicies } from "../src/engines/csp";
+import { inspectEmailAuthChain } from "../src/engines/email";
 import { inspectKerberos } from "../src/engines/kerberos";
 import { inspectNtlm } from "../src/engines/ntlm";
 import { inspectSsh } from "../src/engines/ssh";
@@ -791,5 +792,149 @@ describe("SSH key, certificate and packet decoding", () => {
 
   it("rejects payloads that are neither a key nor an SSH packet", async () => {
     expect(() => inspectSsh("00112233445566778899aabbccddeeff")).toThrow(/SSH packet/);
+  });
+});
+
+describe("email authentication chain", () => {
+  async function emailFixture(name: string): Promise<string> {
+    return readFile(fixture(`email/${name}`), "utf8");
+  }
+
+  it("verifies the DKIM signature of a dkimpy signed message", async () => {
+    const result = await inspectEmailAuthChain({
+      message: await emailFixture("signed.eml"),
+      publicKeyRecord: (await emailFixture("dkim-key.txt")).trim()
+    });
+    const data = result.data as {
+      dkimSignatures: Array<{
+        domain: string;
+        selector: string;
+        algorithm: string;
+        bodyHashMatches: boolean;
+        computedHeaderHash: string;
+        signatureValid: boolean;
+        signedHeaders: string[];
+      }>;
+    };
+    expect(data.dkimSignatures).toHaveLength(1);
+    expect(data.dkimSignatures[0].domain).toBe("example.com");
+    expect(data.dkimSignatures[0].selector).toBe("mail");
+    expect(data.dkimSignatures[0].algorithm).toBe("rsa-sha256");
+    expect(data.dkimSignatures[0].bodyHashMatches).toBe(true);
+    // The header hash matches the value dkimpy computes for the same message.
+    expect(data.dkimSignatures[0].computedHeaderHash).toBe("iHTVq4SJlHoE1oKIIYE7G0O7YdHC+CTH/ZfJEz4YXgQ=");
+    expect(data.dkimSignatures[0].signatureValid).toBe(true);
+    expect(data.dkimSignatures[0].signedHeaders).toEqual(["from", "to", "subject", "date", "message-id"]);
+  });
+
+  it("verifies the ARC chain, its message signature and its seal", async () => {
+    const result = await inspectEmailAuthChain({
+      message: await emailFixture("signed.eml"),
+      publicKeyRecord: (await emailFixture("arc-key.txt")).trim()
+    });
+    const data = result.data as {
+      arc: {
+        valid: boolean;
+        issues: string[];
+        sets: Array<{
+          instance: number;
+          setHeaderHash: string;
+          bodyHashMatches: boolean;
+          messageSignatureValid: boolean;
+          signatureValid: boolean;
+          seal?: { cv?: string; d?: string; s?: string };
+        }>;
+      };
+    };
+    expect(data.arc.valid).toBe(true);
+    expect(data.arc.issues).toEqual([]);
+    expect(data.arc.sets).toHaveLength(1);
+    expect(data.arc.sets[0].instance).toBe(1);
+    expect(data.arc.sets[0].seal?.cv).toBe("none");
+    expect(data.arc.sets[0].seal?.d).toBe("forwarder.example.net");
+    expect(data.arc.sets[0].seal?.s).toBe("arc");
+    expect(data.arc.sets[0].bodyHashMatches).toBe(true);
+    expect(data.arc.sets[0].messageSignatureValid).toBe(true);
+    expect(data.arc.sets[0].signatureValid).toBe(true);
+    // The hash of the ARC set matches dkimpy.
+    expect(data.arc.sets[0].setHeaderHash).toBe("gJ8NX8kQ7jVSPfA1Yn28bTi7LI9TfvujY6YmM3VtinA=");
+  });
+
+  it("detects a body that was changed after the message was signed", async () => {
+    const result = await inspectEmailAuthChain({
+      message: await emailFixture("tampered.eml"),
+      publicKeyRecord: (await emailFixture("dkim-key.txt")).trim()
+    });
+    const data = result.data as { dkimSignatures: Array<{ bodyHashMatches: boolean; signatureValid: boolean }> };
+    expect(data.dkimSignatures[0].bodyHashMatches).toBe(false);
+    expect(data.dkimSignatures[0].signatureValid).toBe(false);
+    expect(result.findings.some((item) => item.title === "DKIM body hash mismatch")).toBe(true);
+    expect(result.findings.some((item) => item.title === "DKIM signature does not verify")).toBe(true);
+  });
+
+  it("reports an ARC chain whose seal is missing", async () => {
+    const result = await inspectEmailAuthChain({ message: await emailFixture("broken-arc.eml") });
+    const data = result.data as { arc: { valid: boolean; issues: string[] } };
+    expect(data.arc.valid).toBe(false);
+    expect(data.arc.issues.join(" ")).toContain("no ARC-Seal");
+    expect(result.findings.some((item) => item.title === "ARC chain problem")).toBe(true);
+  });
+
+  it("evaluates the DMARC alignment of the received results", async () => {
+    const result = await inspectEmailAuthChain({
+      message: await emailFixture("signed.eml"),
+      dmarcRecord: "v=DMARC1; p=reject; adkim=relaxed; aspf=relaxed; rua=mailto:dmarc@example.com"
+    });
+    const data = result.data as {
+      dmarc: {
+        record: { policy: string; aggregateReports: string[] };
+        result: string;
+        alignment: { dkim: boolean; spf: boolean; fromDomain: string };
+      };
+    };
+    expect(data.dmarc.record.policy).toBe("reject");
+    expect(data.dmarc.record.aggregateReports).toEqual(["mailto:dmarc@example.com"]);
+    expect(data.dmarc.result).toBe("pass");
+    expect(data.dmarc.alignment.fromDomain).toBe("example.com");
+    expect(data.dmarc.alignment.dkim).toBe(true);
+    expect(data.dmarc.alignment.spf).toBe(true);
+    expect(result.summary.dmarcAligned).toBe(true);
+  });
+
+  it("parses the received chain of a forwarded message", async () => {
+    const result = await inspectEmailAuthChain({ message: await emailFixture("signed.eml") });
+    const data = result.data as { receivedChain: Array<{ from?: string; by?: string; ip?: string }> };
+    expect(data.receivedChain).toHaveLength(2);
+    expect(data.receivedChain[0].from).toBe("mx1.example.com");
+    expect(data.receivedChain[0].ip).toBe("203.0.113.10");
+    expect(data.receivedChain[0].by).toBe("mail.example.net");
+  });
+
+  it("parses the MIME structure of a multipart message", async () => {
+    const result = await inspectEmailAuthChain({ message: await emailFixture("multipart.eml") });
+    const data = result.data as {
+      mime: { contentType: string; parts?: Array<{ contentType: string; filename?: string }> };
+    };
+    expect(data.mime.contentType).toBe("multipart/mixed");
+    expect(data.mime.parts).toHaveLength(2);
+    expect(data.mime.parts?.[1].filename).toBe("report.pdf");
+  });
+
+  it("rejects empty input", async () => {
+    await expect(inspectEmailAuthChain({ message: "   " })).rejects.toThrow(/Paste the raw message/);
+  });
+});
+
+describe("email body length tag", () => {
+  it("hashes only the signed part of the body when the l= tag is present", async () => {
+    const message = await readFile(fixture("email/length.eml"), "utf8");
+    const result = await inspectEmailAuthChain({
+      message,
+      publicKeyRecord: (await readFile(fixture("email/dkim-key.txt"), "utf8")).trim()
+    });
+    const data = result.data as { dkimSignatures: Array<{ bodyLength?: number; bodyHashMatches: boolean; signatureValid: boolean }> };
+    expect(data.dkimSignatures[0].bodyLength).toBe(78);
+    expect(data.dkimSignatures[0].bodyHashMatches).toBe(true);
+    expect(data.dkimSignatures[0].signatureValid).toBe(true);
   });
 });

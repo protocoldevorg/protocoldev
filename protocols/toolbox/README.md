@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 15 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 17 task-specific tools:
+The workspace currently covers 16 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 18 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ The workspace currently covers 15 opportunities from `Online_Protocol_Tool_Oppor
 | OP-12 | MCP schema & endpoint linter; MCP JSON-RPC & SSE frames | Validates MCP tool schemas and inspects MCP JSON-RPC or SSE traffic. |
 | OP-15 | LLM stream & tool-call analyzer | Inspects OpenAI, Anthropic, SSE, and NDJSON streams, timings, usage, and tool calls. |
 | OP-16 | TLS ClientHello & fingerprint inspector | Decodes TLS 1.2/1.3 ClientHello data and calculates JA3 and JA4 fingerprints. |
+| OP-22 | Email header auth chain & ARC verifier | Verifies DKIM body and header hashes, checks the ARC chain and seals, and evaluates DMARC alignment. |
 | OP-32 | Protobuf wire & schema inspector | Decodes raw Protobuf fields or applies an inline `.proto` schema. |
 | OP-33 | Binary JSON-family inspector | Detects and decodes CBOR, MessagePack, and BSON. |
 | OP-54 | X.509 & PKCS#10 inspector | Inspects certificates, chains, and certificate signing requests. |
@@ -47,7 +48,7 @@ npm run build --workspace=@protocoldev/toolbox
 npm run test:browser --workspace=@protocoldev/toolbox
 ```
 
-The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, and SSH certificate decoding. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
+The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, SSH certificate decoding, and DKIM and ARC verification. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
 
 ## Release status
 

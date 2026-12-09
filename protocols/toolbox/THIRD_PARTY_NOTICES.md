@@ -6,7 +6,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | --- | --- | --- |
 | `@modelcontextprotocol/sdk` | MIT | MCP client transport and protocol types. |
 | `@msgpack/msgpack` | ISC | MessagePack decoding. |
-| `@noble/hashes` | MIT | MD5 and SHA-256 fingerprints for TLS JA3/JA4. |
+| `@noble/hashes` | MIT | MD5 and SHA-256 fingerprints for TLS JA3/JA4, and the DKIM and ARC body and header hashes. |
 | `@noble/post-quantum` | MIT | ML-KEM and ML-DSA key, encapsulation, and signature operations. |
 | `@peculiar/x509` | MIT | X.509 and PKCS#10 parsing and signature verification. |
 | `@scure/base` | MIT | Base64 and Base64url encoding and decoding. |
@@ -27,3 +27,5 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
 The Kerberos test fixtures under `test/fixtures/kerberos/` were generated with Impacket (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
+
+The email authentication test fixtures under `test/fixtures/email/` were generated with dkimpy (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The generator script is stored next to the fixtures as `test/fixtures/email/gen_email.py`.

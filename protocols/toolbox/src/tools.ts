@@ -346,6 +346,29 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "email-auth",
+    opportunity: "OP-22",
+    label: "Email header auth chain & ARC verifier",
+    shortLabel: "Email auth",
+    description: "Verify DKIM body and header hashes, check the ARC chain and seals, and evaluate DMARC alignment for a raw message. Signatures are checked locally when the DKIM public key is supplied.",
+    spec: { label: "RFC 6376 (DKIM)", url: "https://www.rfc-editor.org/rfc/rfc6376" },
+    fields: [
+      { name: "message", label: "Raw message (.eml) or header block", kind: "textarea", rows: 16, placeholder: "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com; …\nFrom: alice@example.com\n\nHello" },
+      { name: "publicKey", label: "DKIM public key record (optional)", kind: "textarea", rows: 4, placeholder: "v=DKIM1; k=rsa; p=MIGfMA0GCSq…", hint: "Paste the DNS record of the signing domain to verify the DKIM and ARC signatures without a DNS lookup." },
+      { name: "spfRecord", label: "SPF record (optional)", kind: "text", placeholder: "v=spf1 ip4:203.0.113.0/24 -all" },
+      { name: "dmarcRecord", label: "DMARC record (optional)", kind: "text", placeholder: "v=DMARC1; p=reject; rua=mailto:dmarc@example.com" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/email");
+      return engine.inspectEmailAuthChain({
+        message: values.message,
+        publicKeyRecord: values.publicKey,
+        spfRecord: values.spfRecord,
+        dmarcRecord: values.dmarcRecord
+      });
+    }
+  },
+  {
     id: "cache-cookie",
     opportunity: "OP-69",
     label: "HTTP cache & cookie checker",

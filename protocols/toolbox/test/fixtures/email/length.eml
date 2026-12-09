@@ -1,0 +1,26 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com;
+ i=@example.com; l=78; q=dns/txt; s=mail; t=1796798899; h=from : to :
+ subject : date : message-id;
+ bh=wgVKbZ3Y3SRm5ddI4iRnHvmpEbIGKtb15IYb7XR3VJ0=;
+ b=MoG6sjSBjgHxy1VOv4B90YMJ0b4hnJJCGPSNQD3Co6RB5BGHrV44AMhQnYFX9OYX8A79M
+ pJetnH2wQrJbNw0uayEdtd8ALpqgZr+1mfZ9+7qSfWl/6k9hzyaPKe7vFrDCa9b1sGrMF+9
+ BAqeRCOZ0v1qc9bzvVCM0qSH1j1YlaNxKAucvK1ldNCNTaC3z7quXuMtQBQMSJ3YxtqJtIN
+ bu2+JrRn1vOkdfsnhuNFr6DqpPeQxqb2c2I87J+kNfjOkDUSERpuA4qIs4owYjTBK4ZD5C7
+ GF7Hi/vySotnwcqsJyqSoe+z0ii8rddn/9veVdrk1aIrPR6CCrl2f3SvY9RA==
+Return-Path: <alice@example.com>
+Received: from mail.example.com (mail.example.com [203.0.113.25])
+	by mx1.example.com with ESMTPS id def456
+	for <bob@example.org>; Mon, 08 Dec 2025 09:15:20 +0000
+From: Alice Example <alice@example.com>
+To: Bob Example <bob@example.org>
+Subject: Quarterly report
+Date: Mon, 08 Dec 2025 09:15:20 +0000
+Message-ID: <20251208091520.12345@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hello Bob,
+
+The quarterly report is attached in the next message.
+
+Alice
