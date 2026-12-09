@@ -310,6 +310,21 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "ntlm",
+    opportunity: "OP-06",
+    label: "NTLM challenge-response inspector",
+    shortLabel: "NTLM",
+    description: "Decode NTLM Type 1/2/3 messages: negotiate flags, server challenge, target info AV pairs, NTLMv2 responses and the MIC.",
+    spec: { label: "MS-NLMP (NTLM)", url: "https://learn.microsoft.com/openspecs/windows_protocols/ms-nlmp" },
+    fields: [
+      { name: "input", label: "NTLM token (hex, Base64 or an Authorization header)", kind: "textarea", rows: 12, placeholder: "Authorization: NTLM TlRMTVNTUAABAAAABoII…" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/ntlm");
+      return engine.inspectNtlm(values.input);
+    }
+  },
+  {
     id: "cache-cookie",
     opportunity: "OP-69",
     label: "HTTP cache & cookie checker",

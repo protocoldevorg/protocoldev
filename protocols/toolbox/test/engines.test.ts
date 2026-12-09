@@ -13,6 +13,7 @@ import { inspectCtap2 } from "../src/engines/cbor";
 import { inspectCronSchedule } from "../src/engines/cron";
 import { inspectWebPolicies } from "../src/engines/csp";
 import { inspectKerberos } from "../src/engines/kerberos";
+import { inspectNtlm } from "../src/engines/ntlm";
 import { inspectMcpJsonRpc, inspectMcpSse, lintMcpTools } from "../src/engines/mcp";
 import { inspectRawProtobuf, inspectProtobufWithSchema } from "../src/engines/protobuf";
 import { analyzeLlmStream } from "../src/engines/stream";
@@ -554,5 +555,107 @@ describe("Kerberos message and PAC decoding", () => {
     const pac = await kerberosFixture("pac.b64");
     expect((inspectKerberos(pac, "auto").summary as { format: string }).format).toBe("PAC (MS-PAC)");
     expect(() => inspectKerberos("00112233", "message")).toThrow(/Kerberos application-tagged message/);
+  });
+});
+
+describe("NTLM challenge-response decoding", () => {
+  async function ntlmFixture(name: string): Promise<string> {
+    return (await readFile(fixture(`ntlm/${name}`), "utf8")).trim();
+  }
+
+  it("decodes a Type 1 negotiate message with its flags and version block", async () => {
+    const result = inspectNtlm(await ntlmFixture("type1.b64"));
+    const data = result.data as {
+      messageType: number;
+      kind: string;
+      flags: { hex: string; names: string[] };
+      version?: { productMajor: number; build: number };
+    };
+    expect(data.messageType).toBe(1);
+    expect(data.kind).toBe("negotiate");
+    expect(data.flags.hex).toBe("0xe2888235");
+    expect(data.flags.names).toEqual(
+      expect.arrayContaining([
+        "NTLMSSP_NEGOTIATE_UNICODE",
+        "NTLMSSP_NEGOTIATE_EXTENDED_SESSION_SECURITY",
+        "NTLMSSP_NEGOTIATE_TARGET_INFO",
+        "NTLMSSP_NEGOTIATE_VERSION"
+      ])
+    );
+    expect(data.version?.productMajor).toBe(10);
+    expect(data.version?.build).toBe(100);
+  });
+
+  it("decodes a Type 2 challenge with the server challenge and target info AV pairs", async () => {
+    const result = inspectNtlm(await ntlmFixture("type2.b64"));
+    const data = result.data as {
+      messageType: number;
+      targetName?: string;
+      serverChallenge?: string;
+      targetInfo: { pairs: Array<{ name: string; value?: string; timestamp?: string }> };
+    };
+    expect(data.messageType).toBe(2);
+    expect(data.targetName).toBe("EXAMPLE");
+    expect(data.serverChallenge).toBe("0123456789abcdef");
+    const pairs = data.targetInfo.pairs;
+    expect(pairs.find((pair) => pair.name === "MsvAvNbComputerName")?.value).toBe("CLIENT01");
+    expect(pairs.find((pair) => pair.name === "MsvAvNbDomainName")?.value).toBe("EXAMPLE");
+    expect(pairs.find((pair) => pair.name === "MsvAvDnsComputerName")?.value).toBe("client01.example.com");
+    expect(pairs.find((pair) => pair.name === "MsvAvDnsDomainName")?.value).toBe("example.com");
+    expect(pairs.find((pair) => pair.name === "MsvAvTimestamp")?.timestamp).toBe("2026-01-15T09:30:00.000Z");
+    expect(result.summary.dnsDomain).toBe("example.com");
+  });
+
+  it("decodes a Type 3 authenticate message with the NTLMv2 response structure", async () => {
+    const result = inspectNtlm(await ntlmFixture("type3.b64"));
+    const data = result.data as {
+      messageType: number;
+      domain?: string;
+      user?: string;
+      workstation?: string;
+      lmResponse?: { length: number };
+      ntResponse?: {
+        length: number;
+        version: string;
+        v2?: {
+          layout: string;
+          timestamp?: string;
+          clientChallenge?: string;
+          proofString?: string;
+          avPairs: Array<{ name: string; value?: string }>;
+        };
+      };
+    };
+    expect(data.messageType).toBe(3);
+    expect(data.domain).toBe("EXAMPLE");
+    expect(data.user).toBe("alice");
+    expect(data.workstation).toBe("CLIENT01");
+    expect(data.lmResponse?.length).toBe(24);
+    expect(data.ntResponse?.version).toBe("NTLMv2");
+    expect(data.ntResponse?.v2?.layout).toBe("proof-prefix");
+    expect(data.ntResponse?.v2?.timestamp).toBe("2026-01-15T09:30:00.000Z");
+    expect(data.ntResponse?.v2?.clientChallenge).toBe("aabbccddeeff0011");
+    expect(data.ntResponse?.v2?.proofString).toBe("1cb20a453078831c17f5e952ed0f6d33");
+    expect(
+      data.ntResponse?.v2?.avPairs.find((pair) => pair.name === "MsvAvTargetName")?.value
+    ).toBe("cifs/client01.example.com");
+  });
+
+  it("recognises the MS-NLMP proof-suffix NTLMv2 layout", async () => {
+    const result = inspectNtlm(await ntlmFixture("type3-canonical.b64"));
+    const data = result.data as {
+      ntResponse?: { v2?: { layout: string; proofString?: string; clientChallenge?: string } };
+    };
+    expect(data.ntResponse?.v2?.layout).toBe("proof-suffix");
+    expect(data.ntResponse?.v2?.proofString).toBe("1cb20a453078831c17f5e952ed0f6d33");
+    expect(data.ntResponse?.v2?.clientChallenge).toBe("aabbccddeeff0011");
+  });
+
+  it("accepts a raw Authorization header and rejects other payloads", async () => {
+    const token = await ntlmFixture("type2.b64");
+    const result = inspectNtlm(`Authorization: NTLM ${token}`);
+    expect((result.data as { messageType: number }).messageType).toBe(2);
+    expect(result.findings.some((item) => item.title === "Authorization header prefix removed")).toBe(true);
+    expect(() => inspectNtlm("00112233445566778899aabbccddeeff")).toThrow(/NTLMSSP signature/);
   });
 });
