@@ -1,0 +1,31 @@
+{
+  "registration": {
+    "type": "webauthn.create",
+    "rpId": "localhost",
+    "origin": "http://localhost:51788",
+    "challenge": "SmPNtzCekw2qDjB4GdO4xa-r5te6qOfq9FifxQ8DZ7A",
+    "response": {
+      "id": "3E_qwIwPTGoseZg-tei2XeioLqETUWs03j7qyG5b2QY",
+      "rawId": "3E_qwIwPTGoseZg-tei2XeioLqETUWs03j7qyG5b2QY",
+      "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiU21QTnR6Q2VrdzJxRGpCNEdkTzR4YS1yNXRlNnFPZnE5RmlmeFE4RFo3QSIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTE3ODgiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+      "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAQECAwQFBgcIAQIDBAUGBwgAINxP6sCMD0xqLHmYPrXotl3oqC6hE1FrNN4-6shuW9kGpQECAyYgASFYIKk5gu9Aug0p8Cf_1yEoT17DFNnMlTFf8H_kACyrVJuBIlggE4PLXCD7h86rlB8Ns96tV5RrB7Y8feTol7rWaxKa7nk",
+      "transports": [
+        "internal"
+      ]
+    }
+  },
+  "authentication": {
+    "type": "webauthn.get",
+    "rpId": "localhost",
+    "origin": "http://localhost:51788",
+    "challenge": "KwYdViC_xl2hKmECgojvc6vi9rf_XqszzTGCPIxJMks",
+    "response": {
+      "id": "3E_qwIwPTGoseZg-tei2XeioLqETUWs03j7qyG5b2QY",
+      "rawId": "3E_qwIwPTGoseZg-tei2XeioLqETUWs03j7qyG5b2QY",
+      "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiS3dZZFZpQ194bDJoS21FQ2dvanZjNnZpOXJmX1hxc3p6VEdDUEl4Sk1rcyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTE3ODgiLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+      "authenticatorData": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAAAg",
+      "signature": "MEUCICF_AGbbPdDXih14I7d3wVRrVc8Kx3J9ldCxvvVRveQ4AiEAvFsoz_hY36j-iY-mYtMstgvGJj-BiC2fgN2MMKv8MHw",
+      "userHandle": "yAQa2h7yf8fKC4GHBaAkKg"
+    }
+  }
+}

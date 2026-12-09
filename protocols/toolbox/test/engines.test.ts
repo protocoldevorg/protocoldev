@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { encode as encodeCbor } from "cbor-x";
 import { encode as encodeMessagePack } from "@msgpack/msgpack";
 import { serialize as serializeBson } from "bson";
-import { SignJWT } from "jose";
+import { SignJWT, exportJWK, generateKeyPair } from "jose";
 import { parseBinaryInput } from "../src/engines/bytes";
 import { inspectBinaryJson } from "../src/engines/binary-json";
 import { inspectCacheAndCookies } from "../src/engines/cache-cookie";
@@ -32,6 +32,7 @@ import { inspectParquetFile } from "../src/engines/parquet";
 import { inspectRegex } from "../src/engines/regex";
 import { inspectEmv } from "../src/engines/emv";
 import { describeErrorCode, describeTaskState, inspectA2A, taskStateNumber } from "../src/engines/a2a";
+import { inspectWebAuthn } from "../src/engines/webauthn";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1916,5 +1917,168 @@ describe("A2A task lifecycle", () => {
   it("rejects an input that is not JSON", async () => {
     await expect(inspectA2A({ mode: "card", data: "" })).rejects.toThrow(/Paste an Agent Card/);
     await expect(inspectA2A({ mode: "card", data: "not json" })).rejects.toThrow(/not valid JSON/);
+  });
+});
+
+describe("WebAuthn passkey ceremonies", () => {
+  async function ceremonies() {
+    return JSON.parse(await readFile(fixture("webauthn/ceremonies.json"), "utf8")) as {
+      registration: Record<string, unknown>;
+      authentication: Record<string, unknown>;
+    };
+  }
+
+  it("decodes the attestation object of a captured registration", async () => {
+    const captured = await ceremonies();
+    const result = await inspectWebAuthn({
+      mode: "inspect",
+      username: "",
+      rpId: "",
+      ceremony: JSON.stringify(captured.registration),
+      idToken: "",
+      jwks: "",
+      expected: JSON.stringify({ rpId: "localhost" })
+    });
+    expect(result.summary.ceremonyType).toBe("webauthn.create");
+    expect(result.summary.errors).toBe(0);
+    expect(result.findings.some((item) => item.title === "The relying party identifier hash matches")).toBe(true);
+    expect(result.findings.some((item) => item.title === "The attestation object was decoded")).toBe(true);
+    const ceremoniesData = (result.data as { ceremonies: Array<{ authenticatorData: { credential?: { publicKey: { algorithm: string } } } }> }).ceremonies;
+    expect(ceremoniesData[0].authenticatorData.credential?.publicKey.algorithm).toBe("ES256");
+  });
+
+  it("verifies the signature of a captured assertion with the key of the registration", async () => {
+    const captured = await ceremonies();
+    const result = await inspectWebAuthn({
+      mode: "inspect",
+      username: "",
+      rpId: "",
+      ceremony: JSON.stringify([captured.registration, captured.authentication]),
+      idToken: "",
+      jwks: "",
+      expected: JSON.stringify({ rpId: "localhost" })
+    });
+    expect(result.summary.signatureValid).toBe(true);
+    expect(result.findings.some((item) => item.title === "The signature of the assertion is valid")).toBe(true);
+    expect(result.summary.errors).toBe(0);
+  });
+
+  it("reports an assertion whose signature does not match the key", async () => {
+    const captured = await ceremonies();
+    const response = { ...(captured.authentication.response as Record<string, unknown>) };
+    const signature = String(response.signature);
+    response.signature = `${signature.slice(0, -4)}AAAA`;
+    const result = await inspectWebAuthn({
+      mode: "inspect",
+      username: "",
+      rpId: "",
+      ceremony: JSON.stringify([captured.registration, { ...captured.authentication, response }]),
+      idToken: "",
+      jwks: "",
+      expected: JSON.stringify({ rpId: "localhost" })
+    });
+    expect(result.summary.signatureValid).toBe(false);
+    expect(result.findings.some((item) => item.severity === "error" && item.title === "The signature of the assertion is not valid")).toBe(true);
+  });
+
+  it("reports a relying party identifier that does not match the hash", async () => {
+    const captured = await ceremonies();
+    const result = await inspectWebAuthn({
+      mode: "inspect",
+      username: "",
+      rpId: "",
+      ceremony: JSON.stringify(captured.authentication),
+      idToken: "",
+      jwks: "",
+      expected: JSON.stringify({ rpId: "example.com" })
+    });
+    expect(result.findings.some((item) => item.severity === "error" && item.title === "The relying party identifier hash does not match")).toBe(true);
+  });
+
+  it("reports a challenge that does not match the ceremony", async () => {
+    const captured = await ceremonies();
+    const result = await inspectWebAuthn({
+      mode: "inspect",
+      username: "",
+      rpId: "",
+      ceremony: JSON.stringify(captured.authentication),
+      idToken: "",
+      jwks: "",
+      expected: JSON.stringify({ rpId: "localhost", challenge: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" })
+    });
+    expect(result.findings.some((item) => item.severity === "error" && item.title === "The challenge of the ceremony does not match")).toBe(true);
+  });
+
+  it("checks the claims of an OIDC ID token", async () => {
+    const captured = await ceremonies();
+    const { privateKey, publicKey } = await generateKeyPair("ES256", { extractable: true });
+    const jwk = await exportJWK(publicKey);
+    const token = await new SignJWT({
+      iss: "https://issuer.example.com",
+      aud: "client-123",
+      sub: "developer-42",
+      nonce: "nonce-value",
+      amr: ["pwd", "webauthn"],
+      acr: "urn:mace:incommon:iap:silver",
+      auth_time: 1_700_000_000,
+      cnf: { jkt: "thumbprint-value" }
+    })
+      .setProtectedHeader({ alg: "ES256", kid: "key-1" })
+      .setIssuedAt()
+      .setExpirationTime("1h")
+      .sign(privateKey);
+    const result = await inspectWebAuthn({
+      mode: "inspect",
+      username: "",
+      rpId: "",
+      ceremony: JSON.stringify(captured.authentication),
+      idToken: token,
+      jwks: JSON.stringify({ keys: [{ ...jwk, kid: "key-1", alg: "ES256" }] }),
+      expected: JSON.stringify({
+        rpId: "localhost",
+        issuer: "https://issuer.example.com",
+        audience: "client-123",
+        nonce: "nonce-value",
+        acr: "urn:mace:incommon:iap:silver",
+        dpopJkt: "thumbprint-value"
+      })
+    });
+    const titles = result.findings.map((item) => item.title);
+    expect(titles).toContain("The signature of the ID token is valid");
+    expect(titles).toContain("The issuer of the ID token matches");
+    expect(titles).toContain("The audience of the ID token matches");
+    expect(titles).toContain("The nonce of the ID token matches");
+    expect(titles).toContain("The authentication context class matches");
+    expect(titles).toContain("The ID token names a passkey method");
+    expect(titles).toContain("The confirmation claim matches the device key");
+    expect(result.summary.errors).toBe(0);
+  });
+
+  it("reports an ID token whose signature does not match the key set", async () => {
+    const captured = await ceremonies();
+    const { privateKey, publicKey } = await generateKeyPair("ES256", { extractable: true });
+    const other = await generateKeyPair("ES256", { extractable: true });
+    const jwk = await exportJWK(other.publicKey);
+    const token = await new SignJWT({ iss: "https://issuer.example.com" })
+      .setProtectedHeader({ alg: "ES256", kid: "key-1" })
+      .setIssuedAt()
+      .setExpirationTime("1h")
+      .sign(privateKey);
+    const result = await inspectWebAuthn({
+      mode: "inspect",
+      username: "",
+      rpId: "",
+      ceremony: JSON.stringify(captured.authentication),
+      idToken: token,
+      jwks: JSON.stringify({ keys: [{ ...jwk, kid: "key-1", alg: "ES256" }] }),
+      expected: JSON.stringify({ rpId: "localhost" })
+    });
+    expect(result.findings.some((item) => item.severity === "error" && item.title === "The signature of the ID token is not valid")).toBe(true);
+  });
+
+  it("rejects a ceremony that is not JSON", async () => {
+    await expect(
+      inspectWebAuthn({ mode: "inspect", username: "", rpId: "", ceremony: "not json", idToken: "", jwks: "", expected: "" })
+    ).rejects.toThrow(/not valid JSON/u);
   });
 });
