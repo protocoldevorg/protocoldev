@@ -27,6 +27,7 @@ import { inspectTlsClientHello } from "../src/engines/tls";
 import { inspectWebRtc } from "../src/engines/webrtc";
 import { inspectQrPayload } from "../src/engines/qrcode";
 import { inspectOtlp } from "../src/engines/otlp";
+import { inspectDnsMessage } from "../src/engines/dns";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1388,5 +1389,109 @@ describe("OpenTelemetry payloads", () => {
   it("rejects a payload that is not OTLP", async () => {
     expect(() => inspectOtlp({ payload: "" })).toThrow(/Paste an OTLP payload/);
     expect(() => inspectOtlp({ payload: "not a payload" })).toThrow(/neither hexadecimal, Base64, nor JSON/);
+  });
+});
+
+describe("DNS messages and DNSSEC", () => {
+  async function dnsFixture(name: string): Promise<string> {
+    return (await readFile(fixture(`dns/${name}`)).then((buffer) => buffer.toString("hex")));
+  }
+
+  it("decodes the header, the question and the EDNS0 options of a response", async () => {
+    const result = await inspectDnsMessage({ packet: await dnsFixture("response-a-dnssec.bin") });
+    expect(result.summary.rcode).toBe("NOERROR");
+    expect(result.summary.answers).toBe(3);
+    expect(result.summary.edns).toBe(1232);
+    expect(result.summary.dnssec).toBe(true);
+    const data = result.data as {
+      message: {
+        id: number;
+        flags: string;
+        questions: Array<{ name: string; typeName: string }>;
+        answers: Array<{ name: string; typeName: string; value: string; ttl: number }>;
+        edns?: { payloadSize: number; do?: boolean; options: Array<{ name: string }> };
+      };
+    };
+    expect(data.message.id).toBe(4660);
+    expect(data.message.flags).toBe(0x81a0);
+    expect(data.message.questions[0].name).toBe("cloudflare.com.");
+    expect(data.message.questions[0].typeName).toBe("A");
+    expect(data.message.answers.filter((record) => record.typeName === "A").map((record) => record.value)).toEqual([
+      "104.16.132.229",
+      "104.16.133.229"
+    ]);
+    expect(data.message.edns?.payloadSize).toBe(1232);
+    expect(data.message.edns?.do).toBe(true);
+  });
+
+  it("decodes the resource records of a delegation and of a negative answer", async () => {
+    const negative = await inspectDnsMessage({ packet: await dnsFixture("response-nxdomain.bin") });
+    expect(negative.summary.rcode).toBe("NXDOMAIN");
+    expect(negative.summary.authority).toBe(6);
+    const negativeData = negative.data as {
+      message: {
+        authority: Array<{ typeName: string; value: string; name: string }>;
+      };
+    };
+    const soa = negativeData.message.authority.find((record) => record.typeName === "SOA");
+    expect(soa?.name).toBe(".");
+    expect(soa?.value).toContain("a.root-servers.net.");
+    expect(negative.findings.some((item) => item.title.includes("NXDOMAIN"))).toBe(true);
+
+    const delegation = await inspectDnsMessage({ packet: await dnsFixture("response-ds-org.bin") });
+    const ds = (delegation.data as { message: { answers: Array<{ typeName: string; value: string }> } }).message.answers.find(
+      (record) => record.typeName === "DS"
+    );
+    // The DS record of org. with the SHA-256 digest of the key tag 725.
+    expect(ds?.value).toBe("725 RSASHA256 SHA-256");
+  });
+
+  it("verifies the RRSIG of a DNSKEY set against the key of the zone", async () => {
+    const result = await inspectDnsMessage({ packet: await dnsFixture("response-root-dnskey.bin") });
+    expect(result.summary.invalidSignatures).toBe(0);
+    const data = result.data as { signatures: Array<{ typeCovered: string; valid?: boolean; signer: string }> };
+    expect(data.signatures).toHaveLength(1);
+    expect(data.signatures[0].typeCovered).toBe("DNSKEY");
+    expect(data.signatures[0].signer).toBe(".");
+    expect(data.signatures[0].valid).toBe(true);
+  });
+
+  it("verifies an ECDSA signature and rebuilds the chain of trust", async () => {
+    const chain = [
+      await dnsFixture("response-root-dnskey.bin"),
+      await dnsFixture("response-ds-org.bin"),
+      await dnsFixture("response-dnskey-org.bin"),
+      await dnsFixture("response-ds-cloudflare.bin"),
+      await dnsFixture("response-dnskey-cloudflare.bin")
+    ].join("\n\n");
+    const result = await inspectDnsMessage({ packet: await dnsFixture("response-a-dnssec.bin"), chain });
+    expect(result.summary.invalidSignatures).toBe(0);
+    const data = result.data as {
+      signatures: Array<{ typeCovered: string; valid?: boolean }>;
+      chain: Array<{ zone: string; valid?: boolean; digestType: string }>;
+    };
+    expect(data.signatures[0]).toMatchObject({ typeCovered: "A", valid: true });
+    expect(data.chain.map((link) => link.zone)).toEqual(["org.", "cloudflare.com."]);
+    expect(data.chain.every((link) => link.valid === true)).toBe(true);
+    expect(data.chain[0].digestType).toBe("SHA-256");
+  });
+
+  it("checks the root key against the trust anchor of RFC 8078", async () => {
+    const result = await inspectDnsMessage({ packet: await dnsFixture("response-root-dnskey.bin") });
+    expect(result.findings.some((item) => item.title.includes("root key matches the trust anchor"))).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("does not match the trust anchor"))).toBe(false);
+  });
+
+  it("reports a signature that cannot be checked without the key", async () => {
+    const result = await inspectDnsMessage({ packet: await dnsFixture("response-a-dnssec.bin") });
+    const data = result.data as { signatures: Array<{ valid?: boolean; note?: string }> };
+    expect(data.signatures[0].valid).toBeUndefined();
+    expect(data.signatures[0].note).toContain("key tag");
+    expect(result.findings.some((item) => item.title.includes("cannot be checked"))).toBe(true);
+  });
+
+  it("rejects an input that is not a DNS message", async () => {
+    await expect(inspectDnsMessage({ packet: "" })).rejects.toThrow(/Paste a DNS message/);
+    await expect(inspectDnsMessage({ packet: "zz" })).rejects.toThrow(/hexadecimal|Base64/);
   });
 });

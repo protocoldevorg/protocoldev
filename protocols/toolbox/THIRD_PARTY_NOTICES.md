@@ -27,6 +27,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `set-cookie-parser` | MIT | `Set-Cookie` parsing and validation. |
 | `xml-crypto` | MIT | Exclusive and inclusive XML canonicalization for the XML-DSig verification of the SAML inspector. |
 | `protobufjs` | BSD-3-Clause | Decoding of the OpenTelemetry payloads with the protocol definitions of the OpenTelemetry project. |
+| `dns-packet` | MIT | Building of the DNS queries of the test fixtures. The inspector itself decodes the wire format without a library. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -41,3 +42,5 @@ The STUN test fixtures under `test/fixtures/webrtc/` were encoded with the `stun
 The QR code fixtures under `test/fixtures/qrcode/` were encoded into QR codes with the `qrcode` package (MIT) and decoded again with `zxing-wasm` (MIT), the WebAssembly port of the ZXing barcode library. The vCard and the GS1 element string were cross checked with the `vcf` and `gs1-parser` packages (MIT). The generator script is stored next to the fixtures as `test/fixtures/qrcode/gen_qr.cjs`.
 
 The OpenTelemetry protocol definitions under `src/proto/opentelemetry/` are the proto files of the [opentelemetry-proto](https://github.com/open-telemetry/opentelemetry-proto) project (Apache-2.0); the Apache License 2.0 text covering the project is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The OTLP trace fixture under `test/fixtures/otlp/` was written with the OpenTelemetry JavaScript packages (Apache-2.0), and the generator script is stored next to the fixture as `test/fixtures/otlp/gen_otlp.cjs`.
+
+The DNS test fixtures under `test/fixtures/dns/` were captured from a live public resolver with the queries that the `dns-packet` package (MIT) builds. The generator script is stored next to the fixtures as `test/fixtures/dns/gen_dns.cjs`. The signatures of the fixtures were cross checked with dnspython (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).

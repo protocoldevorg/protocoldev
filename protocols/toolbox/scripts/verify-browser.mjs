@@ -21,6 +21,7 @@ const webrtcStunFixture = (await readFile(resolve(fileURLToPath(new URL("../", i
 const qrWifiFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/wifi.txt"), "utf8")).trim();
 const qrEpcFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/epc-sepa.txt"), "utf8")).trim();
 const otlpFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/otlp/trace-request.hex"), "utf8")).trim();
+const dnsFixture = async (name) => (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/dns/${name}`))).toString("hex");
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -226,10 +227,30 @@ try {
   assert.match(otlpResult ?? "", /"name": "GET \/api\/protocols"/u);
   assert.match(otlpResult ?? "", /"service": "protocoldev-api"/u);
 
+  console.log("Checking the DNS wire packet inspector…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("dns-wire");
+  await page.getByLabel("DNS message (hexadecimal or Base64)").fill(await dnsFixture("response-a-dnssec.bin"));
+  await page.getByLabel("DNSKEY and DS messages of the chain (optional)").fill(
+    [
+      await dnsFixture("response-root-dnskey.bin"),
+      await dnsFixture("response-ds-org.bin"),
+      await dnsFixture("response-dnskey-org.bin"),
+      await dnsFixture("response-ds-cloudflare.bin"),
+      await dnsFixture("response-dnskey-cloudflare.bin")
+    ].join("\n\n")
+  );
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const dnsResult = await page.locator("pre.pd-json").textContent();
+  assert.match(dnsResult ?? "", /"rcode": "NOERROR"/u);
+  assert.match(dnsResult ?? "", /"typeCovered": "A"/u);
+  assert.match(dnsResult ?? "", /"valid": true/u);
+  assert.match(dnsResult ?? "", /"zone": "cloudflare\.com\."/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

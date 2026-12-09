@@ -426,6 +426,36 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "dns-wire",
+    opportunity: "OP-18",
+    label: "DNS wire packet & DNSSEC chain inspector",
+    shortLabel: "DNS",
+    description: "Decodes a DNS message from the wire format with its header flags, the questions, the resource records, and the EDNS0 options, verifies the RRSIG signatures with the DNSKEY records, and rebuilds the chain of trust from the DS records.",
+    spec: { label: "RFC 1035 (DNS)", url: "https://www.rfc-editor.org/rfc/rfc1035" },
+    fields: [
+      {
+        name: "packet",
+        label: "DNS message (hexadecimal or Base64)",
+        kind: "textarea",
+        rows: 12,
+        placeholder: "123401000001000000000000037765626170617373657261636c65…",
+        hint: "Paste a captured DNS message, for example the body of a DNS over HTTPS request."
+      },
+      {
+        name: "chain",
+        label: "DNSKEY and DS messages of the chain (optional)",
+        kind: "textarea",
+        rows: 10,
+        placeholder: "…",
+        hint: "Paste the DNSKEY and the DS responses of the parent zones, separated by blank lines, to rebuild the chain of trust."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/dns");
+      return engine.inspectDnsMessage({ packet: values.packet, chain: values.chain });
+    }
+  },
+  {
     id: "webrtc",
     opportunity: "OP-21",
     label: "WebRTC SDP diff & STUN packet inspector",
