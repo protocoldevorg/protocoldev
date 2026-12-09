@@ -346,6 +346,33 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "saml",
+    opportunity: "OP-10",
+    label: "SAML message & XML-DSig debugger",
+    shortLabel: "SAML",
+    description: "Decodes SAML messages from the HTTP-POST and HTTP-Redirect bindings, verifies the XML-DSig signatures of the response and the assertion, and checks the audience, issuer, recipient, and validity window.",
+    spec: { label: "SAML 2.0", url: "https://www.rfc-editor.org/rfc/rfc7522" },
+    fields: [
+      { name: "message", label: "SAML message, Base64 blob, or Redirect binding URL", kind: "textarea", rows: 14, placeholder: "PHNhbWxwOlJlc3BvbnNlIHhtbG5zOnNhbWw9InVybjpvYXNpcz…" },
+      { name: "expectedAudience", label: "Expected audience (optional)", kind: "text", placeholder: "https://sp.example.com/metadata" },
+      { name: "expectedIssuer", label: "Expected issuer (optional)", kind: "text", placeholder: "https://idp.example.com/metadata" },
+      { name: "expectedRecipient", label: "Expected recipient (optional)", kind: "text", placeholder: "https://sp.example.com/acs" },
+      { name: "expectedInResponseTo", label: "Expected InResponseTo (optional)", kind: "text" },
+      { name: "certificate", label: "Verification certificate (optional)", kind: "textarea", rows: 5, placeholder: "-----BEGIN CERTIFICATE-----", hint: "Leave blank to use the certificate of the KeyInfo element." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/saml");
+      return engine.inspectSaml({
+        message: values.message,
+        expectedAudience: values.expectedAudience,
+        expectedIssuer: values.expectedIssuer,
+        expectedRecipient: values.expectedRecipient,
+        expectedInResponseTo: values.expectedInResponseTo,
+        certificate: values.certificate
+      });
+    }
+  },
+  {
     id: "email-auth",
     opportunity: "OP-22",
     label: "Email header auth chain & ARC verifier",

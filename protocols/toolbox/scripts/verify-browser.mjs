@@ -13,6 +13,7 @@ const kerberosFixture = (await readFile(resolve(fileURLToPath(new URL("../", imp
 const ntlmFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ntlm/type3.b64"), "utf8")).trim();
 const sshFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ssh/user-cert.pub"), "utf8")).trim();
 const emailFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/email/signed.eml"), "utf8");
+const samlFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/saml/response-post.xml"), "utf8");
 const emailKeyFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/email/dkim-key.txt"), "utf8")).trim();
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
@@ -159,10 +160,20 @@ try {
   assert.match(emailResult ?? "", /"signatureValid": true/u);
   assert.match(emailResult ?? "", /"arcInstances": 1/u);
 
+  console.log("Checking SAML signature verification…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("saml");
+  await page.getByLabel("SAML message, Base64 blob, or Redirect binding URL").fill(samlFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const samlResult = await page.locator("pre.pd-json").textContent();
+  assert.match(samlResult ?? "", /"type": "Response"/u);
+  assert.match(samlResult ?? "", /"signaturesValid": 2/u);
+  assert.match(samlResult ?? "", /"nameId": "alice@example\.com"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

@@ -15,6 +15,7 @@ import { inspectWebPolicies } from "../src/engines/csp";
 import { inspectEmailAuthChain } from "../src/engines/email";
 import { inspectKerberos } from "../src/engines/kerberos";
 import { inspectNtlm } from "../src/engines/ntlm";
+import { inspectSaml } from "../src/engines/saml";
 import { inspectSsh } from "../src/engines/ssh";
 import { inspectMcpJsonRpc, inspectMcpSse, lintMcpTools } from "../src/engines/mcp";
 import { inspectRawProtobuf, inspectProtobufWithSchema } from "../src/engines/protobuf";
@@ -936,5 +937,109 @@ describe("email body length tag", () => {
     expect(data.dkimSignatures[0].bodyLength).toBe(78);
     expect(data.dkimSignatures[0].bodyHashMatches).toBe(true);
     expect(data.dkimSignatures[0].signatureValid).toBe(true);
+  });
+});
+
+describe("SAML messages", () => {
+  async function samlFixture(name: string): Promise<string> {
+    return readFile(fixture(`saml/${name}`), "utf8");
+  }
+
+  it("decodes a signed response and verifies both signatures", async () => {
+    const result = await inspectSaml({ message: await samlFixture("response-post.xml") });
+    const data = result.data as {
+      type: string;
+      binding: string;
+      issuer: string;
+      status?: { code: string };
+      signatures: Array<{ target: string; valid?: boolean; signatureAlgorithm?: string; certificateSubject?: string }>;
+      assertions: Array<{
+        nameId?: string;
+        nameIdFormat?: string;
+        signed: boolean;
+        conditions?: { audiences: string[] };
+        authnStatements: Array<{ sessionIndex?: string; authnContext?: string }>;
+        attributes: Array<{ name: string; values: string[] }>;
+      }>;
+    };
+    expect(data.type).toBe("Response");
+    expect(data.binding).toBe("raw XML");
+    expect(data.issuer).toBe("https://idp.example.com/metadata");
+    expect(data.status?.code).toBe("urn:oasis:names:tc:SAML:2.0:status:Success");
+    expect(data.signatures).toHaveLength(2);
+    expect(data.signatures.map((signature) => signature.target)).toEqual(["Response", "Assertion"]);
+    for (const signature of data.signatures) {
+      expect(signature.valid).toBe(true);
+      expect(signature.signatureAlgorithm).toBe("http://www.w3.org/2001/04/xmldsig-more#rsa-sha256");
+      expect(signature.certificateSubject).toContain("idp.example.com");
+    }
+    expect(data.assertions[0].nameId).toBe("alice@example.com");
+    expect(data.assertions[0].nameIdFormat).toBe("urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress");
+    expect(data.assertions[0].signed).toBe(true);
+    expect(data.assertions[0].conditions?.audiences).toEqual(["https://sp.example.com/metadata"]);
+    expect(data.assertions[0].authnStatements[0].sessionIndex).toBe("session-42");
+    expect(data.assertions[0].authnStatements[0].authnContext).toBe(
+      "urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport"
+    );
+    const roles = data.assertions[0].attributes.find((attribute) => attribute.name === "role");
+    expect(roles?.values).toEqual(["engineering", "security"]);
+  });
+
+  it("decodes the HTTP-POST binding", async () => {
+    const result = await inspectSaml({ message: await samlFixture("response-post.b64") });
+    expect((result.data as { binding: string }).binding).toBe("HTTP-POST");
+    expect(result.summary.signaturesValid).toBe(2);
+  });
+
+  it("decodes a deflated HTTP-Redirect request", async () => {
+    const result = await inspectSaml({ message: await samlFixture("request-redirect.txt") });
+    const data = result.data as { type: string; binding: string; issuer: string; relayState?: string };
+    expect(data.type).toBe("AuthnRequest");
+    expect(data.binding).toBe("HTTP-Redirect");
+    expect(data.issuer).toBe("https://sp.example.com/metadata");
+    expect(data.relayState).toBe("https://sp.example.com/dashboard");
+  });
+
+  it("decodes a deflated logout request", async () => {
+    const result = await inspectSaml({ message: await samlFixture("logout-redirect.txt") });
+    expect((result.data as { type: string }).type).toBe("LogoutRequest");
+  });
+
+  it("detects a message that was changed after it was signed", async () => {
+    const result = await inspectSaml({ message: await samlFixture("response-tampered.xml") });
+    const data = result.data as { signatures: Array<{ valid?: boolean }> };
+    expect(data.signatures.every((signature) => signature.valid === false)).toBe(true);
+    expect(result.findings.filter((item) => item.title.includes("is not valid"))).toHaveLength(2);
+  });
+
+  it("reports an assertion without a signature", async () => {
+    const result = await inspectSaml({ message: await samlFixture("response-unsigned.xml") });
+    const data = result.data as { signatures: Array<{ valid?: boolean }>; assertions: Array<{ signed: boolean }> };
+    expect(data.signatures).toHaveLength(1);
+    expect(data.signatures[0].valid).toBe(true);
+    expect(data.assertions[0].signed).toBe(false);
+    expect(result.findings.some((item) => item.title === "The assertion is not signed")).toBe(true);
+  });
+
+  it("reports an expired assertion with valid signatures", async () => {
+    const result = await inspectSaml({ message: await samlFixture("response-expired.xml") });
+    const data = result.data as { signatures: Array<{ valid?: boolean }> };
+    expect(data.signatures.every((signature) => signature.valid === true)).toBe(true);
+    expect(result.findings.some((item) => item.title === "The assertion has expired")).toBe(true);
+    expect(result.findings.some((item) => item.title === "The subject confirmation expired")).toBe(true);
+  });
+
+  it("reports a mismatching audience and issuer", async () => {
+    const result = await inspectSaml({
+      message: await samlFixture("response-post.xml"),
+      expectedAudience: "https://other.example.com/metadata",
+      expectedIssuer: "https://other-idp.example.com/metadata"
+    });
+    expect(result.findings.some((item) => item.title === "The audience does not match")).toBe(true);
+    expect(result.findings.some((item) => item.title === "The issuer does not match")).toBe(true);
+  });
+
+  it("rejects input that is not a SAML message", async () => {
+    await expect(inspectSaml({ message: "not a saml message" })).rejects.toThrow(/neither XML/);
   });
 });
