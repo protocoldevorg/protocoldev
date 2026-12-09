@@ -3,6 +3,7 @@ import type { BinaryJsonFormat } from "./engines/binary-json";
 import type { TokenExchangeInput } from "./engines/token-exchange";
 import type { McpEndpointResult } from "./engines/mcp";
 import type { KerberosInputMode } from "./engines/kerberos";
+import type { SshInputMode } from "./engines/ssh";
 import type { PqcAlgorithm, PqcOperation } from "./engines/pqc";
 
 export type FieldKind = "text" | "textarea" | "select" | "number";
@@ -322,6 +323,26 @@ export const tools: ToolDefinition[] = [
     async run(values) {
       const engine = await import("./engines/ntlm");
       return engine.inspectNtlm(values.input);
+    }
+  },
+  {
+    id: "ssh",
+    opportunity: "OP-08",
+    label: "SSH packet, key & certificate inspector",
+    shortLabel: "SSH",
+    description: "Decode OpenSSH public keys and certificates (principals, extensions, validity) and SSH binary packets including the KEXINIT algorithm negotiation.",
+    spec: { label: "RFC 4253 (SSH Transport)", url: "https://www.rfc-editor.org/rfc/rfc4253" },
+    fields: [
+      { name: "mode", label: "Input type", kind: "select", defaultValue: "auto", options: [
+        { value: "auto", label: "Detect automatically" },
+        { value: "key", label: "OpenSSH key or certificate" },
+        { value: "packet", label: "SSH binary packet" }
+      ] },
+      { name: "input", label: "OpenSSH key, certificate or packet bytes", kind: "textarea", rows: 12, placeholder: "ssh-ed25519-cert-v01@openssh.com AAAAB3NzaC1yc2EAAAADAQAB…" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/ssh");
+      return engine.inspectSsh(values.input, values.mode as SshInputMode);
     }
   },
   {

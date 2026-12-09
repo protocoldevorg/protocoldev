@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 14 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 16 task-specific tools:
+The workspace currently covers 15 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 17 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ The workspace currently covers 14 opportunities from `Online_Protocol_Tool_Oppor
 | OP-04 | OAuth token exchange builder; DPoP proof inspector | Builds RFC 8693 requests and generates or verifies RFC 9449 DPoP proofs. |
 | OP-05 | Kerberos ticket & PAC decoder | Decodes Kerberos v5 messages and Windows PAC blobs, including principals, ticket flags, encryption types, KDC errors, and PAC group SIDs. |
 | OP-06 | NTLM challenge-response inspector | Decodes NTLM Type 1/2/3 messages, negotiate flags, server challenge, target info AV pairs, NTLMv2 responses, and the MIC. |
+| OP-08 | SSH packet, key & certificate inspector | Decodes OpenSSH keys and certificates (principals, extensions, validity, fingerprints) and SSH binary packets with their KEXINIT negotiation. |
 | OP-12 | MCP schema & endpoint linter; MCP JSON-RPC & SSE frames | Validates MCP tool schemas and inspects MCP JSON-RPC or SSE traffic. |
 | OP-15 | LLM stream & tool-call analyzer | Inspects OpenAI, Anthropic, SSE, and NDJSON streams, timings, usage, and tool calls. |
 | OP-16 | TLS ClientHello & fingerprint inspector | Decodes TLS 1.2/1.3 ClientHello data and calculates JA3 and JA4 fingerprints. |
@@ -46,7 +47,7 @@ npm run build --workspace=@protocoldev/toolbox
 npm run test:browser --workspace=@protocoldev/toolbox
 ```
 
-The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, and NTLM decoding. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
+The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, and SSH certificate decoding. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
 
 ## Release status
 

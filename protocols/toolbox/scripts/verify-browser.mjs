@@ -11,6 +11,7 @@ const root = resolve(fileURLToPath(new URL("../", import.meta.url)), "dist");
 const fixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/certificate.pem"), "utf8");
 const kerberosFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/kerberos/ap-req.b64"), "utf8")).trim();
 const ntlmFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ntlm/type3.b64"), "utf8")).trim();
+const sshFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ssh/user-cert.pub"), "utf8")).trim();
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -134,10 +135,20 @@ try {
   assert.match(ntlmResult ?? "", /"messageName": "NTLM Type 3 \(Authenticate\)"/u);
   assert.match(ntlmResult ?? "", /"user": "alice"/u);
 
+  console.log("Checking SSH certificate decoding…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ssh");
+  await page.getByLabel("OpenSSH key, certificate or packet bytes").fill(sshFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const sshResult = await page.locator("pre.pd-json").textContent();
+  assert.match(sshResult ?? "", /"format": "OpenSSH certificate"/u);
+  assert.match(sshResult ?? "", /"keyId": "protocoldev-test"/u);
+  assert.match(sshResult ?? "", /SHA256:vDnmmTdSTOV\/QxvyT6PCKPDsQ\/Rg\/iOp2Ltu8Wm\+Jz8/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

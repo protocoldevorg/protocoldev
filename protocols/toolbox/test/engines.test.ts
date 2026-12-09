@@ -14,6 +14,7 @@ import { inspectCronSchedule } from "../src/engines/cron";
 import { inspectWebPolicies } from "../src/engines/csp";
 import { inspectKerberos } from "../src/engines/kerberos";
 import { inspectNtlm } from "../src/engines/ntlm";
+import { inspectSsh } from "../src/engines/ssh";
 import { inspectMcpJsonRpc, inspectMcpSse, lintMcpTools } from "../src/engines/mcp";
 import { inspectRawProtobuf, inspectProtobufWithSchema } from "../src/engines/protobuf";
 import { analyzeLlmStream } from "../src/engines/stream";
@@ -657,5 +658,138 @@ describe("NTLM challenge-response decoding", () => {
     expect((result.data as { messageType: number }).messageType).toBe(2);
     expect(result.findings.some((item) => item.title === "Authorization header prefix removed")).toBe(true);
     expect(() => inspectNtlm("00112233445566778899aabbccddeeff")).toThrow(/NTLMSSP signature/);
+  });
+});
+
+describe("SSH key, certificate and packet decoding", () => {
+  async function sshFixture(name: string): Promise<string> {
+    return (await readFile(fixture(`ssh/${name}`), "utf8")).trim();
+  }
+
+  it("decodes an OpenSSH user certificate with principals and extensions", async () => {
+    const result = inspectSsh(await sshFixture("user-cert.pub"));
+    const data = result.data as {
+      format: string;
+      keyType: string;
+      fingerprint: string;
+      certificateDigest: string;
+      certificate: {
+        serial: string;
+        kind: string;
+        keyId: string;
+        principals: string[];
+        validAfter: string;
+        validBefore: string;
+        criticalOptions: Array<{ name: string }>;
+        extensions: Array<{ name: string }>;
+        signingKeyType: string;
+        signingKeyFingerprint: string;
+        signatureType: string;
+      };
+      publicKey: { type: string; bits: number; fingerprint: string };
+    };
+    expect(data.format).toBe("OpenSSH certificate");
+    expect(data.keyType).toBe("ssh-ed25519-cert-v01@openssh.com");
+    expect(data.certificate.serial).toBe("12345");
+    expect(data.certificate.kind).toBe("user");
+    expect(data.certificate.keyId).toBe("protocoldev-test");
+    expect(data.certificate.principals).toEqual(["alice@example.com"]);
+    expect(data.certificate.validAfter).toBe("2026-12-09T04:36:28.000Z");
+    expect(data.certificate.validBefore).toBe("2027-12-08T04:37:28.000Z");
+    expect(data.certificate.extensions.map((option) => option.name)).toEqual([
+      "permit-X11-forwarding",
+      "permit-agent-forwarding",
+      "permit-port-forwarding",
+      "permit-pty",
+      "permit-user-rc"
+    ]);
+    expect(data.certificate.criticalOptions).toEqual([]);
+    expect(data.certificate.signingKeyType).toBe("ssh-ed25519");
+    expect(data.certificate.signingKeyFingerprint).toBe("SHA256:45ww6jvQb2RcL3mtH7apR8cbDW4Lm4UklPELkH1/sdI");
+    expect(data.certificate.signatureType).toBe("ssh-ed25519");
+    expect(data.publicKey.type).toBe("ssh-ed25519");
+    expect(data.publicKey.bits).toBe(256);
+    // The fingerprint matches `ssh-keygen -lf` for the certified key.
+    expect(data.fingerprint).toBe("SHA256:vDnmmTdSTOV/QxvyT6PCKPDsQ/Rg/iOp2Ltu8Wm+Jz8");
+    expect(data.certificateDigest).not.toBe(data.fingerprint);
+  });
+
+  it("decodes a host certificate and reports the certificate kind", async () => {
+    const result = inspectSsh(await sshFixture("host-cert.pub"));
+    const data = result.data as { certificate: { kind: string; keyId: string; principals: string[] } };
+    expect(data.certificate.kind).toBe("host");
+    expect(data.certificate.keyId).toBe("protocoldev-host");
+    expect(data.certificate.principals).toEqual(["host.example.com"]);
+    expect(result.findings.some((item) => item.title === "Host certificate")).toBe(true);
+  });
+
+  it("decodes RSA and ECDSA public keys with the ssh-keygen fingerprints", async () => {
+    const rsa = inspectSsh(await sshFixture("id_rsa.pub"));
+    const rsaData = rsa.data as {
+      format: string;
+      fingerprint: string;
+      publicKey: { type: string; bits: number; exponent?: string };
+      comment?: string;
+    };
+    expect(rsaData.format).toBe("OpenSSH public key");
+    expect(rsaData.publicKey.type).toBe("ssh-rsa");
+    expect(rsaData.publicKey.bits).toBe(3072);
+    expect(rsaData.publicKey.exponent).toBe("010001");
+    expect(rsaData.fingerprint).toBe("SHA256:b4gHHE/1LU3ht3J8jM/HaOhaG9HaZYaed0HpM3YTqvw");
+    expect(rsaData.comment).toBe("bob@example.com");
+    expect(rsa.findings.some((item) => item.title.includes("SHA-1"))).toBe(true);
+
+    const ecdsa = inspectSsh(await sshFixture("id_ecdsa.pub"));
+    const ecdsaData = ecdsa.data as { fingerprint: string; publicKey: { type: string; curve?: string; bits: number } };
+    expect(ecdsaData.publicKey.type).toBe("ecdsa-sha2-nistp256");
+    expect(ecdsaData.publicKey.curve).toBe("nistp256");
+    expect(ecdsaData.publicKey.bits).toBe(256);
+    expect(ecdsaData.fingerprint).toBe("SHA256:/F2tvvVgAFQxT9fXw+/Be5RKtksa1Bzg6aV1o65JbDg");
+  });
+
+  it("decodes a captured KEXINIT packet with the negotiated algorithms", async () => {
+    const result = inspectSsh(await sshFixture("client-kexinit.b64"));
+    const data = result.data as {
+      format: string;
+      packetCount: number;
+      packets: Array<{
+        packetLength: number;
+        paddingLength: number;
+        messageType: number;
+        messageName: string;
+        kexInit: {
+          cookie: string;
+          kexAlgorithms: string[];
+          hostKeyAlgorithms: string[];
+          encryptionClientToServer: string[];
+          macClientToServer: string[];
+          firstKexPacketFollows: boolean;
+        };
+      }>;
+    };
+    expect(data.format).toBe("SSH binary packet");
+    expect(data.packetCount).toBe(1);
+    expect(data.packets[0].messageType).toBe(20);
+    expect(data.packets[0].messageName).toBe("SSH_MSG_KEXINIT");
+    expect(data.packets[0].packetLength).toBe(1564);
+    expect(data.packets[0].paddingLength).toBe(4);
+    expect(data.packets[0].kexInit.cookie).toBe("c95f03952025b4303c0a9dc637845c23");
+    expect(data.packets[0].kexInit.kexAlgorithms).toEqual(expect.arrayContaining(["curve25519-sha256", "mlkem768x25519-sha256"]));
+    expect(data.packets[0].kexInit.hostKeyAlgorithms).toEqual(expect.arrayContaining(["ssh-ed25519", "rsa-sha2-512"]));
+    expect(data.packets[0].kexInit.encryptionClientToServer).toContain("chacha20-poly1305@openssh.com");
+    expect(data.packets[0].kexInit.macClientToServer).toContain("hmac-sha2-256");
+    expect(data.packets[0].kexInit.firstKexPacketFollows).toBe(false);
+    expect(result.findings.some((item) => item.title.includes("hmac-sha1"))).toBe(true);
+  });
+
+  it("reads the version banner from a captured handshake stream", async () => {
+    const result = inspectSsh(await sshFixture("client-stream.b64"));
+    const data = result.data as { banner?: string; packetCount: number };
+    expect(data.banner).toBe("SSH-2.0-OpenSSH_10.0");
+    expect(data.packetCount).toBe(1);
+  });
+
+  it("rejects payloads that are neither a key nor an SSH packet", async () => {
+    expect(() => inspectSsh("00112233445566778899aabbccddeeff")).toThrow(/SSH packet/);
   });
 });
