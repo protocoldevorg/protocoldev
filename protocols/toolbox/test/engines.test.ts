@@ -24,6 +24,7 @@ import { buildTokenExchangeRequest, generateDpopProof, inspectAccessToken, verif
 import { inspectX509 } from "../src/engines/x509";
 import { inspectPqc } from "../src/engines/pqc";
 import { inspectTlsClientHello } from "../src/engines/tls";
+import { inspectWebRtc } from "../src/engines/webrtc";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1041,5 +1042,147 @@ describe("SAML messages", () => {
 
   it("rejects input that is not a SAML message", async () => {
     await expect(inspectSaml({ message: "not a saml message" })).rejects.toThrow(/neither XML/);
+  });
+});
+
+describe("WebRTC session descriptions and STUN packets", () => {
+  async function webrtcFixture(name: string): Promise<string> {
+    return readFile(fixture(`webrtc/${name}`), "utf8");
+  }
+
+  it("parses a real Chrome offer with its codecs, candidates, and DTLS details", async () => {
+    const result = await inspectWebRtc({ input: await webrtcFixture("offer.sdp") });
+    const data = result.data as {
+      session: {
+        version: string;
+        media: Array<{
+          type: string;
+          mid?: string;
+          direction?: string;
+          rtpmap: Record<string, { codec: string; clockRate?: number }>;
+          fmtp: Record<string, string>;
+          candidates: Array<{ type?: string; address?: string; port?: number; priority?: number }>;
+          iceUfrag?: string;
+          fingerprint?: { algorithm: string; value: string };
+          ssrcGroups: Array<{ semantics: string; ids: number[] }>;
+        }>;
+      };
+    };
+    expect(data.session.version).toBe("0");
+    expect(data.session.media.map((media) => media.type)).toEqual(["audio", "video"]);
+    const audio = data.session.media[0];
+    expect(audio.rtpmap["111"]?.codec).toBe("opus");
+    expect(audio.rtpmap["111"]?.clockRate).toBe(48000);
+    expect(audio.direction).toBe("sendrecv");
+    expect(audio.iceUfrag).toBeTruthy();
+    expect(audio.fingerprint?.algorithm).toBe("sha-256");
+    expect(audio.fingerprint?.value.split(":")).toHaveLength(32);
+    expect(audio.candidates.length).toBeGreaterThan(0);
+    expect(audio.candidates[0]?.type).toBe("host");
+    const video = data.session.media[1];
+    expect(video.rtpmap["96"]?.codec).toBe("VP8");
+    expect(video.rtpmap["98"]?.codec).toBe("VP9");
+    expect(video.fmtp["98"]).toContain("profile-id=0");
+    expect(video.ssrcGroups.length).toBeGreaterThan(0);
+  });
+
+  it("accepts a real answer without reporting a mismatch", async () => {
+    const result = await inspectWebRtc({
+      input: await webrtcFixture("offer.sdp"),
+      answer: await webrtcFixture("answer.sdp"),
+      mode: "compare"
+    });
+    expect(result.findings.filter((item) => item.severity === "warning")).toHaveLength(0);
+    expect(result.summary.codecs).toBeGreaterThan(10);
+  });
+
+  it("reports a codec mismatch between the offer and the answer", async () => {
+    const result = await inspectWebRtc({
+      input: await webrtcFixture("offer.sdp"),
+      answer: await webrtcFixture("answer-mismatch.sdp"),
+      mode: "compare"
+    });
+    const mismatch = result.findings.find((item) => item.title.includes("payload type 96"));
+    expect(mismatch).toBeDefined();
+    expect(mismatch?.detail).toContain("VP9");
+    expect(mismatch?.detail).toContain("VP8");
+  });
+
+  it("decodes a STUN binding request and verifies its fingerprint", async () => {
+    const result = await inspectWebRtc({ input: await webrtcFixture("binding-request.hex") });
+    const data = result.data as {
+      class: string;
+      method?: string;
+      transactionId: string;
+      fingerprintValid?: boolean;
+      attributes: Array<{ name: string; value?: string; address?: string; port?: number; errorCode?: number }>;
+    };
+    expect(data.class).toBe("Request");
+    expect(data.method).toBe("Binding");
+    expect(data.transactionId).toHaveLength(24);
+    expect(data.fingerprintValid).toBe(true);
+    const username = data.attributes.find((attribute) => attribute.name === "USERNAME");
+    expect(username?.value).toBe("alice:alice");
+    const software = data.attributes.find((attribute) => attribute.name === "SOFTWARE");
+    expect(software?.value).toBe("ProtocolDev Fixture");
+    expect(result.findings.some((item) => item.title === "The STUN fingerprint is valid")).toBe(true);
+  });
+
+  it("decodes the XOR mapped address of a STUN success response", async () => {
+    const result = await inspectWebRtc({ input: await webrtcFixture("binding-response.hex") });
+    const data = result.data as {
+      class: string;
+      method?: string;
+      fingerprintValid?: boolean;
+      attributes: Array<{ name: string; address?: string; port?: number; value?: string }>;
+    };
+    expect(data.class).toBe("Success response");
+    expect(data.method).toBe("Binding");
+    expect(data.fingerprintValid).toBe(true);
+    const mapped = data.attributes.find((attribute) => attribute.name === "XOR-MAPPED-ADDRESS");
+    expect(mapped?.address).toBe("203.0.113.42");
+    expect(mapped?.port).toBe(54321);
+    const integrity = data.attributes.find((attribute) => attribute.name === "MESSAGE-INTEGRITY");
+    expect(integrity?.value).toBeTruthy();
+  });
+
+  it("verifies the MESSAGE-INTEGRITY with the short term credential key", async () => {
+    const result = await inspectWebRtc({
+      input: await webrtcFixture("binding-response.hex"),
+      password: "protocoldev-secret"
+    });
+    const data = result.data as { messageIntegrityValid?: boolean };
+    expect(data.messageIntegrityValid).toBe(true);
+    expect(result.findings.some((item) => item.title === "The MESSAGE-INTEGRITY is valid")).toBe(true);
+  });
+
+  it("reports a wrong MESSAGE-INTEGRITY password", async () => {
+    const result = await inspectWebRtc({
+      input: await webrtcFixture("binding-response.hex"),
+      password: "wrong-password"
+    });
+    const data = result.data as { messageIntegrityValid?: boolean };
+    expect(data.messageIntegrityValid).toBe(false);
+    expect(result.findings.some((item) => item.title === "The MESSAGE-INTEGRITY does not match")).toBe(true);
+  });
+
+  it("decodes the error code of a STUN error response", async () => {
+    const result = await inspectWebRtc({ input: await webrtcFixture("binding-error.hex") });
+    const data = result.data as {
+      class: string;
+      attributes: Array<{ name: string; errorCode?: number; errorReason?: string; value?: string }>;
+    };
+    expect(data.class).toBe("Error response");
+    const error = data.attributes.find((attribute) => attribute.name === "ERROR-CODE");
+    expect(error?.errorCode).toBe(401);
+    expect(error?.errorReason).toContain("Unauthorized");
+    const realm = data.attributes.find((attribute) => attribute.name === "REALM");
+    expect(realm?.value).toBe("example.org");
+    expect(result.findings.some((item) => item.title.includes("error 401"))).toBe(true);
+  });
+
+  it("rejects input that is neither SDP nor a STUN packet", async () => {
+    await expect(inspectWebRtc({ input: "hello" })).rejects.toThrow(/does not look like an SDP/);
+    await expect(inspectWebRtc({ input: "zzzz", mode: "stun" })).rejects.toThrow(/not valid hexadecimal/);
   });
 });

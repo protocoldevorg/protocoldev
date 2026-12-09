@@ -396,6 +396,40 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "webrtc",
+    opportunity: "OP-21",
+    label: "WebRTC SDP diff & STUN packet inspector",
+    shortLabel: "WebRTC",
+    description: "Parses SDP session descriptions with codecs, ICE candidates, and DTLS details, compares an offer with an answer, and decodes STUN and TURN packets.",
+    spec: { label: "RFC 8829 (WebRTC)", url: "https://www.rfc-editor.org/rfc/rfc8829" },
+    fields: [
+      {
+        name: "mode",
+        label: "Input type",
+        kind: "select",
+        defaultValue: "auto",
+        options: [
+          { value: "auto", label: "Detect automatically" },
+          { value: "sdp", label: "SDP session description" },
+          { value: "compare", label: "SDP offer and answer" },
+          { value: "stun", label: "STUN/TURN packet (hex)" }
+        ]
+      },
+      { name: "input", label: "SDP or hexadecimal STUN packet", kind: "textarea", rows: 16, placeholder: "v=0\no=- 4946989179 2 IN IP4 127.0.0.1\ns=-\nt=0 0\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63" },
+      { name: "answer", label: "Answer session description (for the comparison)", kind: "textarea", rows: 12, placeholder: "v=0\no=- 8727096349 2 IN IP4 127.0.0.1\n…", hint: "Paste the answer below the offer to compare the codecs, the payload types, the ICE credentials, and the DTLS roles." },
+      { name: "password", label: "ICE or TURN password (optional)", kind: "text", hint: "Used to verify the MESSAGE-INTEGRITY of a STUN packet with HMAC-SHA1." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/webrtc");
+      return engine.inspectWebRtc({
+        input: values.input,
+        answer: values.answer,
+        password: values.password,
+        mode: values.mode as "auto" | "sdp" | "compare" | "stun"
+      });
+    }
+  },
+  {
     id: "cache-cookie",
     opportunity: "OP-69",
     label: "HTTP cache & cookie checker",

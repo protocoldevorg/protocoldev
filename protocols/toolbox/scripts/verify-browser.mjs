@@ -15,6 +15,9 @@ const sshFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.m
 const emailFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/email/signed.eml"), "utf8");
 const samlFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/saml/response-post.xml"), "utf8");
 const emailKeyFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/email/dkim-key.txt"), "utf8")).trim();
+const webrtcOfferFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/offer.sdp"), "utf8");
+const webrtcAnswerFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/answer.sdp"), "utf8");
+const webrtcStunFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/binding-response.hex"), "utf8")).trim();
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -170,10 +173,34 @@ try {
   assert.match(samlResult ?? "", /"signaturesValid": 2/u);
   assert.match(samlResult ?? "", /"nameId": "alice@example\.com"/u);
 
+  console.log("Checking the WebRTC SDP comparison…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("webrtc");
+  await page.getByLabel("Input type").selectOption("compare");
+  await page.getByLabel("SDP or hexadecimal STUN packet").fill(webrtcOfferFixture);
+  await page.getByLabel("Answer session description (for the comparison)").fill(webrtcAnswerFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const webrtcResult = await page.locator("pre.pd-json").textContent();
+  assert.match(webrtcResult ?? "", /"codec": "opus"/u);
+  assert.match(webrtcResult ?? "", /"codec": "VP8"/u);
+  assert.match(webrtcResult ?? "", /"type": "host"/u);
+
+  console.log("Checking the STUN packet inspector…");
+  await page.getByLabel("Input type").selectOption("stun");
+  await page.getByLabel("SDP or hexadecimal STUN packet").fill(webrtcStunFixture);
+  await page.getByLabel("ICE or TURN password (optional)").fill("protocoldev-secret");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const stunResult = await page.locator("pre.pd-json").textContent();
+  assert.match(stunResult ?? "", /"class": "Success response"/u);
+  assert.match(stunResult ?? "", /"method": "Binding"/u);
+  assert.match(stunResult ?? "", /"address": "203\.0\.113\.42"/u);
+  assert.match(stunResult ?? "", /"messageIntegrityValid": true/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

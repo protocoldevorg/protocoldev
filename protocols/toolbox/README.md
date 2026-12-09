@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 17 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 19 task-specific tools:
+The workspace currently covers 18 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 20 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ The workspace currently covers 17 opportunities from `Online_Protocol_Tool_Oppor
 | OP-15 | LLM stream & tool-call analyzer | Inspects OpenAI, Anthropic, SSE, and NDJSON streams, timings, usage, and tool calls. |
 | OP-16 | TLS ClientHello & fingerprint inspector | Decodes TLS 1.2/1.3 ClientHello data and calculates JA3 and JA4 fingerprints. |
 | OP-10 | SAML message & XML-DSig debugger | Decodes SAML messages from the HTTP-POST and HTTP-Redirect bindings, verifies the XML-DSig signatures of the response and the assertion, and checks the audience, issuer, recipient, and validity window. |
+| OP-21 | WebRTC SDP diff & STUN packet inspector | Parses SDP offers and answers with their codecs, ICE candidates, and DTLS details, compares an offer with an answer, and decodes STUN and TURN packets. |
 | OP-22 | Email header auth chain & ARC verifier | Verifies DKIM body and header hashes, checks the ARC chain and seals, and evaluates DMARC alignment. |
 | OP-32 | Protobuf wire & schema inspector | Decodes raw Protobuf fields or applies an inline `.proto` schema. |
 | OP-33 | Binary JSON-family inspector | Detects and decodes CBOR, MessagePack, and BSON. |
@@ -49,7 +50,7 @@ npm run build --workspace=@protocoldev/toolbox
 npm run test:browser --workspace=@protocoldev/toolbox
 ```
 
-The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, and SAML signature verification. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
+The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, and the STUN packet inspector. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
 
 ## Release status
 

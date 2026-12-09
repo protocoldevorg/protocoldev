@@ -34,3 +34,5 @@ The Kerberos test fixtures under `test/fixtures/kerberos/` were generated with I
 The email authentication test fixtures under `test/fixtures/email/` were generated with dkimpy (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The generator script is stored next to the fixtures as `test/fixtures/email/gen_email.py`.
 
 The SAML test fixtures under `test/fixtures/saml/` were generated with samlify (MIT) and xml-crypto (MIT). The generator script is stored next to the fixtures as `test/fixtures/saml/gen_saml.cjs`.
+
+The STUN test fixtures under `test/fixtures/webrtc/` were encoded with the `stun` package (MIT), a STUN and TURN implementation. The generator script is stored next to the fixtures as `test/fixtures/webrtc/gen_stun.cjs`. The WebRTC session descriptions were captured from a Chromium session and contain no private data.
