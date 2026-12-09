@@ -9,6 +9,7 @@ import { chromium } from "playwright-core";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)), "dist");
 const fixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/certificate.pem"), "utf8");
+const kerberosFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/kerberos/ap-req.b64"), "utf8")).trim();
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -114,10 +115,19 @@ try {
   assert.match(tlsResult ?? "", /"ja3": "8f71812d5729e18c288b7db8ca5d2606"/u);
   assert.match(tlsResult ?? "", /"ja4": "t13d0306h2_55b375c5d22e_ae33b6706940"/u);
 
+  console.log("Checking Kerberos decoding…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("kerberos");
+  await page.getByLabel("Kerberos message or PAC (hex or Base64)").fill(kerberosFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const kerberosResult = await page.locator("pre.pd-json").textContent();
+  assert.match(kerberosResult ?? "", /"messageType": "AP-REQ"/u);
+  assert.match(kerberosResult ?? "", /"principal": "krbtgt\/EXAMPLE\.COM"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

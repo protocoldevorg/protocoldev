@@ -11,6 +11,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `@peculiar/x509` | MIT | X.509 and PKCS#10 parsing and signature verification. |
 | `@scure/base` | MIT | Base64 and Base64url encoding and decoding. |
 | `ajv` | MIT | JSON Schema validation for MCP tools. |
+| `asn1js` | MIT | Generic BER/ASN.1 tree decoding for Kerberos v5 messages. |
 | `bson` | Apache-2.0 | BSON decoding. |
 | `cbor-x` | MIT | CBOR decoding. |
 | `cron-parser` | MIT | Cron expression expansion. |
@@ -24,3 +25,5 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `set-cookie-parser` | MIT | `Set-Cookie` parsing and validation. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
+
+The Kerberos test fixtures under `test/fixtures/kerberos/` were generated with Impacket (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).

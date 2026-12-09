@@ -2,6 +2,7 @@ import type { InspectionResult } from "./engines/common";
 import type { BinaryJsonFormat } from "./engines/binary-json";
 import type { TokenExchangeInput } from "./engines/token-exchange";
 import type { McpEndpointResult } from "./engines/mcp";
+import type { KerberosInputMode } from "./engines/kerberos";
 import type { PqcAlgorithm, PqcOperation } from "./engines/pqc";
 
 export type FieldKind = "text" | "textarea" | "select" | "number";
@@ -286,6 +287,26 @@ export const tools: ToolDefinition[] = [
     async run(values) {
       const engine = await import("./engines/pqc");
       return engine.inspectPqc(values.algorithm as PqcAlgorithm, values.operation as PqcOperation, values);
+    }
+  },
+  {
+    id: "kerberos",
+    opportunity: "OP-05",
+    label: "Kerberos ticket & PAC decoder",
+    shortLabel: "Kerberos",
+    description: "Decode Kerberos v5 messages and Windows PAC blobs: principals, ticket flags, encryption types, KDC errors, and PAC group SIDs.",
+    spec: { label: "RFC 4120 (Kerberos V5)", url: "https://www.rfc-editor.org/rfc/rfc4120" },
+    fields: [
+      { name: "mode", label: "Input type", kind: "select", defaultValue: "auto", options: [
+        { value: "auto", label: "Detect automatically" },
+        { value: "message", label: "Kerberos message" },
+        { value: "pac", label: "Windows PAC blob" }
+      ], hint: "Kerberos messages cover AP-REQ, TGS-REQ, AS-REP, AP-REP and KRB-ERROR; PAC blobs are the Windows privilege attribute certificate." },
+      { name: "input", label: "Kerberos message or PAC (hex or Base64)", kind: "textarea", rows: 12, placeholder: "6e8202e5308202e1a003020105…" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/kerberos");
+      return engine.inspectKerberos(values.input, values.mode as KerberosInputMode);
     }
   },
   {

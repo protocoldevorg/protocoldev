@@ -12,6 +12,7 @@ import { inspectCacheAndCookies } from "../src/engines/cache-cookie";
 import { inspectCtap2 } from "../src/engines/cbor";
 import { inspectCronSchedule } from "../src/engines/cron";
 import { inspectWebPolicies } from "../src/engines/csp";
+import { inspectKerberos } from "../src/engines/kerberos";
 import { inspectMcpJsonRpc, inspectMcpSse, lintMcpTools } from "../src/engines/mcp";
 import { inspectRawProtobuf, inspectProtobufWithSchema } from "../src/engines/protobuf";
 import { analyzeLlmStream } from "../src/engines/stream";
@@ -377,5 +378,181 @@ describe("HTTP cache and cookie checks", () => {
     expect(result.findings.some((item) => item.title === "__Host- cookie requires Path=/")).toBe(true);
     expect(result.findings.some((item) => item.title === "__Host- cookie cannot have Domain")).toBe(true);
     expect(result.findings.some((item) => item.title === "SameSite=None requires Secure" )).toBe(false);
+  });
+});
+
+describe("Kerberos message and PAC decoding", () => {
+  async function kerberosFixture(name: string): Promise<string> {
+    return (await readFile(fixture(`kerberos/${name}`), "utf8")).trim();
+  }
+
+  it("decodes an AP-REQ with ticket, authenticator and AP options", async () => {
+    const result = inspectKerberos(await kerberosFixture("ap-req.b64"), "message");
+    const data = result.data as {
+      messageType: string;
+      pvno: number;
+      apOptions: { value: number; names: string[] };
+      ticket: { realm: string; sname: { principal: string }; encPart: { etypeName: string } };
+      authenticator: { etypeName: string; cipherLength: number };
+    };
+    expect(result.summary.messageType).toBe("AP-REQ");
+    expect(data.messageType).toBe("AP-REQ");
+    expect(data.pvno).toBe(5);
+    expect(data.apOptions.value).toBe(0x40000000);
+    expect(data.apOptions.names).toContain("use-session-key");
+    expect(data.ticket.realm).toBe("EXAMPLE.COM");
+    expect(data.ticket.sname.principal).toBe("krbtgt/EXAMPLE.COM");
+    expect(data.ticket.encPart.etypeName).toBe("AES256-CTS-HMAC-SHA1-96");
+    expect(data.authenticator.etypeName).toBe("AES256-CTS-HMAC-SHA1-96");
+    expect(data.authenticator.cipherLength).toBe(96);
+    expect(result.findings.some((item) => item.title.startsWith("Weak encryption type"))).toBe(false);
+  });
+
+  it("decodes a TGS-REQ with pre-authentication data, options and requested etypes", async () => {
+    const result = inspectKerberos(await kerberosFixture("tgs-req.b64"), "message");
+    const data = result.data as {
+      messageType: string;
+      padata: Array<{ typeName: string }>;
+      reqBody: {
+        kdcOptions: { value: number; names: string[] };
+        cname: { principal: string; nameTypeName: string };
+        realm: string;
+        sname: { principal: string };
+        nonce: number;
+        etypes: Array<{ name: string }>;
+        addresses: Array<{ address: string; typeName: string }>;
+        additionalTickets: Array<{ realm: string }>;
+      };
+    };
+    expect(data.messageType).toBe("TGS-REQ");
+    expect(data.padata[0]?.typeName).toBe("PA-PAC-REQUEST");
+    expect(data.reqBody.kdcOptions.value).toBe(0x40810010);
+    expect(data.reqBody.kdcOptions.names).toEqual(
+      expect.arrayContaining(["forwardable", "renewable", "renewable-ok", "canonicalize"])
+    );
+    expect(data.reqBody.cname.principal).toBe("alice");
+    expect(data.reqBody.cname.nameTypeName).toBe("NT-PRINCIPAL");
+    expect(data.reqBody.realm).toBe("EXAMPLE.COM");
+    expect(data.reqBody.sname.principal).toBe("cifs/fileserver.example.com");
+    expect(data.reqBody.nonce).toBe(0x4a7b21c3);
+    expect(data.reqBody.etypes.map((entry) => entry.name)).toEqual([
+      "AES256-CTS-HMAC-SHA1-96",
+      "AES128-CTS-HMAC-SHA1-96",
+      "RC4-HMAC"
+    ]);
+    expect(data.reqBody.addresses[0]).toEqual({ type: 2, typeName: "IPv4", address: "10.0.0.17" });
+    expect(data.reqBody.additionalTickets[0]?.realm).toBe("EXAMPLE.COM");
+    expect(result.findings.some((item) => item.title.includes("RC4-HMAC"))).toBe(true);
+  });
+
+  it("decodes an AS-REP and reports the encrypted reply part", async () => {
+    const result = inspectKerberos(await kerberosFixture("as-rep.b64"), "message");
+    const data = result.data as {
+      messageType: string;
+      crealm: string;
+      cname: { principal: string };
+      ticket: { encPart: { etypeName: string } };
+      encPart: { etypeName: string };
+    };
+    expect(data.messageType).toBe("AS-REP");
+    expect(data.crealm).toBe("EXAMPLE.COM");
+    expect(data.cname.principal).toBe("alice");
+    expect(data.ticket.encPart.etypeName).toBe("AES256-CTS-HMAC-SHA1-96");
+    expect(data.encPart.etypeName).toBe("AES256-CTS-HMAC-SHA1-96");
+  });
+
+  it("decodes a KRB-ERROR with the error code meaning", async () => {
+    const result = inspectKerberos(await kerberosFixture("krb-error.b64"), "message");
+    const data = result.data as {
+      messageType: string;
+      errorCode: number;
+      errorName: string;
+      ctime?: string;
+      stime?: string;
+      cname: { principal: string };
+      sname: { principal: string };
+      eText: string;
+    };
+    expect(data.messageType).toBe("KRB-ERROR");
+    expect(data.errorCode).toBe(7);
+    expect(data.errorName).toBe("KDC_ERR_S_PRINCIPAL_UNKNOWN");
+    expect(data.ctime).toBe("2025-12-01T10:00:00Z");
+    expect(data.stime).toBe("2025-12-01T10:00:00Z");
+    expect(data.cname.principal).toBe("alice");
+    expect(data.sname.principal).toBe("krbtgt/EXAMPLE.COM");
+    expect(data.eText).toBe("Principal unknown");
+    expect(result.findings.some((item) => item.title === "Kerberos error 7")).toBe(true);
+  });
+
+  it("decodes an AP-REP encrypted part", async () => {
+    const result = inspectKerberos(await kerberosFixture("ap-rep.b64"), "message");
+    const data = result.data as { messageType: string; encPart: { etypeName: string; cipherLength: number } };
+    expect(data.messageType).toBe("AP-REP");
+    expect(data.encPart.etypeName).toBe("AES256-CTS-HMAC-SHA1-96");
+    expect(data.encPart.cipherLength).toBe(48);
+  });
+
+  it("decodes a Windows PAC with LOGON_INFO group SIDs", async () => {
+    const result = inspectKerberos(await kerberosFixture("pac.b64"), "pac");
+    const data = result.data as {
+      cBuffers: number;
+      version: number;
+      buffers: Array<{ type: number; typeName: string; size: number }>;
+      logonInfo: {
+        midlHeader: { version: number; objectBufferLength: number };
+        effectiveName: string;
+        fullName: string;
+        logonServer: string;
+        logonDomainName: string;
+        domainSid: string;
+        logonCount: number;
+        userId: number;
+        primaryGroupId: number;
+        groupCount: number;
+        userAccountControl: { names: string[] };
+        groupSids: Array<{ rid: number; sid?: string; attributes: number }>;
+        extraSids: Array<{ sid?: string; attributes: number }>;
+      };
+      clientInfo: { name?: string; upn?: string };
+      upnDnsInfo: { upn?: string; dnsDomainName?: string };
+    };
+    expect(result.summary.format).toBe("PAC (MS-PAC)");
+    expect(data.cBuffers).toBe(5);
+    expect(data.version).toBe(0);
+    expect(data.buffers.map((entry) => entry.typeName)).toEqual([
+      "LOGON_INFO",
+      "SERVER_CHECKSUM",
+      "PRIVSVR_CHECKSUM",
+      "CLIENT_INFO",
+      "UPN_DNS_INFO"
+    ]);
+    expect(data.logonInfo.midlHeader.version).toBe(1);
+    expect(data.logonInfo.effectiveName).toBe("alice");
+    expect(data.logonInfo.fullName).toBe("Alice Administrator");
+    expect(data.logonInfo.logonServer).toBe("DC01");
+    expect(data.logonInfo.logonDomainName).toBe("EXAMPLE");
+    expect(data.logonInfo.domainSid).toBe("S-1-5-21-1004336348-1177238915-682003330");
+    expect(data.logonInfo.logonCount).toBe(12);
+    expect(data.logonInfo.userId).toBe(1105);
+    expect(data.logonInfo.primaryGroupId).toBe(513);
+    expect(data.logonInfo.groupCount).toBe(3);
+    expect(data.logonInfo.userAccountControl.names).toContain("NORMAL_ACCOUNT");
+    expect(data.logonInfo.groupSids.map((group) => group.sid)).toEqual([
+      "S-1-5-21-1004336348-1177238915-682003330-1200",
+      "S-1-5-21-1004336348-1177238915-682003330-1201",
+      "S-1-5-21-1004336348-1177238915-682003330-513"
+    ]);
+    expect(data.logonInfo.extraSids[0]?.sid).toBe("S-1-5-21-1004336348-1177238915-682003330-1105");
+    expect(data.clientInfo.name).toBe("alice");
+    expect(data.clientInfo.upn).toBe("alice@example.com");
+    expect(data.upnDnsInfo.upn).toBe("alice@example.com");
+    expect(data.upnDnsInfo.dnsDomainName).toBe("example.com");
+    expect(result.summary.groupSidCount).toBe(3);
+  });
+
+  it("auto-detects PAC blobs and rejects non-Kerberos input", async () => {
+    const pac = await kerberosFixture("pac.b64");
+    expect((inspectKerberos(pac, "auto").summary as { format: string }).format).toBe("PAC (MS-PAC)");
+    expect(() => inspectKerberos("00112233", "message")).toThrow(/Kerberos application-tagged message/);
   });
 });
