@@ -476,6 +476,48 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "a2a",
+    opportunity: "OP-13",
+    label: "A2A Agent Card validator & task lifecycle simulator",
+    shortLabel: "A2A",
+    description: "Validates an Agent Card against the v1.0 data model, verifies the JSON Web Signature of the card with the JCS canonicalization of the specification, and replays a trace of task states through the state machine of the protocol.",
+    spec: { label: "A2A protocol specification v1.0", url: "https://a2a-protocol.org/latest/specification/" },
+    fields: [
+      {
+        name: "mode",
+        label: "Input type",
+        kind: "select",
+        defaultValue: "auto",
+        options: [
+          { value: "auto", label: "Detect automatically" },
+          { value: "card", label: "Agent Card" },
+          { value: "lifecycle", label: "Trace of task states" }
+        ]
+      },
+      {
+        name: "data",
+        label: "Agent Card or trace (JSON)",
+        kind: "textarea",
+        rows: 14,
+        defaultValue:
+          '{\n  "name": "Example Agent",\n  "description": "An example agent that echoes messages.",\n  "supportedInterfaces": [\n    { "url": "https://example.com/a2a/v1", "protocolBinding": "JSONRPC", "protocolVersion": "1.0" }\n  ],\n  "version": "1.0.0",\n  "capabilities": { "streaming": false },\n  "defaultInputModes": ["text/plain"],\n  "defaultOutputModes": ["text/plain"],\n  "skills": [\n    { "id": "echo", "name": "Echo", "description": "Echoes the input.", "tags": ["echo"] }\n  ]\n}',
+        hint: "Paste an Agent Card, or a trace with the events of a task. The trace accepts a task, a status update, or a list of the states."
+      },
+      {
+        name: "key",
+        label: "Public key of the signature (JWK, optional)",
+        kind: "textarea",
+        rows: 6,
+        placeholder: '{ "kty": "EC", "crv": "P-256", "x": "…", "y": "…", "kid": "key-1" }',
+        hint: "Paste the public key of the agent as a JWK or a JWKS to verify the signature of the card. The key stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/a2a");
+      return engine.inspectA2A({ mode: values.mode as "auto" | "card" | "lifecycle", data: values.data, key: values.key });
+    }
+  },
+  {
     id: "emv",
     opportunity: "OP-35",
     label: "EMV chip card BER-TLV & APDU decoder",

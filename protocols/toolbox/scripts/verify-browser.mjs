@@ -23,6 +23,9 @@ const qrEpcFixture = (await readFile(resolve(fileURLToPath(new URL("../", import
 const otlpFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/otlp/trace-request.hex"), "utf8")).trim();
 const dnsFixture = async (name) => (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/dns/${name}`))).toString("hex");
 const parquetFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/parquet/${name}`);
+const a2aFixtures = JSON.parse(
+  await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/a2a/fixtures.json"), "utf8")
+);
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -279,6 +282,25 @@ try {
   assert.match(safeRegexResult ?? "", /"matched": true/u);
   assert.match(safeRegexResult ?? "", /"2026"/u);
 
+  console.log("Checking the A2A agent card validator…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("a2a");
+  await page.getByLabel("Input type").selectOption("card");
+  await page.getByLabel("Agent Card or trace (JSON)").fill(JSON.stringify(a2aFixtures["signed-card"].card));
+  await page.getByLabel("Public key of the signature (JWK, optional)").fill(JSON.stringify(a2aFixtures["signed-card"].publicKey));
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const a2aResult = await page.locator("pre.pd-json").textContent();
+  assert.match(a2aResult ?? "", /"valid": true/u);
+  assert.match(a2aResult ?? "", /signature 0 is valid/u);
+
+  await page.getByLabel("Agent Card or trace (JSON)").fill(JSON.stringify(a2aFixtures["multi-turn-trace"].trace));
+  await page.getByLabel("Input type").selectOption("lifecycle");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const a2aTraceResult = await page.locator("pre.pd-json").textContent();
+  assert.match(a2aTraceResult ?? "", /"finalState": "TASK_STATE_COMPLETED"/u);
+  assert.match(a2aTraceResult ?? "", /"terminal": true/u);
+
   console.log("Checking the EMV chip card decoder…");
   await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("emv");
   await page.getByLabel("APDU or data objects (hexadecimal)").fill("77269f2608a1b2c3d4e5f607189f2701809f10081234567890abcdef9f3602002a950500000000009000");
@@ -299,7 +321,7 @@ try {
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

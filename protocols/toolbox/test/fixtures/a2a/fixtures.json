@@ -1,0 +1,309 @@
+{
+  "signed-card": {
+    "description": "The sample Agent Card of the specification with the signature of the reference SDK.",
+    "card": {
+      "name": "GeoSpatial Route Planner Agent",
+      "description": "Provides advanced route planning, traffic analysis, and custom map generation services. This agent can calculate optimal routes, estimate travel times considering real-time traffic, and create personalized maps with points of interest.",
+      "supportedInterfaces": [
+        {
+          "url": "https://georoute-agent.example.com/a2a/v1",
+          "protocolBinding": "JSONRPC",
+          "protocolVersion": "1.0"
+        },
+        {
+          "url": "https://georoute-agent.example.com/a2a/grpc",
+          "protocolBinding": "GRPC",
+          "protocolVersion": "1.0"
+        },
+        {
+          "url": "https://georoute-agent.example.com/a2a/json",
+          "protocolBinding": "HTTP+JSON",
+          "protocolVersion": "1.0"
+        }
+      ],
+      "provider": {
+        "organization": "Example Geo Services Inc.",
+        "url": "https://www.examplegeoservices.com"
+      },
+      "iconUrl": "https://georoute-agent.example.com/icon.png",
+      "version": "1.2.0",
+      "documentationUrl": "https://docs.examplegeoservices.com/georoute-agent/api",
+      "capabilities": {
+        "streaming": true,
+        "pushNotifications": true,
+        "extendedAgentCard": true
+      },
+      "securitySchemes": {
+        "google": {
+          "openIdConnectSecurityScheme": {
+            "openIdConnectUrl": "https://accounts.google.com/.well-known/openid-configuration"
+          }
+        }
+      },
+      "securityRequirements": [
+        {
+          "schemes": {
+            "google": {
+              "list": [
+                "openid",
+                "profile",
+                "email"
+              ]
+            }
+          }
+        }
+      ],
+      "defaultInputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "defaultOutputModes": [
+        "application/json",
+        "image/png"
+      ],
+      "skills": [
+        {
+          "id": "route-optimizer-traffic",
+          "name": "Traffic-Aware Route Optimizer",
+          "description": "Calculates the optimal driving route between two or more locations, taking into account real-time traffic conditions, road closures, and user preferences (e.g., avoid tolls, prefer highways).",
+          "tags": [
+            "maps",
+            "routing",
+            "navigation",
+            "directions",
+            "traffic"
+          ],
+          "examples": [
+            "Plan a route from '1600 Amphitheatre Parkway, Mountain View, CA' to 'San Francisco International Airport' avoiding tolls.",
+            "{\"origin\": {\"lat\": 37.422, \"lng\": -122.084}, \"destination\": {\"lat\": 37.7749, \"lng\": -122.4194}, \"preferences\": [\"avoid_ferries\"]}"
+          ]
+        }
+      ],
+      "signatures": [
+        {
+          "protected": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImtleS0xIiwidHlwIjoiSk9TRSJ9",
+          "signature": "MPHbisZvqXIgaeDN_zHuNpgsAxfwCWgopAhTpRa6EiUVf4up_EV-72vpiK19fWED6VcF-JddQORERRCR2nHq5w"
+        }
+      ]
+    },
+    "publicKey": {
+      "kty": "EC",
+      "x": "zEa57Wcr1SaIeGs0QFI6Zu_taJemnq3gwmN3m0tDYXc",
+      "y": "DjEtVsr-v8dbiJafoKnE0fW2VxGhYCHGx2s2ZHjk4U0",
+      "crv": "P-256",
+      "kid": "key-1",
+      "alg": "ES256",
+      "use": "sig"
+    }
+  },
+  "unsigned-card": {
+    "description": "The sample Agent Card of the specification without a signature.",
+    "card": {
+      "name": "GeoSpatial Route Planner Agent",
+      "description": "Provides advanced route planning, traffic analysis, and custom map generation services. This agent can calculate optimal routes, estimate travel times considering real-time traffic, and create personalized maps with points of interest.",
+      "supportedInterfaces": [
+        {
+          "url": "https://georoute-agent.example.com/a2a/v1",
+          "protocolBinding": "JSONRPC",
+          "protocolVersion": "1.0"
+        },
+        {
+          "url": "https://georoute-agent.example.com/a2a/grpc",
+          "protocolBinding": "GRPC",
+          "protocolVersion": "1.0"
+        },
+        {
+          "url": "https://georoute-agent.example.com/a2a/json",
+          "protocolBinding": "HTTP+JSON",
+          "protocolVersion": "1.0"
+        }
+      ],
+      "provider": {
+        "organization": "Example Geo Services Inc.",
+        "url": "https://www.examplegeoservices.com"
+      },
+      "iconUrl": "https://georoute-agent.example.com/icon.png",
+      "version": "1.2.0",
+      "documentationUrl": "https://docs.examplegeoservices.com/georoute-agent/api",
+      "capabilities": {
+        "streaming": true,
+        "pushNotifications": true,
+        "extendedAgentCard": true
+      },
+      "securitySchemes": {
+        "google": {
+          "openIdConnectSecurityScheme": {
+            "openIdConnectUrl": "https://accounts.google.com/.well-known/openid-configuration"
+          }
+        }
+      },
+      "securityRequirements": [
+        {
+          "schemes": {
+            "google": {
+              "list": [
+                "openid",
+                "profile",
+                "email"
+              ]
+            }
+          }
+        }
+      ],
+      "defaultInputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "defaultOutputModes": [
+        "application/json",
+        "image/png"
+      ],
+      "skills": [
+        {
+          "id": "route-optimizer-traffic",
+          "name": "Traffic-Aware Route Optimizer",
+          "description": "Calculates the optimal driving route between two or more locations, taking into account real-time traffic conditions, road closures, and user preferences (e.g., avoid tolls, prefer highways).",
+          "tags": [
+            "maps",
+            "routing",
+            "navigation",
+            "directions",
+            "traffic"
+          ],
+          "examples": [
+            "Plan a route from '1600 Amphitheatre Parkway, Mountain View, CA' to 'San Francisco International Airport' avoiding tolls.",
+            "{\"origin\": {\"lat\": 37.422, \"lng\": -122.084}, \"destination\": {\"lat\": 37.7749, \"lng\": -122.4194}, \"preferences\": [\"avoid_ferries\"]}"
+          ]
+        }
+      ]
+    }
+  },
+  "invalid-card": {
+    "description": "An Agent Card that misses the required fields and uses an unknown security scheme.",
+    "card": {
+      "name": "",
+      "description": "An agent card with errors.",
+      "supportedInterfaces": [
+        {
+          "url": "not a url",
+          "protocolBinding": "JSONRPC"
+        }
+      ],
+      "version": "1.0.0",
+      "capabilities": {},
+      "defaultInputModes": [],
+      "defaultOutputModes": [],
+      "securityRequirements": [
+        {
+          "schemes": {
+            "missing": {
+              "list": [
+                "scope"
+              ]
+            }
+          }
+        }
+      ],
+      "skills": [
+        {
+          "id": "duplicate",
+          "name": "First",
+          "description": "A skill.",
+          "tags": []
+        },
+        {
+          "id": "duplicate",
+          "name": "Second",
+          "description": "A skill.",
+          "tags": [
+            "tag"
+          ]
+        }
+      ]
+    }
+  },
+  "multi-turn-trace": {
+    "description": "The trace of a task that asks the client for more input.",
+    "trace": {
+      "events": [
+        {
+          "task": {
+            "id": "task-uuid",
+            "contextId": "context-uuid",
+            "status": {
+              "state": "TASK_STATE_SUBMITTED"
+            }
+          }
+        },
+        {
+          "statusUpdate": {
+            "taskId": "task-uuid",
+            "contextId": "context-uuid",
+            "status": {
+              "state": "TASK_STATE_WORKING"
+            }
+          }
+        },
+        {
+          "statusUpdate": {
+            "taskId": "task-uuid",
+            "contextId": "context-uuid",
+            "status": {
+              "state": "TASK_STATE_INPUT_REQUIRED",
+              "message": {
+                "messageId": "msg-agent-1",
+                "role": "ROLE_AGENT",
+                "parts": [
+                  {
+                    "text": "I need more details. Where would you like to fly from and to?"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "statusUpdate": {
+            "taskId": "task-uuid",
+            "contextId": "context-uuid",
+            "status": {
+              "state": "TASK_STATE_WORKING"
+            }
+          }
+        },
+        {
+          "statusUpdate": {
+            "taskId": "task-uuid",
+            "contextId": "context-uuid",
+            "status": {
+              "state": "TASK_STATE_COMPLETED"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "illegal-trace": {
+    "description": "The trace of a task that leaves a terminal state.",
+    "trace": {
+      "events": [
+        {
+          "task": {
+            "id": "task-uuid",
+            "status": {
+              "state": "TASK_STATE_COMPLETED"
+            }
+          }
+        },
+        {
+          "statusUpdate": {
+            "taskId": "task-uuid",
+            "status": {
+              "state": "TASK_STATE_WORKING"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

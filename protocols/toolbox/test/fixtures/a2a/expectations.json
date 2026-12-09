@@ -1,0 +1,11 @@
+{
+  "signedCardVerifies": true,
+  "canonicalPayload": "{\"capabilities\":{\"extendedAgentCard\":true,\"pushNotifications\":true,\"streaming\":true},\"defaultInputModes\":[\"application/json\",\"text/plain\"],\"defaultOutputModes\":[\"application/json\",\"image/png\"],\"description\":\"Provides advanced route planning, traffic analysis, and custom map generation services. This agent can calculate optimal routes, estimate travel times considering real-time traffic, and create personalized maps with points of interest.\",\"documentationUrl\":\"https://docs.examplegeoservices.com/georoute-agent/api\",\"iconUrl\":\"https://georoute-agent.example.com/icon.png\",\"name\":\"GeoSpatial Route Planner Agent\",\"provider\":{\"organization\":\"Example Geo Services Inc.\",\"url\":\"https://www.examplegeoservices.com\"},\"securityRequirements\":[{\"schemes\":{\"google\":{\"list\":[\"openid\",\"profile\",\"email\"]}}}],\"securitySchemes\":{\"google\":{\"openIdConnectSecurityScheme\":{\"openIdConnectUrl\":\"https://accounts.google.com/.well-known/openid-configuration\"}}},\"skills\":[{\"description\":\"Calculates the optimal driving route between two or more locations, taking into account real-time traffic conditions, road closures, and user preferences (e.g., avoid tolls, prefer highways).\",\"examples\":[\"Plan a route from '1600 Amphitheatre Parkway, Mountain View, CA' to 'San Francisco International Airport' avoiding tolls.\",\"{\\\"origin\\\": {\\\"lat\\\": 37.422, \\\"lng\\\": -122.084}, \\\"destination\\\": {\\\"lat\\\": 37.7749, \\\"lng\\\": -122.4194}, \\\"preferences\\\": [\\\"avoid_ferries\\\"]}\"],\"id\":\"route-optimizer-traffic\",\"name\":\"Traffic-Aware Route Optimizer\",\"tags\":[\"maps\",\"routing\",\"navigation\",\"directions\",\"traffic\"]}],\"supportedInterfaces\":[{\"protocolBinding\":\"JSONRPC\",\"protocolVersion\":\"1.0\",\"url\":\"https://georoute-agent.example.com/a2a/v1\"},{\"protocolBinding\":\"GRPC\",\"protocolVersion\":\"1.0\",\"url\":\"https://georoute-agent.example.com/a2a/grpc\"},{\"protocolBinding\":\"HTTP+JSON\",\"protocolVersion\":\"1.0\",\"url\":\"https://georoute-agent.example.com/a2a/json\"}],\"version\":\"1.2.0\"}",
+  "taskStates": {
+    "submitted": 1,
+    "working": 2,
+    "completed": 3,
+    "inputRequired": 6,
+    "authRequired": 8
+  }
+}

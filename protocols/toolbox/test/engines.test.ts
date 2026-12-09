@@ -31,6 +31,7 @@ import { inspectDnsMessage } from "../src/engines/dns";
 import { inspectParquetFile } from "../src/engines/parquet";
 import { inspectRegex } from "../src/engines/regex";
 import { inspectEmv } from "../src/engines/emv";
+import { describeErrorCode, describeTaskState, inspectA2A, taskStateNumber } from "../src/engines/a2a";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1810,5 +1811,110 @@ describe("EMV fixtures", () => {
     });
     const pdolData = pdol.data as { tags: Array<{ details?: string[] }> };
     expect(pdolData.tags[0].details?.length).toBe(expectations.pdol.length);
+  });
+});
+
+describe("A2A agent cards", () => {
+  it("accepts the sample card of the specification", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("a2a/fixtures.json"), "utf8")) as Record<
+      string,
+      { card?: Record<string, unknown>; trace?: unknown; publicKey?: unknown }
+    >;
+    const signed = fixtures["signed-card"];
+    const result = await inspectA2A({ mode: "card", data: JSON.stringify(signed.card) });
+    expect(result.summary.valid).toBe(true);
+    expect(result.summary.agent).toBe("GeoSpatial Route Planner Agent");
+    expect(result.summary.interfaces).toBe(3);
+    expect(result.summary.skills).toBe(1);
+    expect(result.summary.bindings).toEqual(["JSONRPC", "GRPC", "HTTP+JSON"]);
+  });
+
+  it("verifies the signature of the card with the JCS canonicalization", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("a2a/fixtures.json"), "utf8")) as Record<
+      string,
+      { card?: Record<string, unknown>; publicKey?: unknown }
+    >;
+    const signed = fixtures["signed-card"];
+    const result = await inspectA2A({
+      mode: "card",
+      data: JSON.stringify(signed.card),
+      key: JSON.stringify(signed.publicKey)
+    });
+    expect(result.findings.some((item) => item.severity === "ok" && item.title.includes("signature 0 is valid"))).toBe(true);
+    expect(result.findings.filter((item) => item.severity === "error")).toHaveLength(0);
+  });
+
+  it("reports a card with the wrong key as not signed", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("a2a/fixtures.json"), "utf8")) as Record<
+      string,
+      { card?: Record<string, unknown>; publicKey?: unknown }
+    >;
+    const signed = fixtures["signed-card"];
+    const wrong = { ...(signed.publicKey as { x: string; y: string }), x: "wrong" };
+    const result = await inspectA2A({
+      mode: "card",
+      data: JSON.stringify(signed.card),
+      key: JSON.stringify(wrong)
+    });
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("is not valid"))).toBe(true);
+  });
+
+  it("reports the missing fields of an invalid card", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("a2a/fixtures.json"), "utf8")) as Record<
+      string,
+      { card?: Record<string, unknown> }
+    >;
+    const result = await inspectA2A({ mode: "card", data: JSON.stringify(fixtures["invalid-card"].card) });
+    const titles = result.findings.map((item) => item.title);
+    expect(titles.some((title) => title.includes("The field name is empty"))).toBe(true);
+    expect(titles.some((title) => title.includes("misses the field protocolVersion"))).toBe(true);
+    expect(titles.some((title) => title.includes("The URL of the interface 0 is not valid"))).toBe(true);
+    expect(titles.some((title) => title.includes("The skill duplicate is used twice"))).toBe(true);
+    expect(titles.some((title) => title.includes("unknown scheme missing"))).toBe(true);
+    expect(result.summary.valid).toBe(false);
+  });
+});
+
+describe("A2A task lifecycle", () => {
+  it("replays the trace of a task that asks for more input", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("a2a/fixtures.json"), "utf8")) as Record<
+      string,
+      { trace?: unknown }
+    >;
+    const result = await inspectA2A({ mode: "lifecycle", data: JSON.stringify(fixtures["multi-turn-trace"].trace) });
+    expect(result.summary.states).toBe(5);
+    expect(result.summary.finalState).toBe("TASK_STATE_COMPLETED");
+    expect(result.summary.terminal).toBe(true);
+    expect(result.findings.filter((item) => item.severity === "error")).toHaveLength(0);
+  });
+
+  it("reports a transition out of a terminal state", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("a2a/fixtures.json"), "utf8")) as Record<
+      string,
+      { trace?: unknown }
+    >;
+    const result = await inspectA2A({ mode: "lifecycle", data: JSON.stringify(fixtures["illegal-trace"].trace) });
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("is not allowed"))).toBe(true);
+    expect(result.summary.errors).toBeGreaterThan(0);
+  });
+
+  it("accepts a list of the states of the task", async () => {
+    const result = await inspectA2A({
+      mode: "lifecycle",
+      data: JSON.stringify(["TASK_STATE_SUBMITTED", "TASK_STATE_WORKING", "TASK_STATE_COMPLETED"])
+    });
+    expect(result.summary.states).toBe(3);
+    expect(result.summary.finalState).toBe("TASK_STATE_COMPLETED");
+  });
+
+  it("describes the states and the error codes of the protocol", async () => {
+    expect(describeTaskState("TASK_STATE_INPUT_REQUIRED")).toMatch(/additional user input/u);
+    expect(describeErrorCode(-32004)).toBe("UnsupportedOperationError");
+    expect(taskStateNumber("TASK_STATE_WORKING")).toBe(2);
+  });
+
+  it("rejects an input that is not JSON", async () => {
+    await expect(inspectA2A({ mode: "card", data: "" })).rejects.toThrow(/Paste an Agent Card/);
+    await expect(inspectA2A({ mode: "card", data: "not json" })).rejects.toThrow(/not valid JSON/);
   });
 });
