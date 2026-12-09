@@ -27,9 +27,11 @@ Workflow promotions run the readiness check against `main`.
 
 ## GitHub and Cloudflare setup
 
-Set the repository variable `CLOUDFLARE_ACCOUNT_ID` to the Cloudflare account ID. Create the `protocoldev-production` environment, restrict deployments to `main`, and add a required reviewer. Give that environment the secret `CLOUDFLARE_PROTOCOL_API_TOKEN` with permissions for the intended protocol deployment targets and routes. The release workflow checks that the reviewer rule exists before entering the deployment job. GitHub withholds the environment secret until review.
+Set the repository variable `CLOUDFLARE_ACCOUNT_ID` to the Cloudflare account ID. Create the `protocoldev-production` environment, restrict deployments to `main`, and add a required reviewer. The release workflow checks that the reviewer rule exists before entering the approval job. GitHub withholds the approval until a reviewer signs off, and the deploy job waits for that approval.
 
-The `site-production` workflow uses `CLOUDFLARE_API_TOKEN` with Cloudflare Pages permissions. It runs automatically after the account variable and site token are set. Grant the protocol token and landing site token only the permissions each needs.
+Worker releases reuse the Cloudflare credential that already signs in locally instead of minting a new token. Store the Wrangler OAuth session as the `CLOUDFLARE_OAUTH_CREDENTIALS` secret on the environment that runs the deploy job. The value is the contents of `~/.wrangler/config/default.toml` with `oauth_token`, `refresh_token`, `scopes`, and an `expiration_time` in the past. The workflow writes it to the runner, Wrangler refreshes the short-lived access token, and the deploy runs under the same account. When that secret is absent the workflow falls back to `CLOUDFLARE_API_TOKEN`.
+
+The `site-production` workflow uses `CLOUDFLARE_API_TOKEN` with Cloudflare Pages permissions. It runs automatically after the account variable and site token are set. The protocol release workflow deploys Workers from the same environment, using the OAuth session for Workers and the API token for Pages. Grant each credential only the permissions it needs.
 
 The site deploy uses Cloudflare Pages Direct Upload via Wrangler. Protocol workspaces declare their Cloudflare deployment in `protocoldev.deployment`, so each one can use a separate Worker name, route, or Pages project without coupling its release to another protocol.
 

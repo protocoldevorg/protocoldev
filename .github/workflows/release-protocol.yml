@@ -234,6 +234,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: site-production
+    env:
+      CLOUDFLARE_OAUTH_CREDENTIALS: ${{ secrets.CLOUDFLARE_OAUTH_CREDENTIALS }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -268,8 +270,22 @@ jobs:
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy ${{ needs.gate.outputs.output }} --project-name=${{ needs.gate.outputs.target }} --branch=main
 
+      - name: Prepare the Cloudflare OAuth session
+        if: needs.gate.outputs.type == 'worker' && env.CLOUDFLARE_OAUTH_CREDENTIALS != ''
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.wrangler/config"
+          printf '%s\n' "$CLOUDFLARE_OAUTH_CREDENTIALS" > "$HOME/.wrangler/config/default.toml"
+          chmod 600 "$HOME/.wrangler/config/default.toml"
+
+      - name: Deploy Cloudflare Worker with the OAuth session
+        if: needs.gate.outputs.type == 'worker' && env.CLOUDFLARE_OAUTH_CREDENTIALS != ''
+        run: npx wrangler deploy --config=${{ needs.gate.outputs.config }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Deploy Cloudflare Worker
-        if: needs.gate.outputs.type == 'worker'
+        if: needs.gate.outputs.type == 'worker' && env.CLOUDFLARE_OAUTH_CREDENTIALS == ''
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
