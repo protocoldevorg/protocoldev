@@ -1,0 +1,42 @@
+{
+  "ppse-response": {
+    "description": "The response of the selection of the payment system directory.",
+    "hex": "6f1c840f325041592e5359532e444446303100a5098801015004424f4f4b9000"
+  },
+  "gpo-format-1": {
+    "description": "The response of the get processing options in the format one.",
+    "hex": "80061c00080101009000"
+  },
+  "gpo-format-2": {
+    "description": "The response of the get processing options in the format two.",
+    "hex": "770a82023c009404080102019000"
+  },
+  "pan-read": {
+    "description": "The response of the read of the cardholder number of the card.",
+    "hex": "5a0862123456789012349000"
+  },
+  "track-2-read": {
+    "description": "The response of the read of the track equivalent data of the card.",
+    "hex": "570e6212345678901234d2512101abcd9000"
+  },
+  "cvm-list": {
+    "description": "The list of the cardholder verification methods of the application.",
+    "hex": "8e0e00000000000010003e0342071e009000"
+  },
+  "pdol": {
+    "description": "The list of the data objects that the card requests from the terminal.",
+    "hex": "9f38219f02069f03069f1a029f36029f09029f37049f35019f45029f41069f1c028f01019000"
+  },
+  "generate-ac": {
+    "description": "The response of the generate AC with the cryptogram and the issuer data.",
+    "hex": "77269f2608a1b2c3d4e5f607189f2701809f10081234567890abcdef9f3602002a950500000000009000"
+  },
+  "select-command": {
+    "description": "The command of the selection of the application of the payment system.",
+    "hex": "00a404000e325041592e5359532e4444463031"
+  },
+  "gpo-command": {
+    "description": "The command of the get processing options with the data of the terminal.",
+    "hex": "8306000000000000009000"
+  }
+}

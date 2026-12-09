@@ -1,0 +1,117 @@
+{
+  "gpo-format-1": {
+    "aip": {
+      "type": "Buffer",
+      "data": [
+        28,
+        0
+      ]
+    },
+    "afl": [
+      {
+        "sfi": 1,
+        "firstRecord": 1,
+        "lastRecord": 1,
+        "sdaRecords": 0
+      }
+    ]
+  },
+  "gpo-format-2": {
+    "aip": {
+      "type": "Buffer",
+      "data": [
+        60,
+        0
+      ]
+    },
+    "afl": [
+      {
+        "sfi": 1,
+        "firstRecord": 1,
+        "lastRecord": 2,
+        "sdaRecords": 1
+      }
+    ]
+  },
+  "cvm-list": {
+    "amountX": 0,
+    "amountY": 4096,
+    "rules": [
+      {
+        "method": "unknown",
+        "condition": "terminal_supports_cvm",
+        "failIfUnsuccessful": true,
+        "cvmByte": 62,
+        "conditionByte": 3
+      },
+      {
+        "method": "enciphered_pin_online",
+        "condition": "amount_over_x",
+        "failIfUnsuccessful": false,
+        "cvmByte": 66,
+        "conditionByte": 7
+      },
+      {
+        "method": "signature",
+        "condition": "always",
+        "failIfUnsuccessful": true,
+        "cvmByte": 30,
+        "conditionByte": 0
+      }
+    ]
+  },
+  "pdol": [
+    {
+      "tag": 40706,
+      "length": 6
+    },
+    {
+      "tag": 40707,
+      "length": 6
+    },
+    {
+      "tag": 40730,
+      "length": 2
+    },
+    {
+      "tag": 40758,
+      "length": 2
+    },
+    {
+      "tag": 40713,
+      "length": 2
+    },
+    {
+      "tag": 40759,
+      "length": 4
+    },
+    {
+      "tag": 40757,
+      "length": 1
+    },
+    {
+      "tag": 40773,
+      "length": 2
+    },
+    {
+      "tag": 40769,
+      "length": 6
+    },
+    {
+      "tag": 40732,
+      "length": 2
+    },
+    {
+      "tag": 143,
+      "length": 1
+    }
+  ],
+  "afl": [
+    {
+      "sfi": 1,
+      "firstRecord": 1,
+      "lastRecord": 2,
+      "sdaRecords": 1
+    }
+  ]
+}

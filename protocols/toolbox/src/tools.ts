@@ -476,6 +476,29 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "emv",
+    opportunity: "OP-35",
+    label: "EMV chip card BER-TLV & APDU decoder",
+    shortLabel: "EMV",
+    description: "Decodes an ISO 7816-4 command or response, explains the status word, and parses the BER-TLV data objects of the EMV application layer with their names and values. The cardholder number and the track data are masked in the findings.",
+    spec: { label: "EMV payment card application layer", url: "https://www.emvco.com/knowledge-center/" },
+    fields: [
+      {
+        name: "data",
+        label: "APDU or data objects (hexadecimal)",
+        kind: "textarea",
+        rows: 8,
+        defaultValue: "6f1c840f325041592e5359532e444446303100a5098801015004424f4f4b9000",
+        placeholder: "6f1c840f325041592e5359532e444446303100a5098801015004424f4f4b9000",
+        hint: "Paste a captured command or response as hexadecimal. The status word of a response is read from the last two bytes."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/emv");
+      return engine.inspectEmv({ data: values.data });
+    }
+  },
+  {
     id: "regex",
     opportunity: "OP-57",
     label: "Regex step-through & ReDoS analyzer",

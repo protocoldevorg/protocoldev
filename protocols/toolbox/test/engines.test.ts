@@ -30,6 +30,7 @@ import { inspectOtlp } from "../src/engines/otlp";
 import { inspectDnsMessage } from "../src/engines/dns";
 import { inspectParquetFile } from "../src/engines/parquet";
 import { inspectRegex } from "../src/engines/regex";
+import { inspectEmv } from "../src/engines/emv";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1674,5 +1675,140 @@ describe("regular expression fixtures", () => {
         expect(entry.repetitionNesting > 1, entry.name).toBe(!entry.safeRegex);
       }
     }
+  });
+});
+
+describe("EMV chip card messages", () => {
+  it("decodes the response of the selection of the payment system directory", async () => {
+    const result = await inspectEmv({ data: "6f1c840f325041592e5359532e444446303100a5098801015004424f4f4b9000" });
+    expect(result.summary.status).toBe("9000 Successful processing");
+    expect(result.summary.format).toBe("BER-TLV");
+    const data = result.data as { tags: Array<{ tag: string; name: string; children?: Array<{ tag: string }> }> };
+    expect(data.tags[0].tag).toBe("6F");
+    expect(data.tags[0].name).toBe("FILE_CONTROL_INFO");
+    expect(data.tags[0].children?.map((child) => child.tag)).toEqual(["84", "A5"]);
+    expect(result.findings.some((item) => item.title.includes("successful"))).toBe(true);
+  });
+
+  it("decodes the status word of a failed command", async () => {
+    const result = await inspectEmv({ data: "00a404000e325041592e5359532e44444630316a82" });
+    expect(result.summary.status).toBe("6A82 File or application not found");
+    expect(result.findings.some((item) => item.severity === "warning")).toBe(true);
+  });
+
+  it("decodes the command header of ISO 7816-4", async () => {
+    const result = await inspectEmv({ data: "00a404000e325041592e5359532e4444463031" });
+    const summary = result.summary.apdu as {
+      cla: string;
+      ins: string;
+      instruction: string;
+      p1: string;
+      p2: string;
+      lc: number;
+      dataText?: string;
+    };
+    expect(summary.cla).toBe("0x00");
+    expect(summary.ins).toBe("0xa4");
+    expect(summary.instruction).toBe("SELECT FILE");
+    expect(summary.p1).toBe("0x04");
+    expect(summary.p2).toBe("0x00");
+    expect(summary.lc).toBe(14);
+    expect(summary.dataText).toBe("2PAY.SYS.DDF01");
+  });
+
+  it("masks the cardholder number and the track data", async () => {
+    const pan = await inspectEmv({ data: "5a0862123456789012349000" });
+    const panData = pan.data as { tags: Array<{ tag: string; masked?: string }> };
+    expect(panData.tags[0].masked).toBe("************1234");
+    expect(pan.findings.some((item) => item.title.includes("cardholder number"))).toBe(true);
+
+    const track = await inspectEmv({ data: "570e6212345678901234d2512101abcd9000" });
+    const trackData = track.data as { tags: Array<{ tag: string; masked?: string; details?: string[] }> };
+    expect(trackData.tags[0].masked).toBe("************1234D2512101ABCD");
+    expect(trackData.tags[0].details?.some((detail) => detail.includes("Expiry: 2025-12"))).toBe(true);
+    expect(track.findings.some((item) => item.title.includes("track equivalent data"))).toBe(true);
+  });
+
+  it("decodes the application interchange profile and the file locator", async () => {
+    const result = await inspectEmv({ data: "770a82023c009404080102019000" });
+    const data = result.data as { tags: Array<{ tag: string; children?: Array<{ tag: string; details?: string[] }> }> };
+    const children = data.tags[0].children ?? [];
+    expect(children.map((child) => child.tag)).toEqual(["82", "94"]);
+    expect(children[0].details).toContain("Cardholder verification supported");
+    expect(children[1].details).toContain("SFI 1, records 1-2");
+  });
+
+  it("decodes the list of the data objects that the card requests", async () => {
+    const result = await inspectEmv({ data: "9f38219f02069f03069f1a029f36029f09029f37049f35019f45029f41069f1c028f01019000" });
+    const data = result.data as { tags: Array<{ tag: string; details?: string[] }> };
+    expect(data.tags[0].tag).toBe("9F38");
+    expect(data.tags[0].details?.[0]).toBe("9F02 AUTH_AMOUNT_NUM (6 bytes)");
+    expect(data.tags[0].details?.length).toBe(11);
+  });
+
+  it("decodes the cryptogram and the cryptogram type of the generate AC", async () => {
+    const result = await inspectEmv({
+      data: "77269f2608a1b2c3d4e5f607189f2701809f10081234567890abcdef9f3602002a950500000000009000"
+    });
+    const data = result.data as { tags: Array<{ tag: string; children?: Array<{ tag: string; value?: string; details?: string[] }> }> };
+    const children = data.tags[0].children ?? [];
+    expect(children[0].tag).toBe("9F26");
+    expect(children[0].value).toBe("A1B2C3D4E5F60718");
+    expect(children[1].details?.[0]).toBe("Cryptogram type: authorisation request cryptogram");
+  });
+
+  it("rejects an input that is not hexadecimal", async () => {
+    await expect(inspectEmv({ data: "" })).rejects.toThrow(/Paste an APDU/);
+    await expect(inspectEmv({ data: "zz" })).rejects.toThrow(/not a hexadecimal/);
+  });
+});
+
+describe("EMV fixtures", () => {
+  it("decodes the messages of the fixtures", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("emv/fixtures.json"), "utf8")) as Record<
+      string,
+      { description: string; hex: string }
+    >;
+    expect(Object.keys(fixtures).length).toBeGreaterThan(5);
+    for (const [name, entry] of Object.entries(fixtures)) {
+      const result = await inspectEmv({ data: entry.hex });
+      expect(result.findings.length, name).toBeGreaterThan(0);
+      const data = result.data as { tags: unknown[] };
+      expect(Array.isArray(data.tags), name).toBe(true);
+    }
+  });
+
+  it("matches the expectations of the parsers of the emv package", async () => {
+    const expectations = JSON.parse(await readFile(fixture("emv/expectations.json"), "utf8")) as {
+      "gpo-format-2": { aip: { data: number[] }; afl: Array<{ sfi: number; firstRecord: number; lastRecord: number }> };
+      "cvm-list": {
+        amountX: number;
+        amountY: number;
+        rules: Array<{ method: string; condition: string; failIfUnsuccessful: boolean }>;
+      };
+      pdol: Array<{ tag: number; length: number }>;
+    };
+
+    const gpo = await inspectEmv({ data: "770a82023c009404080102019000" });
+    const gpoData = gpo.data as { tags: Array<{ children?: Array<{ tag: string; value?: string; details?: string[] }> }> };
+    const gpoChildren = gpoData.tags[0].children ?? [];
+    expect(gpoChildren[0].value).toBe(
+      expectations["gpo-format-2"].aip.data.map((byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase()
+    );
+    const afl = gpoChildren[1].details?.[0] ?? "";
+    expect(afl).toContain(`SFI ${expectations["gpo-format-2"].afl[0].sfi}`);
+    expect(afl).toContain(`records ${expectations["gpo-format-2"].afl[0].firstRecord}-${expectations["gpo-format-2"].afl[0].lastRecord}`);
+
+    const cvm = await inspectEmv({ data: "8e0e00000000000010003e0342071e009000" });
+    const cvmData = cvm.data as { tags: Array<{ details?: string[] }> };
+    expect(cvmData.tags[0].details?.[0]).toBe(`Amount X: ${expectations["cvm-list"].amountX}`);
+    expect(cvmData.tags[0].details?.[1]).toBe(`Amount Y: ${expectations["cvm-list"].amountY}`);
+    expect(cvmData.tags[0].details?.length).toBe(2 + expectations["cvm-list"].rules.length);
+
+    const pdol = await inspectEmv({
+      data: "9f38219f02069f03069f1a029f36029f09029f37049f35019f45029f41069f1c028f01019000"
+    });
+    const pdolData = pdol.data as { tags: Array<{ details?: string[] }> };
+    expect(pdolData.tags[0].details?.length).toBe(expectations.pdol.length);
   });
 });

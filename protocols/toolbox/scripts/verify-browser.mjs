@@ -279,10 +279,27 @@ try {
   assert.match(safeRegexResult ?? "", /"matched": true/u);
   assert.match(safeRegexResult ?? "", /"2026"/u);
 
+  console.log("Checking the EMV chip card decoder…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("emv");
+  await page.getByLabel("APDU or data objects (hexadecimal)").fill("77269f2608a1b2c3d4e5f607189f2701809f10081234567890abcdef9f3602002a950500000000009000");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const emvResult = await page.locator("pre.pd-json").textContent();
+  assert.match(emvResult ?? "", /"status": "9000 Successful processing"/u);
+  assert.match(emvResult ?? "", /"tag": "9F26"/u);
+  assert.match(emvResult ?? "", /"value": "A1B2C3D4E5F60718"/u);
+
+  await page.getByLabel("APDU or data objects (hexadecimal)").fill("5a0862123456789012349000");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const emvPanResult = await page.locator("pre.pd-json").textContent();
+  assert.match(emvPanResult ?? "", /"masked": "\*+1234"/u);
+  assert.match(emvPanResult ?? "", /cardholder number/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

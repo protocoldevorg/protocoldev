@@ -30,6 +30,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `dns-packet` | MIT | Building of the DNS queries of the test fixtures. The inspector itself decodes the wire format without a library. |
 | `@eslint-community/regexpp` | MIT | Parsing of the regular expressions. |
 | `regexp-ast-analysis` | MIT | Character set analysis of the regular expressions for the detection of the ambiguous alternatives. |
+| `@tomkp/ber-tlv` | MIT | BER-TLV length decoding of the chip card data objects. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -50,3 +51,5 @@ The DNS test fixtures under `test/fixtures/dns/` were captured from a live publi
 The Parquet test fixtures under `test/fixtures/parquet/` were written with pyarrow (Apache-2.0), the reference implementation of the Parquet format; the Apache License 2.0 text covering that project is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The generator script is stored next to the fixtures as `test/fixtures/parquet/gen_parquet.py`.
 
 The regular expression fixtures under `test/fixtures/regex/` hold the classic patterns of the OWASP regular expression denial of service page. The expectations were cross checked with safe-regex2 (MIT); the generator script is stored next to the fixtures as `test/fixtures/regex/gen_regex.cjs`.
+
+The chip card fixtures under `test/fixtures/emv/` were built with the `emv` package (MIT), a chip card library for PC/SC readers. The tag dictionary of the inspector under `src/engines/emv-tags.ts` holds the tag numbers and their names of that package; the generator script is stored next to the fixtures as `test/fixtures/emv/gen_emv.cjs`, and the generator of the dictionary as `test/fixtures/emv/gen_emv_tags.mjs`. The values of the fixtures were cross checked with the parsers of the same package.
