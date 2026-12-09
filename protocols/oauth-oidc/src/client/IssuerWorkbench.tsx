@@ -387,11 +387,5 @@ export function IssuerWorkbench() {
       {screen === "token" && <TokenScreen source={source} />}
       {screen === "authorization" && <AuthorizationScreen source={source} />}
     </main>}
-
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
-          <p>Open workbenches and reference implementations for developers working on protocols.</p>
-        </div>
-      </footer>  </>;
+  </>;
 }

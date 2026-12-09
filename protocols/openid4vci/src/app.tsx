@@ -369,14 +369,7 @@ export function App() {
         </div>}
       </section>
 
-      <footer className="vci-footer"><span>OpenID for Verifiable Credential Issuance 1.0</span><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html" target="_blank" rel="noreferrer">Open the final specification ↗</a></footer>
 
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
-          <p>Open workbenches and reference implementations for developers working on protocols.</p>
-        </div>
-      </footer>
     </div>
   </main>;
 }

@@ -173,14 +173,7 @@ export default function App() {
         </form>
         <ValidationResult result={validation} label={schemaOptions[schema].label} />
       </details>
-      <footer><a href={`https://ucp.dev/${supportedVersion}/specification/overview/`} target="_blank" rel="noreferrer">UCP {supportedVersion} specification ↗</a></footer>
 
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
-          <p>Open workbenches and reference implementations for developers working on protocols.</p>
-        </div>
-      </footer>
     </main>
   </>;
 }

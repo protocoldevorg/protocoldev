@@ -260,14 +260,7 @@ export function App() {
         <Validation report={builderReport} />
       </section>}
     </main>
-    <footer className="pap-footer"><span>Personal Agent Protocol workbench</span></footer>
 
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
-          <p>Open workbenches and reference implementations for developers working on protocols.</p>
-        </div>
-      </footer>
   </div>;
 }
 

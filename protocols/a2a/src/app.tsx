@@ -386,14 +386,7 @@ export function App() {
       <section className="panel trace-panel"><div className="panel-heading"><div><div className="section-kicker">05 · TRACE</div><h2>Request and event history</h2></div><div className="trace-tools"><span className="state-pill">{traces.length} entries</span><button className="text-button" type="button" onClick={() => setTraces([])}>Clear trace</button></div></div>{traces.length ? <ol className="trace-list">{traces.map((trace) => <li key={trace.id} className={`trace-item trace-${trace.kind}`}><div><strong>{trace.title}</strong><span>{trace.detail}</span></div><details><summary>Raw data</summary><pre className="pd-json">{trace.raw}</pre></details></li>)}</ol> : <p className="hint">Discovery results, actual HTTP exchanges, and SSE frames will appear here. Secrets in request headers are redacted.</p>}</section>
 
       <details className="release-notes"><summary>Scope and current limitations</summary><ul><li>This browser client supports A2A JSON-RPC and HTTP+JSON over HTTP(S), including SSE when an endpoint returns <code>text/event-stream</code>. It does not implement gRPC.</li><li>Agent Card JWS signatures are displayed as raw card data but are not cryptographically verified.</li><li>Push notification configuration CRUD can be sent, but this workbench does not provide a public callback receiver. Do not configure a callback URL unless you operate and secure that receiver.</li><li>Network requests run directly in your browser. CORS, mixed-content rules, TLS, browser policy, and the agent's authentication requirements apply. There is no server-side proxy.</li></ul></details>
-      <footer className="page-footer"><span>Agent2Agent Protocol · live endpoint inspector</span><a href={`https://a2a-protocol.org/v${A2A_SPEC_RELEASE}/topics/streaming-and-async/`} target="_blank" rel="noreferrer">Streaming and asynchronous operations ↗</a></footer>
 
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
-          <p>Open workbenches and reference implementations for developers working on protocols.</p>
-        </div>
-      </footer>
     </main>
   </>;
 }

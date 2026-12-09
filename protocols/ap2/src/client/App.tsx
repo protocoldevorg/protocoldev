@@ -83,14 +83,7 @@ export function App() {
       {inspectId && <section className="panel inspection-panel"><div className="panel-heading"><div><div className="section-kicker">UNVERIFIED DECODE</div><h2>{fields.find((f) => f.key === inspectId)?.label}</h2></div><button className="button button-secondary" type="button" onClick={() => { setInspectId(null); setInspection(null); }}>Close</button></div>{inspectionError && <div role="alert" className="inline-error">{inspectionError}</div>}{inspection && <Inspection inspection={inspection} />}</section>}
       {report && <section className="panel"><div className="panel-heading"><div><div className="section-kicker">CHECK-BY-CHECK RESULTS</div><h2>Verification report</h2></div><span className={`count-pill ${report.status}`}>{report.status.toUpperCase()}</span></div><VerificationView report={report} /></section>}
 
-      <footer className="page-footer"><span>ProtocolDev · AP2 Artifact Inspector</span><span>AP2 v0.2.0 · Scoped verification</span></footer>
 
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <a className="wordmark footer-wordmark" href="https://protocoldev.org/"><span>protocol</span><span className="wordmark-slash">/</span><span>dev</span></a>
-          <p>Open workbenches and reference implementations for developers working on protocols.</p>
-        </div>
-      </footer>
     </main>
   </div>;
 }
