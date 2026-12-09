@@ -27,7 +27,7 @@ jobs:
     environment: site-production
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Confirm site deploy command exists
         run: |
