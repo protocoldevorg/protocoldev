@@ -26,6 +26,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `reflect-metadata` | Apache-2.0 | Metadata support required by the MCP SDK dependency graph. |
 | `set-cookie-parser` | MIT | `Set-Cookie` parsing and validation. |
 | `xml-crypto` | MIT | Exclusive and inclusive XML canonicalization for the XML-DSig verification of the SAML inspector. |
+| `protobufjs` | BSD-3-Clause | Decoding of the OpenTelemetry payloads with the protocol definitions of the OpenTelemetry project. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -38,3 +39,5 @@ The SAML test fixtures under `test/fixtures/saml/` were generated with samlify (
 The STUN test fixtures under `test/fixtures/webrtc/` were encoded with the `stun` package (MIT), a STUN and TURN implementation. The generator script is stored next to the fixtures as `test/fixtures/webrtc/gen_stun.cjs`. The WebRTC session descriptions were captured from a Chromium session and contain no private data.
 
 The QR code fixtures under `test/fixtures/qrcode/` were encoded into QR codes with the `qrcode` package (MIT) and decoded again with `zxing-wasm` (MIT), the WebAssembly port of the ZXing barcode library. The vCard and the GS1 element string were cross checked with the `vcf` and `gs1-parser` packages (MIT). The generator script is stored next to the fixtures as `test/fixtures/qrcode/gen_qr.cjs`.
+
+The OpenTelemetry protocol definitions under `src/proto/opentelemetry/` are the proto files of the [opentelemetry-proto](https://github.com/open-telemetry/opentelemetry-proto) project (Apache-2.0); the Apache License 2.0 text covering the project is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The OTLP trace fixture under `test/fixtures/otlp/` was written with the OpenTelemetry JavaScript packages (Apache-2.0), and the generator script is stored next to the fixture as `test/fixtures/otlp/gen_otlp.cjs`.

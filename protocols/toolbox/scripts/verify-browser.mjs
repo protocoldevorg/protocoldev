@@ -20,6 +20,7 @@ const webrtcAnswerFixture = await readFile(resolve(fileURLToPath(new URL("../", 
 const webrtcStunFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/binding-response.hex"), "utf8")).trim();
 const qrWifiFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/wifi.txt"), "utf8")).trim();
 const qrEpcFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/epc-sepa.txt"), "utf8")).trim();
+const otlpFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/otlp/trace-request.hex"), "utf8")).trim();
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -215,10 +216,20 @@ try {
   assert.match(epcResult ?? "", /"format": "EPC and SEPA payment QR code"/u);
   assert.match(epcResult ?? "", /"value": "12\.34"/u);
 
+  console.log("Checking the OTLP payload viewer…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("otlp");
+  await page.getByLabel("OTLP payload (hex, Base64, or JSON)").fill(otlpFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const otlpResult = await page.locator("pre.pd-json").textContent();
+  assert.match(otlpResult ?? "", /"spans": 3/u);
+  assert.match(otlpResult ?? "", /"name": "GET \/api\/protocols"/u);
+  assert.match(otlpResult ?? "", /"service": "protocoldev-api"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

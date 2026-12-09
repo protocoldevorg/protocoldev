@@ -26,6 +26,7 @@ import { inspectPqc } from "../src/engines/pqc";
 import { inspectTlsClientHello } from "../src/engines/tls";
 import { inspectWebRtc } from "../src/engines/webrtc";
 import { inspectQrPayload } from "../src/engines/qrcode";
+import { inspectOtlp } from "../src/engines/otlp";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1311,5 +1312,81 @@ describe("QR and barcode payloads", () => {
 
   it("rejects an empty payload", async () => {
     expect(() => inspectQrPayload({ payload: "  " })).toThrow(/Paste the decoded content/);
+  });
+});
+
+describe("OpenTelemetry payloads", () => {
+  async function otlpFixture(name: string): Promise<string> {
+    return (await readFile(fixture(`otlp/${name}`), "utf8")).trim();
+  }
+
+  it("decodes a protobuf trace request and builds the span tree", async () => {
+    const result = inspectOtlp({ payload: await otlpFixture("trace-request.hex") });
+    expect(result.summary.encoding).toBe("protobuf");
+    expect(result.summary.spans).toBe(3);
+    expect(result.summary.services).toBe("protocoldev-api");
+    expect(result.summary.errors).toBe(1);
+    const data = result.data as {
+      spans: Array<{
+        depth: number;
+        name: string;
+        kind: string;
+        service: string;
+        durationMs: number;
+        status: string;
+        parentSpanId: string;
+        attributes: Array<{ key: string; value: unknown }>;
+      }>;
+    };
+    expect(data.spans.map((span) => span.name)).toEqual(["GET /api/protocols", "postgres.query", "cache.get"]);
+    expect(data.spans.map((span) => span.depth)).toEqual([0, 1, 1]);
+    expect(data.spans[0].kind).toBe("server");
+    expect(data.spans[0].durationMs).toBe(360);
+    expect(data.spans[0].status).toBe("error");
+    expect(data.spans[1].parentSpanId).toBe("eee19b7ec3c1b174");
+    const attributes = data.spans[0].attributes;
+    expect(attributes.find((attribute) => attribute.key === "http.request.method")?.value).toBe("GET");
+    // The int64 values of the OTLP encoding are strings, as the specification requires.
+    expect(attributes.find((attribute) => attribute.key === "http.response.status_code")?.value).toBe("200");
+    expect(result.findings.some((item) => item.title.includes("report an error"))).toBe(true);
+  });
+
+  it("decodes the JSON encoding of a trace request", async () => {
+    const result = inspectOtlp({
+      payload: JSON.stringify({
+        resourceSpans: [
+          {
+            resource: { attributes: [{ key: "service.name", value: { stringValue: "json-service" } }] },
+            scopeSpans: [
+              {
+                scope: { name: "test", version: "1.0.0" },
+                spans: [
+                  {
+                    traceId: "5b8efff798038103d269b633813fc60c",
+                    spanId: "eee19b7ec3c1b174",
+                    name: "json span",
+                    kind: 2,
+                    startTimeUnixNano: "1770000000120000000",
+                    endTimeUnixNano: "1770000000480000000",
+                    attributes: [{ key: "http.method", value: { stringValue: "GET" } }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      })
+    });
+    expect(result.summary.encoding).toBe("JSON");
+    expect(result.summary.spans).toBe(1);
+    const data = result.data as { spans: Array<{ name: string; kind: string; durationMs: number }> };
+    expect(data.spans[0].name).toBe("json span");
+    expect(data.spans[0].kind).toBe("server");
+    expect(data.spans[0].durationMs).toBe(360);
+  });
+
+  it("rejects a payload that is not OTLP", async () => {
+    expect(() => inspectOtlp({ payload: "" })).toThrow(/Paste an OTLP payload/);
+    expect(() => inspectOtlp({ payload: "not a payload" })).toThrow(/neither hexadecimal, Base64, nor JSON/);
   });
 });

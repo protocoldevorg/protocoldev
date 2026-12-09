@@ -396,6 +396,21 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "otlp",
+    opportunity: "OP-51",
+    label: "OTLP trace, metric & log payload viewer",
+    shortLabel: "OTLP",
+    description: "Decodes the OpenTelemetry payloads that the exporters send to a collector: the protobuf and the JSON encoding of the trace, metric, and log export requests with the span tree and the attributes.",
+    spec: { label: "OpenTelemetry protocol", url: "https://opentelemetry.io/docs/specs/otlp/" },
+    fields: [
+      { name: "payload", label: "OTLP payload (hex, Base64, or JSON)", kind: "textarea", rows: 14, placeholder: "0a89060a82010a210a0c736572766963652e6e616d65…", hint: "Paste the body of an OTLP export request, for example the content of a request to /v1/traces." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/otlp");
+      return engine.inspectOtlp({ payload: values.payload });
+    }
+  },
+  {
     id: "qr-payload",
     opportunity: "OP-73",
     label: "QR & barcode payload decoder",
