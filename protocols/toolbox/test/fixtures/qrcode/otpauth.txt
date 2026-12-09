@@ -1,0 +1,1 @@
+otpauth://totp/ProtocolDev:erika@example.com?secret=JBSWY3DPEHPK3PXP&issuer=ProtocolDev&algorithm=SHA1&digits=6&period=30

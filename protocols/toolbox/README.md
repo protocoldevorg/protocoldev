@@ -1,0 +1,64 @@
+# Protocol Toolbox
+
+Protocol Toolbox is a browser-based collection of focused protocol inspection tools. It turns opaque wire data into structured, searchable JSON without uploading certificates, tokens, private keys, or captured traffic.
+
+## Available tools
+
+The workspace currently covers 25 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 27 task-specific tools:
+
+| Opportunity | Tool | What it does |
+| --- | --- | --- |
+| OP-01 | CTAP2 CBOR inspector | Decodes CTAP2 commands, integer-keyed parameters, COSE keys, and status errors. |
+| OP-04 | OAuth token exchange builder; DPoP proof inspector | Builds RFC 8693 requests and generates or verifies RFC 9449 DPoP proofs. |
+| OP-05 | Kerberos ticket & PAC decoder | Decodes Kerberos v5 messages and Windows PAC blobs, including principals, ticket flags, encryption types, KDC errors, and PAC group SIDs. |
+| OP-06 | NTLM challenge-response inspector | Decodes NTLM Type 1/2/3 messages, negotiate flags, server challenge, target info AV pairs, NTLMv2 responses, and the MIC. |
+| OP-08 | SSH packet, key & certificate inspector | Decodes OpenSSH keys and certificates (principals, extensions, validity, fingerprints) and SSH binary packets with their KEXINIT negotiation. |
+| OP-12 | MCP schema & endpoint linter; MCP JSON-RPC & SSE frames | Validates MCP tool schemas and inspects MCP JSON-RPC or SSE traffic. |
+| OP-15 | LLM stream & tool-call analyzer | Inspects OpenAI, Anthropic, SSE, and NDJSON streams, timings, usage, and tool calls. |
+| OP-16 | TLS ClientHello & fingerprint inspector | Decodes TLS 1.2/1.3 ClientHello data and calculates JA3 and JA4 fingerprints. |
+| OP-10 | SAML message & XML-DSig debugger | Decodes SAML messages from the HTTP-POST and HTTP-Redirect bindings, verifies the XML-DSig signatures of the response and the assertion, and checks the audience, issuer, recipient, and validity window. |
+| OP-21 | WebRTC SDP diff & STUN packet inspector | Parses SDP offers and answers with their codecs, ICE candidates, and DTLS details, compares an offer with an answer, and decodes STUN and TURN packets. |
+| OP-18 | DNS wire packet & DNSSEC chain inspector | Decodes DNS messages from the wire format with their header flags, resource records, and EDNS0 options, verifies the RRSIG signatures with the DNSKEY records, and rebuilds the chain of trust from the DS records. |
+| OP-61 | Parquet footer, row-group & column inspector | Reads the footer of a Parquet file and shows the schema, the row groups, the column chunks with their encodings and compression, and the column statistics. |
+| OP-57 | Regex step-through & ReDoS analyzer | Parses a regular expression, reports the nested quantifiers, the ambiguous alternatives, and the repetitions that match the empty string, and simulates the search of the engine with a step budget. |
+| OP-35 | EMV chip card BER-TLV & APDU decoder | Decodes ISO 7816-4 commands and responses with their status word, parses the data objects of the EMV application layer with their names and values, and masks the cardholder number and the track data in the findings. |
+| OP-13 | A2A agent card validator & task lifecycle simulator | Validates an Agent Card against the v1.0 data model, verifies the JSON Web Signature of the card with the JCS canonicalization of the specification, and replays a trace of task states through the state machine of the protocol. |
+| OP-51 | OTLP trace, metric & log payload viewer | Decodes the protobuf and the JSON encoding of the OTLP export requests and shows the span tree with the duration, the status, and the attributes. |
+| OP-73 | QR & barcode payload decoder | Decodes Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps. |
+| OP-22 | Email header auth chain & ARC verifier | Verifies DKIM body and header hashes, checks the ARC chain and seals, and evaluates DMARC alignment. |
+| OP-32 | Protobuf wire & schema inspector | Decodes raw Protobuf fields or applies an inline `.proto` schema. |
+| OP-33 | Binary JSON-family inspector | Detects and decodes CBOR, MessagePack, and BSON. |
+| OP-54 | X.509 & PKCS#10 inspector | Inspects certificates, chains, and certificate signing requests. |
+| OP-56 | Cron & DST schedule simulator | Expands schedules in real IANA zones and compares daylight-saving behavior. |
+| OP-68 | CSP & browser policy evaluator | Evaluates CSP, Permissions-Policy, and Trusted Types together. |
+| OP-69 | HTTP cache & cookie checker | Simulates cache freshness and checks cookie scope and security attributes. |
+| OP-71 | Post-quantum key & signature simulator | Generates ML-KEM/ML-DSA keys and performs encapsulation, decapsulation, signing, and verification. |
+
+The complete 75-row opportunity matrix and current implementation status are stored in [`src/opportunities.json`](src/opportunities.json).
+
+## Privacy and network boundary
+
+All tools run in the browser and do not log or persist input. Generated private keys and signatures remain in page memory until the page is closed or reloaded.
+
+The MCP endpoint inspector is the only network-capable flow. It sends a request only after the user enters an explicit HTTPS endpoint and selects **Inspect endpoint**. The endpoint must use HTTPS unless it points to a loopback address, and credentials embedded in the URL are rejected. Request headers are used for that request only.
+
+## Development
+
+```sh
+npm install
+npm run dev --workspace=@protocoldev/toolbox
+```
+
+Useful checks:
+
+```sh
+npm test --workspace=@protocoldev/toolbox
+npm run build --workspace=@protocoldev/toolbox
+npm run test:browser --workspace=@protocoldev/toolbox
+```
+
+The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, and the OTLP payload viewer. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
+
+## Release status
+
+This workspace is **In development**. It must not be marked `Ready for release` or `Live` until the release review in [`RELEASES.md`](../../RELEASES.md) passes and the public HTTPS deployment has been verified.

@@ -29,5 +29,6 @@ This table tracks the live workbenches and the scope still in development.
 | 6 | AP2 | `protocols/ap2/` | Live at [ap2.protocoldev.org](https://ap2.protocoldev.org/). Inspect AP2 artifacts, check signatures and mandate bindings, and prepare editable unsigned claims. |
 | 7 | OpenID4VCI | `protocols/openid4vci/` | Live at [openid4vci.protocoldev.org](https://openid4vci.protocoldev.org/). Inspect issuer metadata and credential offers and build editable wallet requests. |
 | 8 | OpenID4VP | `protocols/openid4vp/` | In development. Independent wallet checks passed for compact and multisigned encrypted mdoc flows. Chrome verified encrypted mdoc via the Digital Credentials API and an independent wallet's HTTPS direct post. An independent issuer and wallet also completed certificate-backed SD-JWT VC verification. Native phone-wallet presentation and signed cross-device requests remain open. |
+| 9 | Protocol Toolbox | `protocols/toolbox/` | In development. Fourteen client-side tools cover 12 opportunities from the protocol-tool opportunity matrix, including MCP, TLS/JA3/JA4, Protobuf, CTAP2/CBOR, X.509, CSP, cron/DST, token exchange/DPoP, PQC, and binary JSON inspection. |
 
 The catalog lists workbenches after public verification. Poppy, OAuth/OIDC, UCP, WebAuthn, AP2, OpenID4VCI, and A2A are live. OpenID4VP remains in development.

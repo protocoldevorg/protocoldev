@@ -1,0 +1,54 @@
+ARC-Seal: i=1; cv=none; a=rsa-sha256; d=forwarder.example.net; s=arc;
+ t=1796793432;
+ b=beVoBFjhP2OweBgSpi5O1Y1GX0GJxvHEu7DzqZhFD9OrCHW8DrlDHVi4e/pBEKyoWW9jP
+ Jc4P94R++VllvsaDyc7CyNl/1uotOgluwlF7lW7r/nqfnRWH2EGnc+ZCZHYH9fMLCzhBNOl
+ 6P2q2xDxwFqtgoWOmTFYXkP6QbdjY5YGdi6M54OCOq8BfzR5Nhw7+UkcoGHJACDePS7NhFd
+ Rw7FL2G2jMtiZvv/ZGXqvr/l8QMnqHbCTE5gPg+/LWJG23MfffYqBpicr/+MXxIv4KqJ6h1
+ fb/ucsQY7+hvBks93YS54zP0RISGtyNGMKLiORftLlKFj5ztUYBKi3w8y5VA==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=forwarder.example.net; s=arc; t=1796793432; h=from : to : subject :
+ date : message-id : mime-version : content-type : from;
+ bh=wgVKbZ3Y3SRm5ddI4iRnHvmpEbIGKtb15IYb7XR3VJ0=;
+ b=JKy1dHGX6BZ4FEzlnSpMHt5OHI0AlTz3fd+1B30Dz6gLt2Zuv6V1pI/MTaFS9p1dbCeNS
+ 4jCpLaHKyHM0XNIyInHZWWy8Mt6c4wIqQ9a3LzwFuVM53U8269PMivVbBVC2N16Cw9YXKxX
+ ycMZKHwCL969HO8PZV+DUK4yypjDstMehBXlqazxWyZPeaJFoHpMoUC91wPQOHp0Tqtnvxp
+ LwV7fmmG2XHlqodm+3f2/OMqgo6/0vkAtnDrCMr+bZQOGI/f5uUljj5Db1F0JS6IGwwBbMJ
+ SCn7W3zDo1hQIh/RI2lrWuBa2QJSq5Oj1dzeGUfrf6gdIlkyRrH7SazO4Uew==
+ARC-Authentication-Results: i=1; forwarder.example.net;
+ spf=pass smtp.mailfrom=alice@example.com;
+ dkim=pass header.i=@example.com
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com;
+ i=@example.com; q=dns/txt; s=mail; t=1796793432; h=from : to : subject
+ : date : message-id; bh=wgVKbZ3Y3SRm5ddI4iRnHvmpEbIGKtb15IYb7XR3VJ0=;
+ b=iV/lGZ74Wol8AhYQNTUoQ4BHIDcpDzFeMC+p7zNeaf1x82Mw1lXzXbECsoONiCa+MiFyw
+ U9qMgekBTeItiIdcW8Vx5RDy/cCfXUPUegqhX0vRewK+s1hpJ4/bk0qaIidGsuHBthffhTK
+ /0IBvjCGvGAuO8AKZkU77Fas/ItteF4inRmB/r0v3j3SmlE6OOZ69fYo9P5CDztqlGE3/Il
+ vyuLhDEQp9hPfvO7/lmBdZ+hfvyVlS8TYB4Y4kMMB5dKRs+Bpt/O9PBjPWdJwv54BcvzM3X
+ ye2ZsNvu9iTKPGHDX082Bz9hJJIx1pUd46SkZIQgtEIrf89Jtj7tZQBI5YPQ==
+Return-Path: <alice@example.com>
+Received: from mx1.example.com (mx1.example.com [203.0.113.10])
+	by mail.example.net with ESMTPS id abc123
+	for <bob@example.org>; Mon, 08 Dec 2025 09:15:22 +0000
+Received: from mail.example.com (mail.example.com [203.0.113.25])
+	by mx1.example.com with ESMTPS id def456
+	for <bob@example.org>; Mon, 08 Dec 2025 09:15:20 +0000
+Authentication-Results: mx1.example.com;
+	dkim=pass header.i=@example.com header.s=mail;
+	spf=pass smtp.mailfrom=alice@example.com;
+	dmarc=pass header.from=example.com
+Authentication-Results: forwarder.example.net;
+	spf=pass smtp.mailfrom=alice@example.com;
+	dkim=pass header.i=@example.com
+From: Alice Example <alice@example.com>
+To: Bob Example <bob@example.org>
+Subject: Quarterly report
+Date: Mon, 08 Dec 2025 09:15:20 +0000
+Message-ID: <20251208091520.12345@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hello Bob,
+
+The quarterly report is attached in the next message.
+
+Alice

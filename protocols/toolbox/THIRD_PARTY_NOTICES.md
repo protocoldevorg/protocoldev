@@ -1,0 +1,58 @@
+# Third-party notices
+
+Protocol Toolbox uses the following permissively licensed packages. The list covers direct runtime dependencies used by this workspace; transitive dependency licenses remain with their respective packages in `node_modules`.
+
+| Package | License | Use in Protocol Toolbox |
+| --- | --- | --- |
+| `@modelcontextprotocol/sdk` | MIT | MCP client transport and protocol types. |
+| `@msgpack/msgpack` | ISC | MessagePack decoding. |
+| `@noble/hashes` | MIT | MD5 and SHA-256 fingerprints for TLS JA3/JA4, and the DKIM and ARC body and header hashes. |
+| `@noble/post-quantum` | MIT | ML-KEM and ML-DSA key, encapsulation, and signature operations. |
+| `@peculiar/x509` | MIT | X.509 and PKCS#10 parsing and signature verification. |
+| `@scure/base` | MIT | Base64 and Base64url encoding and decoding. |
+| `@xmldom/xmldom` | MIT | XML parsing for the SAML inspector. |
+| `ajv` | MIT | JSON Schema validation for MCP tools. |
+| `asn1js` | MIT | Generic BER/ASN.1 tree decoding for Kerberos v5 messages. |
+| `bson` | Apache-2.0 | BSON decoding. |
+| `cbor-x` | MIT | CBOR decoding. |
+| `cron-parser` | MIT | Cron expression expansion. |
+| `csp_evaluator` | Apache-2.0 | CSP, Permissions-Policy, and Trusted Types evaluation. |
+| `eventsource-parser` | MIT | Server-Sent Events parsing. |
+| `fflate` | MIT | Decompression of the deflated SAML messages of the HTTP-Redirect binding. |
+| `jose` | MIT | JOSE/JWT parsing, DPoP proof operations, and the verification of the JSON Web Signature of the Agent Card. |
+| `luxon` | MIT | IANA time-zone and daylight-saving calculations. |
+| `protobufjs` | BSD-3-Clause | Inline `.proto` schema parsing and message decoding. |
+| `read-tls-client-hello` | Apache-2.0 | IANA TLS lookup tables; the ClientHello/JA3/JA4 approach was adapted for browser use. |
+| `reflect-metadata` | Apache-2.0 | Metadata support required by the MCP SDK dependency graph. |
+| `set-cookie-parser` | MIT | `Set-Cookie` parsing and validation. |
+| `xml-crypto` | MIT | Exclusive and inclusive XML canonicalization for the XML-DSig verification of the SAML inspector. |
+| `protobufjs` | BSD-3-Clause | Decoding of the OpenTelemetry payloads with the protocol definitions of the OpenTelemetry project. |
+| `dns-packet` | MIT | Building of the DNS queries of the test fixtures. The inspector itself decodes the wire format without a library. |
+| `@eslint-community/regexpp` | MIT | Parsing of the regular expressions. |
+| `regexp-ast-analysis` | MIT | Character set analysis of the regular expressions for the detection of the ambiguous alternatives. |
+| `@tomkp/ber-tlv` | MIT | BER-TLV length decoding of the chip card data objects. |
+| `@a2a-js/sdk` | Apache-2.0 | Canonicalization of the Agent Card, verification of its signature, and the enumeration of the task states. |
+
+The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
+
+The Kerberos test fixtures under `test/fixtures/kerberos/` were generated with Impacket (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
+
+The email authentication test fixtures under `test/fixtures/email/` were generated with dkimpy (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The generator script is stored next to the fixtures as `test/fixtures/email/gen_email.py`.
+
+The SAML test fixtures under `test/fixtures/saml/` were generated with samlify (MIT) and xml-crypto (MIT). The generator script is stored next to the fixtures as `test/fixtures/saml/gen_saml.cjs`.
+
+The STUN test fixtures under `test/fixtures/webrtc/` were encoded with the `stun` package (MIT), a STUN and TURN implementation. The generator script is stored next to the fixtures as `test/fixtures/webrtc/gen_stun.cjs`. The WebRTC session descriptions were captured from a Chromium session and contain no private data.
+
+The QR code fixtures under `test/fixtures/qrcode/` were encoded into QR codes with the `qrcode` package (MIT) and decoded again with `zxing-wasm` (MIT), the WebAssembly port of the ZXing barcode library. The vCard and the GS1 element string were cross checked with the `vcf` and `gs1-parser` packages (MIT). The generator script is stored next to the fixtures as `test/fixtures/qrcode/gen_qr.cjs`.
+
+The OpenTelemetry protocol definitions under `src/proto/opentelemetry/` are the proto files of the [opentelemetry-proto](https://github.com/open-telemetry/opentelemetry-proto) project (Apache-2.0); the Apache License 2.0 text covering the project is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The OTLP trace fixture under `test/fixtures/otlp/` was written with the OpenTelemetry JavaScript packages (Apache-2.0), and the generator script is stored next to the fixture as `test/fixtures/otlp/gen_otlp.cjs`.
+
+The DNS test fixtures under `test/fixtures/dns/` were captured from a live public resolver with the queries that the `dns-packet` package (MIT) builds. The generator script is stored next to the fixtures as `test/fixtures/dns/gen_dns.cjs`. The signatures of the fixtures were cross checked with dnspython (Apache-2.0); the Apache License 2.0 text covering that tool is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
+
+The Parquet test fixtures under `test/fixtures/parquet/` were written with pyarrow (Apache-2.0), the reference implementation of the Parquet format; the Apache License 2.0 text covering that project is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The generator script is stored next to the fixtures as `test/fixtures/parquet/gen_parquet.py`.
+
+The regular expression fixtures under `test/fixtures/regex/` hold the classic patterns of the OWASP regular expression denial of service page. The expectations were cross checked with safe-regex2 (MIT); the generator script is stored next to the fixtures as `test/fixtures/regex/gen_regex.cjs`.
+
+The chip card fixtures under `test/fixtures/emv/` were built with the `emv` package (MIT), a chip card library for PC/SC readers. The tag dictionary of the inspector under `src/engines/emv-tags.ts` holds the tag numbers and their names of that package; the generator script is stored next to the fixtures as `test/fixtures/emv/gen_emv.cjs`, and the generator of the dictionary as `test/fixtures/emv/gen_emv_tags.mjs`. The values of the fixtures were cross checked with the parsers of the same package.
+
+The Agent Card fixtures under `test/fixtures/a2a/` were signed with the `@a2a-js/sdk` package (Apache-2.0), the reference JavaScript SDK of the protocol, which applies the JCS canonicalization of the specification. The generator script is stored next to the fixtures as `test/fixtures/a2a/gen_a2a.cjs`.

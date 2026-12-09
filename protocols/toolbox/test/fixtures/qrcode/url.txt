@@ -1,0 +1,1 @@
+https://example.com/protocols/dns?tab=records&server=1.1.1.1

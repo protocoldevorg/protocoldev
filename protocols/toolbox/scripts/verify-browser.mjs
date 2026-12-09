@@ -1,0 +1,332 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, resolve, sep } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const root = resolve(fileURLToPath(new URL("../", import.meta.url)), "dist");
+const fixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/certificate.pem"), "utf8");
+const kerberosFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/kerberos/ap-req.b64"), "utf8")).trim();
+const ntlmFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ntlm/type3.b64"), "utf8")).trim();
+const sshFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ssh/user-cert.pub"), "utf8")).trim();
+const emailFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/email/signed.eml"), "utf8");
+const samlFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/saml/response-post.xml"), "utf8");
+const emailKeyFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/email/dkim-key.txt"), "utf8")).trim();
+const webrtcOfferFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/offer.sdp"), "utf8");
+const webrtcAnswerFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/answer.sdp"), "utf8");
+const webrtcStunFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/binding-response.hex"), "utf8")).trim();
+const qrWifiFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/wifi.txt"), "utf8")).trim();
+const qrEpcFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/epc-sepa.txt"), "utf8")).trim();
+const otlpFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/otlp/trace-request.hex"), "utf8")).trim();
+const dnsFixture = async (name) => (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/dns/${name}`))).toString("hex");
+const parquetFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/parquet/${name}`);
+const a2aFixtures = JSON.parse(
+  await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/a2a/fixtures.json"), "utf8")
+);
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2"
+};
+
+const server = createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url ?? "/", "http://127.0.0.1");
+    const pathname = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+    const file = resolve(root, `.${pathname}`);
+    if (file !== root && !file.startsWith(`${root}${sep}`)) {
+      response.writeHead(403).end();
+      return;
+    }
+    const body = await readFile(file);
+    response.writeHead(200, {
+      "content-type": contentTypes[extname(file)] ?? "application/octet-stream",
+      "cache-control": "no-store"
+    });
+    response.end(body);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+let browser;
+try {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(origin, { signal: AbortSignal.timeout(1_000) });
+      if (response.ok) break;
+    } catch {
+      await delay(100);
+    }
+  }
+
+  console.log("Launching Chrome…");
+  browser = await chromium.launch({ channel: "chrome", chromiumSandbox: true });
+  console.log("Chrome launched.");
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(15_000);
+  const pageErrors = [];
+  const externalRequests = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.origin !== origin) externalRequests.push(request.url());
+  });
+
+  console.log(`Opening ${origin}…`);
+  const response = await page.goto(origin);
+  assert.equal(response?.status(), 200);
+  await page.getByRole("heading", { name: "Protocol Toolbox" }).waitFor();
+  await page.locator('canvas[data-pd-silk="workbench"][data-silk-state]').waitFor({ state: "attached" });
+
+  console.log("Checking MCP lint…");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  await page.getByText("toolCount", { exact: false }).waitFor();
+  console.log("MCP lint passed.");
+
+  console.log("Checking Protobuf…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("protobuf");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  const protobufResult = await page.locator("pre.pd-json").textContent();
+  assert.match(protobufResult ?? "", /"name": "abc"/u);
+  assert.match(protobufResult ?? "", /"count": 3/u);
+
+  console.log("Checking DPoP…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("dpop");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  assert.match(await page.locator("pre.pd-json").textContent() ?? "", /"proof": "eyJ/u);
+
+  console.log("Checking X.509…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("x509");
+  await page.getByLabel("PEM or DER certificate / CSR").fill(fixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  assert.match(await page.locator("pre.pd-json").textContent() ?? "", /api\.protocoldev\.test/u);
+
+  console.log("Checking post-quantum key generation…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("pqc");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  const pqcResult = await page.locator("pre.pd-json").textContent();
+  assert.match(pqcResult ?? "", /"family": "ML-KEM"/u);
+  assert.match(pqcResult ?? "", /"publicKeyBytes": 1184/u);
+
+  console.log("Checking TLS ClientHello fingerprints…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("tls");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  const tlsResult = await page.locator("pre.pd-json").textContent();
+  assert.match(tlsResult ?? "", /"ja3": "8f71812d5729e18c288b7db8ca5d2606"/u);
+  assert.match(tlsResult ?? "", /"ja4": "t13d0306h2_55b375c5d22e_ae33b6706940"/u);
+
+  console.log("Checking Kerberos decoding…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("kerberos");
+  await page.getByLabel("Kerberos message or PAC (hex or Base64)").fill(kerberosFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const kerberosResult = await page.locator("pre.pd-json").textContent();
+  assert.match(kerberosResult ?? "", /"messageType": "AP-REQ"/u);
+  assert.match(kerberosResult ?? "", /"principal": "krbtgt\/EXAMPLE\.COM"/u);
+
+  console.log("Checking NTLM decoding…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ntlm");
+  await page.getByLabel("NTLM token (hex, Base64 or an Authorization header)").fill(ntlmFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const ntlmResult = await page.locator("pre.pd-json").textContent();
+  assert.match(ntlmResult ?? "", /"messageName": "NTLM Type 3 \(Authenticate\)"/u);
+  assert.match(ntlmResult ?? "", /"user": "alice"/u);
+
+  console.log("Checking SSH certificate decoding…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ssh");
+  await page.getByLabel("OpenSSH key, certificate or packet bytes").fill(sshFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const sshResult = await page.locator("pre.pd-json").textContent();
+  assert.match(sshResult ?? "", /"format": "OpenSSH certificate"/u);
+  assert.match(sshResult ?? "", /"keyId": "protocoldev-test"/u);
+  assert.match(sshResult ?? "", /SHA256:vDnmmTdSTOV\/QxvyT6PCKPDsQ\/Rg\/iOp2Ltu8Wm\+Jz8/u);
+
+  console.log("Checking DKIM and ARC verification…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("email-auth");
+  await page.getByLabel("Raw message (.eml) or header block").fill(emailFixture);
+  await page.getByLabel("DKIM public key record (optional)").fill(emailKeyFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const emailResult = await page.locator("pre.pd-json").textContent();
+  assert.match(emailResult ?? "", /"dkim": "example\.com"/u);
+  assert.match(emailResult ?? "", /"dkimBodyHashValid": true/u);
+  assert.match(emailResult ?? "", /"signatureValid": true/u);
+  assert.match(emailResult ?? "", /"arcInstances": 1/u);
+
+  console.log("Checking SAML signature verification…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("saml");
+  await page.getByLabel("SAML message, Base64 blob, or Redirect binding URL").fill(samlFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const samlResult = await page.locator("pre.pd-json").textContent();
+  assert.match(samlResult ?? "", /"type": "Response"/u);
+  assert.match(samlResult ?? "", /"signaturesValid": 2/u);
+  assert.match(samlResult ?? "", /"nameId": "alice@example\.com"/u);
+
+  console.log("Checking the WebRTC SDP comparison…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("webrtc");
+  await page.getByLabel("Input type").selectOption("compare");
+  await page.getByLabel("SDP or hexadecimal STUN packet").fill(webrtcOfferFixture);
+  await page.getByLabel("Answer session description (for the comparison)").fill(webrtcAnswerFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const webrtcResult = await page.locator("pre.pd-json").textContent();
+  assert.match(webrtcResult ?? "", /"codec": "opus"/u);
+  assert.match(webrtcResult ?? "", /"codec": "VP8"/u);
+  assert.match(webrtcResult ?? "", /"type": "host"/u);
+
+  console.log("Checking the STUN packet inspector…");
+  await page.getByLabel("Input type").selectOption("stun");
+  await page.getByLabel("SDP or hexadecimal STUN packet").fill(webrtcStunFixture);
+  await page.getByLabel("ICE or TURN password (optional)").fill("protocoldev-secret");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const stunResult = await page.locator("pre.pd-json").textContent();
+  assert.match(stunResult ?? "", /"class": "Success response"/u);
+  assert.match(stunResult ?? "", /"method": "Binding"/u);
+  assert.match(stunResult ?? "", /"address": "203\.0\.113\.42"/u);
+  assert.match(stunResult ?? "", /"messageIntegrityValid": true/u);
+
+  console.log("Checking the QR payload decoder…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("qr-payload");
+  await page.getByLabel("Decoded barcode content").fill(qrWifiFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const qrResult = await page.locator("pre.pd-json").textContent();
+  assert.match(qrResult ?? "", /"format": "Wi-Fi network credentials"/u);
+  assert.match(qrResult ?? "", /"value": "ProtocolDev Office"/u);
+
+  await page.getByLabel("Decoded barcode content").fill(qrEpcFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const epcResult = await page.locator("pre.pd-json").textContent();
+  assert.match(epcResult ?? "", /"format": "EPC and SEPA payment QR code"/u);
+  assert.match(epcResult ?? "", /"value": "12\.34"/u);
+
+  console.log("Checking the OTLP payload viewer…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("otlp");
+  await page.getByLabel("OTLP payload (hex, Base64, or JSON)").fill(otlpFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const otlpResult = await page.locator("pre.pd-json").textContent();
+  assert.match(otlpResult ?? "", /"spans": 3/u);
+  assert.match(otlpResult ?? "", /"name": "GET \/api\/protocols"/u);
+  assert.match(otlpResult ?? "", /"service": "protocoldev-api"/u);
+
+  console.log("Checking the DNS wire packet inspector…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("dns-wire");
+  await page.getByLabel("DNS message (hexadecimal or Base64)").fill(await dnsFixture("response-a-dnssec.bin"));
+  await page.getByLabel("DNSKEY and DS messages of the chain (optional)").fill(
+    [
+      await dnsFixture("response-root-dnskey.bin"),
+      await dnsFixture("response-ds-org.bin"),
+      await dnsFixture("response-dnskey-org.bin"),
+      await dnsFixture("response-ds-cloudflare.bin"),
+      await dnsFixture("response-dnskey-cloudflare.bin")
+    ].join("\n\n")
+  );
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const dnsResult = await page.locator("pre.pd-json").textContent();
+  assert.match(dnsResult ?? "", /"rcode": "NOERROR"/u);
+  assert.match(dnsResult ?? "", /"typeCovered": "A"/u);
+  assert.match(dnsResult ?? "", /"valid": true/u);
+  assert.match(dnsResult ?? "", /"zone": "cloudflare\.com\."/u);
+
+  console.log("Checking the Parquet inspector…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("parquet");
+  await page.getByLabel("Parquet file").setInputFiles(parquetFixture("row-groups.parquet"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const parquetResult = await page.locator("pre.pd-json").textContent();
+  assert.match(parquetResult ?? "", /"rowGroups": 3/u);
+  assert.match(parquetResult ?? "", /"codecs": \[/u);
+  assert.match(parquetResult ?? "", /"SNAPPY"/u);
+  assert.match(parquetResult ?? "", /"createdBy": "parquet-cpp-arrow version 21\.0\.0"/u);
+
+  console.log("Checking the regular expression analyzer…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("regex");
+  await page.getByLabel("Pattern").fill("^(a+)+$");
+  await page.getByLabel("Test string").fill(`${"a".repeat(24)}!`);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const regexResult = await page.locator("pre.pd-json").textContent();
+  assert.match(regexResult ?? "", /"starHeight": 2/u);
+  assert.match(regexResult ?? "", /"exhausted": true/u);
+  assert.match(regexResult ?? "", /nests 2 quantifiers/u);
+
+  await page.getByLabel("Pattern").fill("(?<year>\\d{4})-(?<month>\\d{2})");
+  await page.getByLabel("Test string").fill("on 2026-12 ok");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const safeRegexResult = await page.locator("pre.pd-json").textContent();
+  assert.match(safeRegexResult ?? "", /"matched": true/u);
+  assert.match(safeRegexResult ?? "", /"2026"/u);
+
+  console.log("Checking the A2A agent card validator…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("a2a");
+  await page.getByLabel("Input type").selectOption("card");
+  await page.getByLabel("Agent Card or trace (JSON)").fill(JSON.stringify(a2aFixtures["signed-card"].card));
+  await page.getByLabel("Public key of the signature (JWK, optional)").fill(JSON.stringify(a2aFixtures["signed-card"].publicKey));
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const a2aResult = await page.locator("pre.pd-json").textContent();
+  assert.match(a2aResult ?? "", /"valid": true/u);
+  assert.match(a2aResult ?? "", /signature 0 is valid/u);
+
+  await page.getByLabel("Agent Card or trace (JSON)").fill(JSON.stringify(a2aFixtures["multi-turn-trace"].trace));
+  await page.getByLabel("Input type").selectOption("lifecycle");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const a2aTraceResult = await page.locator("pre.pd-json").textContent();
+  assert.match(a2aTraceResult ?? "", /"finalState": "TASK_STATE_COMPLETED"/u);
+  assert.match(a2aTraceResult ?? "", /"terminal": true/u);
+
+  console.log("Checking the EMV chip card decoder…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("emv");
+  await page.getByLabel("APDU or data objects (hexadecimal)").fill("77269f2608a1b2c3d4e5f607189f2701809f10081234567890abcdef9f3602002a950500000000009000");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const emvResult = await page.locator("pre.pd-json").textContent();
+  assert.match(emvResult ?? "", /"status": "9000 Successful processing"/u);
+  assert.match(emvResult ?? "", /"tag": "9F26"/u);
+  assert.match(emvResult ?? "", /"value": "A1B2C3D4E5F60718"/u);
+
+  await page.getByLabel("APDU or data objects (hexadecimal)").fill("5a0862123456789012349000");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const emvPanResult = await page.locator("pre.pd-json").textContent();
+  assert.match(emvPanResult ?? "", /"masked": "\*+1234"/u);
+  assert.match(emvPanResult ?? "", /cardholder number/u);
+
+  assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
+  assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
+} finally {
+  await browser?.close();
+  if (server.listening) {
+    const closed = once(server, "close");
+    server.close();
+    await closed;
+  }
+}

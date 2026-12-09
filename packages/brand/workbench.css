@@ -515,7 +515,9 @@
 .pd-input,
 .pd-select,
 .pd-textarea {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 11px;
   border: 1px solid var(--pd-border);

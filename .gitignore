@@ -10,6 +10,7 @@ protocols/openid4vp/public/licenses/
 protocols/ucp/public/brand/
 protocols/poppy/public/pap/brand/
 protocols/oauth-oidc/hosted/public/brand/
+protocols/toolbox/public/brand/
 protocols/ucp/src/generated/
 site/assets/brand/
 /.impeccable/

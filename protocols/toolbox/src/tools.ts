@@ -1,0 +1,620 @@
+import type { InspectionResult } from "./engines/common";
+import type { BinaryJsonFormat } from "./engines/binary-json";
+import type { TokenExchangeInput } from "./engines/token-exchange";
+import type { McpEndpointResult } from "./engines/mcp";
+import type { KerberosInputMode } from "./engines/kerberos";
+import type { SshInputMode } from "./engines/ssh";
+import type { PqcAlgorithm, PqcOperation } from "./engines/pqc";
+
+export type FieldKind = "text" | "textarea" | "select" | "number" | "file";
+
+export interface ToolField {
+  name: string;
+  label: string;
+  kind: FieldKind;
+  defaultValue?: string;
+  placeholder?: string;
+  hint?: string;
+  rows?: number;
+  options?: Array<{ value: string; label: string }>;
+}
+
+export interface ToolDefinition {
+  id: string;
+  opportunity: string;
+  label: string;
+  shortLabel: string;
+  description: string;
+  spec: { label: string; url: string };
+  fields: ToolField[];
+  run: (values: Record<string, string>) => InspectionResult | Promise<InspectionResult>;
+}
+
+function resultFromEndpoint(endpoint: McpEndpointResult): InspectionResult {
+  const findings = endpoint.tools.length
+    ? []
+    : [{ severity: "info" as const, title: "Server returned no tools", detail: "The endpoint responded successfully but advertised an empty tool list." }];
+  return {
+    summary: {
+      endpoint: endpoint.endpoint,
+      server: endpoint.server,
+      capabilities: endpoint.capabilities,
+      instructions: endpoint.instructions,
+      toolCount: endpoint.tools.length,
+      requestHeaderNames: endpoint.requestHeaders
+    },
+    findings,
+    data: endpoint.tools
+  };
+}
+
+export const tools: ToolDefinition[] = [
+  {
+    id: "mcp",
+    opportunity: "OP-12",
+    label: "MCP schema & endpoint linter",
+    shortLabel: "MCP",
+    description: "Lint MCP tool definitions and their JSON Schemas, or connect to an explicit Streamable HTTP endpoint and inspect the advertised tools.",
+    spec: { label: "MCP specification", url: "https://modelcontextprotocol.io/specification/2025-06-18" },
+    fields: [
+      { name: "endpoint", label: "Streamable HTTP endpoint (optional)", kind: "text", placeholder: "https://mcp.example/mcp", hint: "Leave blank to lint the pasted definitions. Remote requests are sent only when you select Inspect endpoint." },
+      { name: "headers", label: "Request headers JSON (optional)", kind: "textarea", rows: 4, placeholder: "{\n  \"Authorization\": \"Bearer …\"\n}", hint: "Header values are used for this request only and are never stored." },
+      { name: "definitions", label: "Tool definitions JSON", kind: "textarea", rows: 16, defaultValue: "{\n  \"tools\": [\n    {\n      \"name\": \"search_docs\",\n      \"description\": \"Search the documentation.\",\n      \"inputSchema\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"query\": { \"type\": \"string\", \"description\": \"Search terms\" }\n        },\n        \"required\": [\"query\"],\n        \"additionalProperties\": false\n      }\n    }\n  ]\n}" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/mcp");
+      if (values.endpoint.trim()) return resultFromEndpoint(await engine.listMcpTools(values.endpoint, values.headers));
+      return engine.lintMcpTools(values.definitions);
+    }
+  },
+  {
+    id: "mcp-wire",
+    opportunity: "OP-12",
+    label: "MCP JSON-RPC & SSE frames",
+    shortLabel: "MCP frames",
+    description: "Inspect MCP JSON-RPC requests, responses, notifications, and Server-Sent Events frames.",
+    spec: { label: "MCP transports", url: "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports" },
+    fields: [
+      { name: "format", label: "Frame format", kind: "select", defaultValue: "jsonrpc", options: [{ value: "jsonrpc", label: "JSON-RPC 2.0" }, { value: "sse", label: "Server-Sent Events" }] },
+      { name: "input", label: "Frames", kind: "textarea", rows: 18, defaultValue: "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"search_docs\",\n    \"arguments\": { \"query\": \"token exchange\" }\n  }\n}" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/mcp");
+      return values.format === "sse" ? engine.inspectMcpSse(values.input) : engine.inspectMcpJsonRpc(values.input);
+    }
+  },
+  {
+    id: "llm-stream",
+    opportunity: "OP-15",
+    label: "LLM stream & tool-call analyzer",
+    shortLabel: "LLM streams",
+    description: "Parse OpenAI, Anthropic, SSE, and NDJSON streams; inspect malformed JSON, timing markers, usage, and accumulated tool calls.",
+    spec: { label: "Server-sent events", url: "https://html.spec.whatwg.org/multipage/server-sent-events.html" },
+    fields: [
+      { name: "format", label: "Stream format", kind: "select", defaultValue: "auto", options: [{ value: "auto", label: "Detect automatically" }, { value: "sse", label: "Server-Sent Events" }, { value: "ndjson", label: "NDJSON" }] },
+      { name: "input", label: "Raw stream", kind: "textarea", rows: 20, defaultValue: "data: {\"timestamp\":1735689600000,\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\ndata: {\"timestamp\":1735689600120,\"choices\":[{\"delta\":{\"content\":\" world\"}}]}\n\ndata: {\"timestamp\":1735689600200,\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":12,\"completion_tokens\":2}}\n\n" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/stream");
+      return engine.analyzeLlmStream(values.input, values.format as "auto" | "sse" | "ndjson");
+    }
+  },
+  {
+    id: "protobuf",
+    opportunity: "OP-32",
+    label: "Protobuf wire & schema inspector",
+    shortLabel: "Protobuf",
+    description: "Decode raw protobuf fields and varints, or apply an inline .proto schema to resolve field names and types.",
+    spec: { label: "Protocol Buffers", url: "https://protobuf.dev/programming-guides/encoding/" },
+    fields: [
+      { name: "bytes", label: "Payload (hex or Base64)", kind: "textarea", rows: 7, defaultValue: "0a036162631803" },
+      { name: "proto", label: ".proto schema (optional)", kind: "textarea", rows: 13, defaultValue: 'syntax = "proto3";\nmessage Example {\n  string name = 1;\n  uint32 count = 3;\n}' },
+      { name: "messageType", label: "Message type", kind: "text", defaultValue: "Example", placeholder: "package.Message" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/protobuf");
+      if (values.proto.trim()) return engine.inspectProtobufWithSchema(values.bytes, values.proto, values.messageType);
+      return engine.inspectRawProtobuf(values.bytes);
+    }
+  },
+  {
+    id: "ctap2",
+    opportunity: "OP-01",
+    label: "CTAP2 CBOR inspector",
+    shortLabel: "CTAP2",
+    description: "Decode CTAP2 commands, integer-keyed parameters, COSE keys, and status errors without uploading the payload.",
+    spec: { label: "CTAP2", url: "https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-20210615.html" },
+    fields: [
+      { name: "input", label: "CTAP2 bytes or CBOR map (hex or Base64)", kind: "textarea", rows: 12, placeholder: "01a501020304" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/cbor");
+      return engine.inspectCtap2(values.input);
+    }
+  },
+  {
+    id: "x509",
+    opportunity: "OP-54",
+    label: "X.509 & PKCS#10 inspector",
+    shortLabel: "X.509",
+    description: "Inspect certificates, certificate chains, and PKCS#10 requests, including SANs, validity, algorithms, fingerprints, and extensions.",
+    spec: { label: "RFC 5280", url: "https://www.rfc-editor.org/rfc/rfc5280" },
+    fields: [
+      { name: "input", label: "PEM or DER certificate / CSR", kind: "textarea", rows: 18, placeholder: "-----BEGIN CERTIFICATE-----" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/x509");
+      return engine.inspectX509(values.input);
+    }
+  },
+  {
+    id: "csp",
+    opportunity: "OP-68",
+    label: "CSP & browser policy evaluator",
+    shortLabel: "CSP",
+    description: "Evaluate Content Security Policy, Permissions-Policy, and Trusted Types together using Google's CSP evaluator.",
+    spec: { label: "CSP Level 3", url: "https://www.w3.org/TR/CSP3/" },
+    fields: [
+      { name: "csp", label: "Content-Security-Policy", kind: "textarea", rows: 9, defaultValue: "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" },
+      { name: "permissions", label: "Permissions-Policy (optional)", kind: "textarea", rows: 6, placeholder: "camera=(), microphone=(self)" },
+      { name: "trustedTypes", label: "Trusted Types policy (optional)", kind: "textarea", rows: 5, placeholder: "require-trusted-types-for 'script'; trusted-types my-policy" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/csp");
+      return engine.inspectWebPolicies(values.csp, values.permissions, values.trustedTypes);
+    }
+  },
+  {
+    id: "cron",
+    opportunity: "OP-56",
+    label: "Cron & DST schedule simulator",
+    shortLabel: "Cron",
+    description: "Expand cron expressions in two IANA time zones and identify daylight-saving shifts or repeated wall-clock times.",
+    spec: { label: "Cron syntax", url: "https://helpmanual.io/man8/cron/" },
+    fields: [
+      { name: "expression", label: "Cron expression", kind: "text", defaultValue: "0 2 * * *", hint: "Five fields are standard; six fields may include seconds." },
+      { name: "primaryZone", label: "Primary time zone", kind: "text", defaultValue: "America/New_York" },
+      { name: "comparisonZone", label: "Comparison time zone", kind: "text", defaultValue: "Europe/London" },
+      { name: "from", label: "Start from (ISO)", kind: "text", defaultValue: "2026-03-01T00:00:00Z" },
+      { name: "count", label: "Occurrences", kind: "number", defaultValue: "12" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/cron");
+      return engine.inspectCronSchedule(values.expression, values.primaryZone, values.comparisonZone, values.from, Number(values.count));
+    }
+  },
+  {
+    id: "binary-json",
+    opportunity: "OP-33",
+    label: "Binary JSON-family inspector",
+    shortLabel: "Binary JSON",
+    description: "Detect and decode MessagePack, BSON, and CBOR, with a normalized JSON view. Select a format when auto-detection is ambiguous.",
+    spec: { label: "Binary JSON formats", url: "https://protobuf.dev/programming-guides/encoding/" },
+    fields: [
+      { name: "format", label: "Expected format", kind: "select", defaultValue: "auto", options: [{ value: "auto", label: "Detect automatically" }, { value: "cbor", label: "CBOR" }, { value: "msgpack", label: "MessagePack" }, { value: "bson", label: "BSON" }] },
+      { name: "input", label: "Binary payload (hex or Base64)", kind: "textarea", rows: 12 }
+    ],
+    async run(values) {
+      const engine = await import("./engines/binary-json");
+      return engine.inspectBinaryJson(values.input, values.format as BinaryJsonFormat);
+    }
+  },
+  {
+    id: "token-exchange",
+    opportunity: "OP-04",
+    label: "OAuth token exchange builder",
+    shortLabel: "Token exchange",
+    description: "Build an RFC 8693 token-exchange request and inspect the subject, actor, and nested act delegation chain.",
+    spec: { label: "RFC 8693", url: "https://www.rfc-editor.org/rfc/rfc8693" },
+    fields: [
+      { name: "subjectToken", label: "Subject token", kind: "textarea", rows: 7, placeholder: "eyJ…" },
+      { name: "subjectTokenType", label: "Subject token type", kind: "text", defaultValue: "urn:ietf:params:oauth:token-type:access_token" },
+      { name: "actorToken", label: "Actor token (optional)", kind: "textarea", rows: 6, placeholder: "eyJ…" },
+      { name: "actorTokenType", label: "Actor token type", kind: "text", defaultValue: "urn:ietf:params:oauth:token-type:access_token" },
+      { name: "requestedTokenType", label: "Requested token type", kind: "text", defaultValue: "urn:ietf:params:oauth:token-type:access_token" },
+      { name: "audience", label: "Audience (optional)", kind: "text" },
+      { name: "scopes", label: "Scopes (optional)", kind: "text" },
+      { name: "resource", label: "Resource (optional)", kind: "text", placeholder: "https://api.example" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/token-exchange");
+      return engine.buildTokenExchangeRequest(values as unknown as TokenExchangeInput);
+    }
+  },
+  {
+    id: "dpop",
+    opportunity: "OP-04",
+    label: "DPoP proof inspector",
+    shortLabel: "DPoP",
+    description: "Generate an ephemeral browser DPoP proof or verify a proof's signature, method, target, freshness, and access-token binding.",
+    spec: { label: "RFC 9449", url: "https://www.rfc-editor.org/rfc/rfc9449" },
+    fields: [
+      { name: "mode", label: "Mode", kind: "select", defaultValue: "generate", options: [{ value: "generate", label: "Generate proof" }, { value: "verify", label: "Verify proof" }] },
+      { name: "method", label: "HTTP method", kind: "text", defaultValue: "POST" },
+      { name: "url", label: "Request URL", kind: "text", defaultValue: "https://api.example/resource" },
+      { name: "accessToken", label: "Access token to bind (optional)", kind: "textarea", rows: 5, placeholder: "eyJ…" },
+      { name: "proof", label: "DPoP proof to verify", kind: "textarea", rows: 9, placeholder: "eyJ…" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/token-exchange");
+      if (values.mode === "verify") return engine.verifyDpopProof(values.proof, values.method, values.url, values.accessToken);
+      return engine.generateDpopProof(values.method, values.url, values.accessToken);
+    }
+  },
+  {
+    id: "tls",
+    opportunity: "OP-16",
+    label: "TLS ClientHello & fingerprint inspector",
+    shortLabel: "TLS ClientHello",
+    description: "Decode a TLS 1.2/1.3 ClientHello, enumerate cipher suites and extensions, and calculate JA3 and JA4 fingerprints without opening a network connection.",
+    spec: { label: "TLS 1.3 (RFC 8446)", url: "https://www.rfc-editor.org/rfc/rfc8446" },
+    fields: [
+      { name: "input", label: "ClientHello bytes (hex or Base64)", kind: "textarea", rows: 12, defaultValue: "1603010077010000730303000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0000061301130213030100004400000010000e00000b6578616d706c652e636f6d000a00080006001d00170018000b00020100000d00080006080404030807001000050003026832002b00050403040303", hint: "Accepts a complete TLS handshake record or a bare ClientHello handshake message." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/tls");
+      return engine.inspectTlsClientHello(values.input);
+    }
+  },
+  {
+    id: "pqc",
+    opportunity: "OP-71",
+    label: "Post-quantum key & signature simulator",
+    shortLabel: "PQC",
+    description: "Generate ML-KEM and ML-DSA keys, encapsulate or decapsulate shared secrets, and create or verify detached signatures locally in your browser.",
+    spec: { label: "NIST PQC standards", url: "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards" },
+    fields: [
+      { name: "algorithm", label: "Algorithm", kind: "select", defaultValue: "ml-kem-768", options: [
+        { value: "ml-kem-512", label: "ML-KEM-512 (category 1)" },
+        { value: "ml-kem-768", label: "ML-KEM-768 (category 3)" },
+        { value: "ml-kem-1024", label: "ML-KEM-1024 (category 5)" },
+        { value: "ml-dsa-44", label: "ML-DSA-44 (category 2)" },
+        { value: "ml-dsa-65", label: "ML-DSA-65 (category 3)" },
+        { value: "ml-dsa-87", label: "ML-DSA-87 (category 5)" }
+      ] },
+      { name: "operation", label: "Operation", kind: "select", defaultValue: "keygen", options: [
+        { value: "keygen", label: "Generate key pair" },
+        { value: "encapsulate", label: "Encapsulate shared secret (ML-KEM)" },
+        { value: "decapsulate", label: "Decapsulate shared secret (ML-KEM)" },
+        { value: "sign", label: "Sign message (ML-DSA)" },
+        { value: "verify", label: "Verify signature (ML-DSA)" }
+      ] },
+      { name: "publicKey", label: "Public key (hex or Base64)", kind: "textarea", rows: 5, placeholder: "Paste a public key for encapsulate or verify" },
+      { name: "secretKey", label: "Secret key (hex or Base64)", kind: "textarea", rows: 5, placeholder: "Paste a secret key for decapsulate or sign" },
+      { name: "ciphertext", label: "Ciphertext (hex or Base64)", kind: "textarea", rows: 5, placeholder: "Paste a ciphertext for decapsulate" },
+      { name: "message", label: "Message", kind: "textarea", rows: 4, defaultValue: "ProtocolDev post-quantum test message" },
+      { name: "signature", label: "Signature (hex or Base64)", kind: "textarea", rows: 5, placeholder: "Paste a detached signature for verify" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/pqc");
+      return engine.inspectPqc(values.algorithm as PqcAlgorithm, values.operation as PqcOperation, values);
+    }
+  },
+  {
+    id: "kerberos",
+    opportunity: "OP-05",
+    label: "Kerberos ticket & PAC decoder",
+    shortLabel: "Kerberos",
+    description: "Decode Kerberos v5 messages and Windows PAC blobs: principals, ticket flags, encryption types, KDC errors, and PAC group SIDs.",
+    spec: { label: "RFC 4120 (Kerberos V5)", url: "https://www.rfc-editor.org/rfc/rfc4120" },
+    fields: [
+      { name: "mode", label: "Input type", kind: "select", defaultValue: "auto", options: [
+        { value: "auto", label: "Detect automatically" },
+        { value: "message", label: "Kerberos message" },
+        { value: "pac", label: "Windows PAC blob" }
+      ], hint: "Kerberos messages cover AP-REQ, TGS-REQ, AS-REP, AP-REP and KRB-ERROR; PAC blobs are the Windows privilege attribute certificate." },
+      { name: "input", label: "Kerberos message or PAC (hex or Base64)", kind: "textarea", rows: 12, placeholder: "6e8202e5308202e1a003020105…" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/kerberos");
+      return engine.inspectKerberos(values.input, values.mode as KerberosInputMode);
+    }
+  },
+  {
+    id: "ntlm",
+    opportunity: "OP-06",
+    label: "NTLM challenge-response inspector",
+    shortLabel: "NTLM",
+    description: "Decode NTLM Type 1/2/3 messages: negotiate flags, server challenge, target info AV pairs, NTLMv2 responses and the MIC.",
+    spec: { label: "MS-NLMP (NTLM)", url: "https://learn.microsoft.com/openspecs/windows_protocols/ms-nlmp" },
+    fields: [
+      { name: "input", label: "NTLM token (hex, Base64 or an Authorization header)", kind: "textarea", rows: 12, placeholder: "Authorization: NTLM TlRMTVNTUAABAAAABoII…" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/ntlm");
+      return engine.inspectNtlm(values.input);
+    }
+  },
+  {
+    id: "ssh",
+    opportunity: "OP-08",
+    label: "SSH packet, key & certificate inspector",
+    shortLabel: "SSH",
+    description: "Decode OpenSSH public keys and certificates (principals, extensions, validity) and SSH binary packets including the KEXINIT algorithm negotiation.",
+    spec: { label: "RFC 4253 (SSH Transport)", url: "https://www.rfc-editor.org/rfc/rfc4253" },
+    fields: [
+      { name: "mode", label: "Input type", kind: "select", defaultValue: "auto", options: [
+        { value: "auto", label: "Detect automatically" },
+        { value: "key", label: "OpenSSH key or certificate" },
+        { value: "packet", label: "SSH binary packet" }
+      ] },
+      { name: "input", label: "OpenSSH key, certificate or packet bytes", kind: "textarea", rows: 12, placeholder: "ssh-ed25519-cert-v01@openssh.com AAAAB3NzaC1yc2EAAAADAQAB…" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/ssh");
+      return engine.inspectSsh(values.input, values.mode as SshInputMode);
+    }
+  },
+  {
+    id: "saml",
+    opportunity: "OP-10",
+    label: "SAML message & XML-DSig debugger",
+    shortLabel: "SAML",
+    description: "Decodes SAML messages from the HTTP-POST and HTTP-Redirect bindings, verifies the XML-DSig signatures of the response and the assertion, and checks the audience, issuer, recipient, and validity window.",
+    spec: { label: "SAML 2.0", url: "https://www.rfc-editor.org/rfc/rfc7522" },
+    fields: [
+      { name: "message", label: "SAML message, Base64 blob, or Redirect binding URL", kind: "textarea", rows: 14, placeholder: "PHNhbWxwOlJlc3BvbnNlIHhtbG5zOnNhbWw9InVybjpvYXNpcz…" },
+      { name: "expectedAudience", label: "Expected audience (optional)", kind: "text", placeholder: "https://sp.example.com/metadata" },
+      { name: "expectedIssuer", label: "Expected issuer (optional)", kind: "text", placeholder: "https://idp.example.com/metadata" },
+      { name: "expectedRecipient", label: "Expected recipient (optional)", kind: "text", placeholder: "https://sp.example.com/acs" },
+      { name: "expectedInResponseTo", label: "Expected InResponseTo (optional)", kind: "text" },
+      { name: "certificate", label: "Verification certificate (optional)", kind: "textarea", rows: 5, placeholder: "-----BEGIN CERTIFICATE-----", hint: "Leave blank to use the certificate of the KeyInfo element." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/saml");
+      return engine.inspectSaml({
+        message: values.message,
+        expectedAudience: values.expectedAudience,
+        expectedIssuer: values.expectedIssuer,
+        expectedRecipient: values.expectedRecipient,
+        expectedInResponseTo: values.expectedInResponseTo,
+        certificate: values.certificate
+      });
+    }
+  },
+  {
+    id: "email-auth",
+    opportunity: "OP-22",
+    label: "Email header auth chain & ARC verifier",
+    shortLabel: "Email auth",
+    description: "Verify DKIM body and header hashes, check the ARC chain and seals, and evaluate DMARC alignment for a raw message. Signatures are checked locally when the DKIM public key is supplied.",
+    spec: { label: "RFC 6376 (DKIM)", url: "https://www.rfc-editor.org/rfc/rfc6376" },
+    fields: [
+      { name: "message", label: "Raw message (.eml) or header block", kind: "textarea", rows: 16, placeholder: "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com; …\nFrom: alice@example.com\n\nHello" },
+      { name: "publicKey", label: "DKIM public key record (optional)", kind: "textarea", rows: 4, placeholder: "v=DKIM1; k=rsa; p=MIGfMA0GCSq…", hint: "Paste the DNS record of the signing domain to verify the DKIM and ARC signatures without a DNS lookup." },
+      { name: "spfRecord", label: "SPF record (optional)", kind: "text", placeholder: "v=spf1 ip4:203.0.113.0/24 -all" },
+      { name: "dmarcRecord", label: "DMARC record (optional)", kind: "text", placeholder: "v=DMARC1; p=reject; rua=mailto:dmarc@example.com" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/email");
+      return engine.inspectEmailAuthChain({
+        message: values.message,
+        publicKeyRecord: values.publicKey,
+        spfRecord: values.spfRecord,
+        dmarcRecord: values.dmarcRecord
+      });
+    }
+  },
+  {
+    id: "otlp",
+    opportunity: "OP-51",
+    label: "OTLP trace, metric & log payload viewer",
+    shortLabel: "OTLP",
+    description: "Decodes the OpenTelemetry payloads that the exporters send to a collector: the protobuf and the JSON encoding of the trace, metric, and log export requests with the span tree and the attributes.",
+    spec: { label: "OpenTelemetry protocol", url: "https://opentelemetry.io/docs/specs/otlp/" },
+    fields: [
+      { name: "payload", label: "OTLP payload (hex, Base64, or JSON)", kind: "textarea", rows: 14, placeholder: "0a89060a82010a210a0c736572766963652e6e616d65…", hint: "Paste the body of an OTLP export request, for example the content of a request to /v1/traces." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/otlp");
+      return engine.inspectOtlp({ payload: values.payload });
+    }
+  },
+  {
+    id: "qr-payload",
+    opportunity: "OP-73",
+    label: "QR & barcode payload decoder",
+    shortLabel: "QR payloads",
+    description: "Decodes the structured content of QR codes and barcodes: Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps.",
+    spec: { label: "GS1 General Specifications", url: "https://www.gs1.org/standards/barcodes/application-identifiers" },
+    fields: [
+      { name: "payload", label: "Decoded barcode content", kind: "textarea", rows: 12, placeholder: "WIFI:T:WPA;S:MyNetwork;P:secret;H:false;;", hint: "Paste the text that a scanner or a camera app returns for the code." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/qrcode");
+      return engine.inspectQrPayload({ payload: values.payload });
+    }
+  },
+  {
+    id: "dns-wire",
+    opportunity: "OP-18",
+    label: "DNS wire packet & DNSSEC chain inspector",
+    shortLabel: "DNS",
+    description: "Decodes a DNS message from the wire format with its header flags, the questions, the resource records, and the EDNS0 options, verifies the RRSIG signatures with the DNSKEY records, and rebuilds the chain of trust from the DS records.",
+    spec: { label: "RFC 1035 (DNS)", url: "https://www.rfc-editor.org/rfc/rfc1035" },
+    fields: [
+      {
+        name: "packet",
+        label: "DNS message (hexadecimal or Base64)",
+        kind: "textarea",
+        rows: 12,
+        placeholder: "123401000001000000000000037765626170617373657261636c65…",
+        hint: "Paste a captured DNS message, for example the body of a DNS over HTTPS request."
+      },
+      {
+        name: "chain",
+        label: "DNSKEY and DS messages of the chain (optional)",
+        kind: "textarea",
+        rows: 10,
+        placeholder: "…",
+        hint: "Paste the DNSKEY and the DS responses of the parent zones, separated by blank lines, to rebuild the chain of trust."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/dns");
+      return engine.inspectDnsMessage({ packet: values.packet, chain: values.chain });
+    }
+  },
+  {
+    id: "parquet",
+    opportunity: "OP-61",
+    label: "Parquet footer, row-group & column inspector",
+    shortLabel: "Parquet",
+    description: "Reads the footer of a Parquet file and shows the schema, the row groups, the column chunks with their encodings and compression, and the column statistics. The file is read in the browser and never uploaded.",
+    spec: { label: "Apache Parquet format", url: "https://parquet.apache.org/docs/file-format/" },
+    fields: [
+      {
+        name: "file",
+        label: "Parquet file",
+        kind: "file",
+        hint: "Select a .parquet file, or paste its footer as hexadecimal or Base64. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/parquet");
+      return engine.inspectParquetFile({ file: values.file });
+    }
+  },
+  {
+    id: "a2a",
+    opportunity: "OP-13",
+    label: "A2A Agent Card validator & task lifecycle simulator",
+    shortLabel: "A2A",
+    description: "Validates an Agent Card against the v1.0 data model, verifies the JSON Web Signature of the card with the JCS canonicalization of the specification, and replays a trace of task states through the state machine of the protocol.",
+    spec: { label: "A2A protocol specification v1.0", url: "https://a2a-protocol.org/latest/specification/" },
+    fields: [
+      {
+        name: "mode",
+        label: "Input type",
+        kind: "select",
+        defaultValue: "auto",
+        options: [
+          { value: "auto", label: "Detect automatically" },
+          { value: "card", label: "Agent Card" },
+          { value: "lifecycle", label: "Trace of task states" }
+        ]
+      },
+      {
+        name: "data",
+        label: "Agent Card or trace (JSON)",
+        kind: "textarea",
+        rows: 14,
+        defaultValue:
+          '{\n  "name": "Example Agent",\n  "description": "An example agent that echoes messages.",\n  "supportedInterfaces": [\n    { "url": "https://example.com/a2a/v1", "protocolBinding": "JSONRPC", "protocolVersion": "1.0" }\n  ],\n  "version": "1.0.0",\n  "capabilities": { "streaming": false },\n  "defaultInputModes": ["text/plain"],\n  "defaultOutputModes": ["text/plain"],\n  "skills": [\n    { "id": "echo", "name": "Echo", "description": "Echoes the input.", "tags": ["echo"] }\n  ]\n}',
+        hint: "Paste an Agent Card, or a trace with the events of a task. The trace accepts a task, a status update, or a list of the states."
+      },
+      {
+        name: "key",
+        label: "Public key of the signature (JWK, optional)",
+        kind: "textarea",
+        rows: 6,
+        placeholder: '{ "kty": "EC", "crv": "P-256", "x": "…", "y": "…", "kid": "key-1" }',
+        hint: "Paste the public key of the agent as a JWK or a JWKS to verify the signature of the card. The key stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/a2a");
+      return engine.inspectA2A({ mode: values.mode as "auto" | "card" | "lifecycle", data: values.data, key: values.key });
+    }
+  },
+  {
+    id: "emv",
+    opportunity: "OP-35",
+    label: "EMV chip card BER-TLV & APDU decoder",
+    shortLabel: "EMV",
+    description: "Decodes an ISO 7816-4 command or response, explains the status word, and parses the BER-TLV data objects of the EMV application layer with their names and values. The cardholder number and the track data are masked in the findings.",
+    spec: { label: "EMV payment card application layer", url: "https://www.emvco.com/knowledge-center/" },
+    fields: [
+      {
+        name: "data",
+        label: "APDU or data objects (hexadecimal)",
+        kind: "textarea",
+        rows: 8,
+        defaultValue: "6f1c840f325041592e5359532e444446303100a5098801015004424f4f4b9000",
+        placeholder: "6f1c840f325041592e5359532e444446303100a5098801015004424f4f4b9000",
+        hint: "Paste a captured command or response as hexadecimal. The status word of a response is read from the last two bytes."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/emv");
+      return engine.inspectEmv({ data: values.data });
+    }
+  },
+  {
+    id: "regex",
+    opportunity: "OP-57",
+    label: "Regex step-through & ReDoS analyzer",
+    shortLabel: "Regex",
+    description: "Parses a regular expression, reports the structural risks of a catastrophic backtracking, and simulates the search of the engine with a step budget so that the behaviour on untrusted input becomes visible.",
+    spec: { label: "ECMAScript regular expressions", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions" },
+    fields: [
+      { name: "pattern", label: "Pattern", kind: "text", defaultValue: "^(a+)+$", placeholder: "^(a+)+$" },
+      { name: "flags", label: "Flags", kind: "text", defaultValue: "", placeholder: "gimsu" },
+      { name: "input", label: "Test string", kind: "textarea", rows: 6, defaultValue: "aaaaaaaaaaaaaaaaaaaaaaaa!" },
+      { name: "budget", label: "Step budget of the simulation", kind: "number", defaultValue: "200000" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/regex");
+      return engine.inspectRegex({
+        pattern: values.pattern,
+        flags: values.flags,
+        input: values.input,
+        budget: Number(values.budget)
+      });
+    }
+  },
+  {
+    id: "webrtc",
+    opportunity: "OP-21",
+    label: "WebRTC SDP diff & STUN packet inspector",
+    shortLabel: "WebRTC",
+    description: "Parses SDP session descriptions with codecs, ICE candidates, and DTLS details, compares an offer with an answer, and decodes STUN and TURN packets.",
+    spec: { label: "RFC 8829 (WebRTC)", url: "https://www.rfc-editor.org/rfc/rfc8829" },
+    fields: [
+      {
+        name: "mode",
+        label: "Input type",
+        kind: "select",
+        defaultValue: "auto",
+        options: [
+          { value: "auto", label: "Detect automatically" },
+          { value: "sdp", label: "SDP session description" },
+          { value: "compare", label: "SDP offer and answer" },
+          { value: "stun", label: "STUN/TURN packet (hex)" }
+        ]
+      },
+      { name: "input", label: "SDP or hexadecimal STUN packet", kind: "textarea", rows: 16, placeholder: "v=0\no=- 4946989179 2 IN IP4 127.0.0.1\ns=-\nt=0 0\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63" },
+      { name: "answer", label: "Answer session description (for the comparison)", kind: "textarea", rows: 12, placeholder: "v=0\no=- 8727096349 2 IN IP4 127.0.0.1\n…", hint: "Paste the answer below the offer to compare the codecs, the payload types, the ICE credentials, and the DTLS roles." },
+      { name: "password", label: "ICE or TURN password (optional)", kind: "text", hint: "Used to verify the MESSAGE-INTEGRITY of a STUN packet with HMAC-SHA1." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/webrtc");
+      return engine.inspectWebRtc({
+        input: values.input,
+        answer: values.answer,
+        password: values.password,
+        mode: values.mode as "auto" | "sdp" | "compare" | "stun"
+      });
+    }
+  },
+  {
+    id: "cache-cookie",
+    opportunity: "OP-69",
+    label: "HTTP cache & cookie checker",
+    shortLabel: "Cache & cookies",
+    description: "Simulate Cache-Control freshness and check Set-Cookie security, scope, SameSite, and host-prefix rules.",
+    spec: { label: "RFC 9111", url: "https://www.rfc-editor.org/rfc/rfc9111" },
+    fields: [
+      { name: "cacheControl", label: "Cache-Control", kind: "text", defaultValue: "public, max-age=60, stale-while-revalidate=30" },
+      { name: "age", label: "Age header (seconds)", kind: "number", defaultValue: "0" },
+      { name: "vary", label: "Vary header (optional)", kind: "text" },
+      { name: "setCookie", label: "Set-Cookie header(s), one per line", kind: "textarea", rows: 7, defaultValue: "session=abc; Path=/; HttpOnly; Secure; SameSite=Lax" }
+    ],
+    async run(values) {
+      const engine = await import("./engines/cache-cookie");
+      return engine.inspectCacheAndCookies(values.cacheControl, values.setCookie, Number(values.age), values.vary);
+    }
+  }
+];
+
+export const toolById = new Map(tools.map((tool) => [tool.id, tool]));

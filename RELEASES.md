@@ -2,7 +2,7 @@
 
 ## Continuous integration
 
-Every pull request and push to `main` installs from the lockfile, builds and tests the workspaces, and exercises WebAuthn, UCP, Poppy PAP, OAuth/OIDC, OpenID4VCI, AP2, A2A, and OpenID4VP in headless Chrome. Poppy's and OAuth/OIDC's browser checks use their packaged Worker assets. OpenID4VCI reads live metadata from the EUDI test issuer. Require the CI check in the `main` branch ruleset when the repository plan supports it.
+Every pull request and push to `main` installs from the lockfile, builds and tests the workspaces, and exercises WebAuthn, UCP, Poppy PAP, OAuth/OIDC, OpenID4VCI, AP2, A2A, OpenID4VP, and Protocol Toolbox in headless Chrome. Poppy's and OAuth/OIDC's browser checks use their packaged Worker assets. OpenID4VCI reads live metadata from the EUDI test issuer. Require the CI check in the `main` branch ruleset when the repository plan supports it.
 
 ## ProtocolDev landing site
 

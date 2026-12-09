@@ -65,3 +65,6 @@ jobs:
 
       - name: Exercise OpenID4VP in Chrome
         run: npm run test:browser --workspace=@protocoldev/openid4vp
+
+      - name: Exercise Protocol Toolbox in Chrome
+        run: npm run test:browser --workspace=@protocoldev/toolbox
