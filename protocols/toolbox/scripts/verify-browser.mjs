@@ -56,9 +56,11 @@ const server = createServer(async (request, response) => {
 
 let browser;
 try {
-  server.listen(0, "127.0.0.1");
+  // The virtual authenticator of Chrome rejects an address as the relying
+  // party, so the page is served under the name localhost.
+  server.listen(0, "localhost");
   await once(server, "listening");
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  const origin = `http://localhost:${server.address().port}`;
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
     try {
@@ -282,6 +284,38 @@ try {
   assert.match(safeRegexResult ?? "", /"matched": true/u);
   assert.match(safeRegexResult ?? "", /"2026"/u);
 
+  console.log("Checking the passkey ceremony workbench…");
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send("WebAuthn.enable");
+  await devtools.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      ctap2Version: "ctap2_1",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true
+    }
+  });
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("passkey-session");
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("register");
+  await page.getByLabel("User name").fill("developer");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const registrationResult = await page.locator("pre.pd-json").textContent();
+  assert.match(registrationResult ?? "", /"mode": "register"/u);
+  assert.match(registrationResult ?? "", /"errors": 0/u);
+  assert.match(registrationResult ?? "", /"algorithm": "ES256"/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("authenticate");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const authenticationResult = await page.locator("pre.pd-json").textContent();
+  assert.match(authenticationResult ?? "", /"signatureValid": true/u);
+  assert.match(authenticationResult ?? "", /"amr": \[/u);
+  assert.match(authenticationResult ?? "", /"cnfJkt": "/u);
+
   console.log("Checking the A2A agent card validator…");
   await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("a2a");
   await page.getByLabel("Input type").selectOption("card");
@@ -321,7 +355,7 @@ try {
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

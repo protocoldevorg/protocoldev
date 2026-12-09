@@ -145,7 +145,7 @@ export function App() {
       </nav>
     </header>
 
-    <div className="pd-notice"><strong>Private by default.</strong> The {opportunityCount} implemented tools run locally in this page. Nothing is logged or saved. The MCP endpoint tool is the only exception and sends requests only after you enter an endpoint and run the inspection.</div>
+    <div className="pd-notice"><strong>Private by default.</strong> The {opportunityCount} implemented tools run locally in this page. Nothing is logged or saved. The MCP endpoint tool is the only exception and sends requests only after you enter an endpoint and run the inspection. The passkey workbench keeps a registered credential in the memory of the tab and forgets it when the tab is closed.</div>
 
     <section className="pd-panel" aria-labelledby="tool-picker-title">
       <h2 id="tool-picker-title" className="pd-panel-title">Choose a tool</h2>

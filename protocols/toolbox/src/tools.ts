@@ -476,6 +476,73 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "passkey-session",
+    opportunity: "OP-02",
+    label: "Passkey-to-session ceremony workbench",
+    shortLabel: "Passkey",
+    description: "Runs a real passkey ceremony in the browser, verifies the authenticator data and the assertion signature with WebCrypto, opens a session that is bound to the passkey and to a device key, and checks an OIDC ID token against the ceremony.",
+    spec: { label: "Web Authentication Level 3", url: "https://www.w3.org/TR/webauthn-3/" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "register",
+        options: [
+          { value: "register", label: "Register a passkey in this browser" },
+          { value: "authenticate", label: "Authenticate and open a session" },
+          { value: "inspect", label: "Inspect a captured ceremony and an ID token" }
+        ]
+      },
+      { name: "username", label: "User name", kind: "text", defaultValue: "developer", hint: "The user of the credential. The registration mode stores the credential in the memory of the tab." },
+      { name: "rpId", label: "Relying party identifier", kind: "text", placeholder: "The hostname of this page", hint: "Leave the field empty to use the hostname of this page." },
+      {
+        name: "ceremony",
+        label: "Captured ceremony (JSON)",
+        kind: "textarea",
+        rows: 10,
+        placeholder: '{ "type": "webauthn.get", "rpId": "example.com", "response": { "clientDataJSON": "…", "authenticatorData": "…", "signature": "…", "userHandle": "…" } }',
+        hint: "The captured ceremony of the inspection mode. The fields hold Base64url values."
+      },
+      {
+        name: "idToken",
+        label: "OIDC ID token (JWT)",
+        kind: "textarea",
+        rows: 6,
+        placeholder: "eyJhbGciOi…",
+        hint: "The ID token of the inspection mode."
+      },
+      {
+        name: "jwks",
+        label: "JWKS of the issuer (JSON)",
+        kind: "textarea",
+        rows: 5,
+        placeholder: '{ "keys": [ { "kty": "RSA", "kid": "…", "n": "…", "e": "AQAB" } ] }',
+        hint: "The JWKS verifies the signature of the ID token. The key set stays in the browser."
+      },
+      {
+        name: "expected",
+        label: "Expected values (JSON)",
+        kind: "textarea",
+        rows: 7,
+        placeholder: '{ "challenge": "…", "origin": "https://example.com", "nonce": "…", "issuer": "https://issuer.example.com", "audience": "client-123", "acr": "urn:mace:incommon:iap:silver", "dpopJkt": "…" }',
+        hint: "The values that the checks compare the ceremony and the token against. Every field is optional."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/webauthn");
+      return engine.inspectWebAuthn({
+        mode: values.mode as "register" | "authenticate" | "inspect",
+        username: values.username,
+        rpId: values.rpId,
+        ceremony: values.ceremony,
+        idToken: values.idToken,
+        jwks: values.jwks,
+        expected: values.expected
+      });
+    }
+  },
+  {
     id: "a2a",
     opportunity: "OP-13",
     label: "A2A Agent Card validator & task lifecycle simulator",
