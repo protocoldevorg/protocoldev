@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 21 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 23 task-specific tools:
+The workspace currently covers 22 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 24 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ The workspace currently covers 21 opportunities from `Online_Protocol_Tool_Oppor
 | OP-10 | SAML message & XML-DSig debugger | Decodes SAML messages from the HTTP-POST and HTTP-Redirect bindings, verifies the XML-DSig signatures of the response and the assertion, and checks the audience, issuer, recipient, and validity window. |
 | OP-21 | WebRTC SDP diff & STUN packet inspector | Parses SDP offers and answers with their codecs, ICE candidates, and DTLS details, compares an offer with an answer, and decodes STUN and TURN packets. |
 | OP-18 | DNS wire packet & DNSSEC chain inspector | Decodes DNS messages from the wire format with their header flags, resource records, and EDNS0 options, verifies the RRSIG signatures with the DNSKEY records, and rebuilds the chain of trust from the DS records. |
+| OP-61 | Parquet footer, row-group & column inspector | Reads the footer of a Parquet file and shows the schema, the row groups, the column chunks with their encodings and compression, and the column statistics. |
 | OP-51 | OTLP trace, metric & log payload viewer | Decodes the protobuf and the JSON encoding of the OTLP export requests and shows the span tree with the duration, the status, and the attributes. |
 | OP-73 | QR & barcode payload decoder | Decodes Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps. |
 | OP-22 | Email header auth chain & ARC verifier | Verifies DKIM body and header hashes, checks the ARC chain and seals, and evaluates DMARC alignment. |

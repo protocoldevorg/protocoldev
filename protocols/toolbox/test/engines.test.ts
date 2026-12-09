@@ -28,6 +28,7 @@ import { inspectWebRtc } from "../src/engines/webrtc";
 import { inspectQrPayload } from "../src/engines/qrcode";
 import { inspectOtlp } from "../src/engines/otlp";
 import { inspectDnsMessage } from "../src/engines/dns";
+import { inspectParquetFile } from "../src/engines/parquet";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1493,5 +1494,103 @@ describe("DNS messages and DNSSEC", () => {
   it("rejects an input that is not a DNS message", async () => {
     await expect(inspectDnsMessage({ packet: "" })).rejects.toThrow(/Paste a DNS message/);
     await expect(inspectDnsMessage({ packet: "zz" })).rejects.toThrow(/hexadecimal|Base64/);
+  });
+});
+
+describe("Apache Parquet files", () => {
+  async function parquetFixture(name: string): Promise<string> {
+    return (await readFile(fixture(`parquet/${name}`))).toString("base64");
+  }
+
+  it("decodes the footer, the schema and the row groups of a file", async () => {
+    const result = await inspectParquetFile({ file: await parquetFixture("basic-snappy.parquet") });
+    expect(result.summary.file).toBe("Parquet file");
+    expect(result.summary.version).toBe(2);
+    expect(result.summary.rows).toBe(5);
+    expect(result.summary.rowGroups).toBe(1);
+    expect(result.summary.columns).toBe(4);
+    expect(result.summary.codecs).toEqual(["SNAPPY"]);
+    expect(result.summary.encodings).toEqual(["PLAIN", "RLE", "RLE_DICTIONARY"]);
+    expect(result.summary.createdBy).toContain("parquet-cpp-arrow");
+    const data = result.data as {
+      leaves: Array<{ path: string[]; node: { type?: string; repetition?: string } }>;
+      rowGroups: Array<{
+        rows?: number;
+        columns: Array<{
+          path: string;
+          codec: string;
+          values?: number;
+          statistics: { min?: string; max?: string; nullCount?: number };
+        }>;
+      }>;
+    };
+    expect(data.leaves.map((leaf) => leaf.path.join("."))).toEqual(["id", "name", "score", "active"]);
+    expect(data.leaves.map((leaf) => leaf.node.type)).toEqual(["INT64", "BYTE_ARRAY", "DOUBLE", "BOOLEAN"]);
+    const columns = data.rowGroups[0].columns;
+    expect(columns.map((column) => column.path)).toEqual(["id", "name", "score", "active"]);
+    expect(columns[0].statistics).toMatchObject({ min: "1", max: "5", nullCount: 0 });
+    expect(columns[1].statistics).toMatchObject({ min: "alpha", max: "gamma" });
+    expect(columns[2].statistics).toMatchObject({ min: "1.5", max: "5.125", nullCount: 1 });
+    expect(columns[3].statistics).toMatchObject({ min: "false", max: "true" });
+  });
+
+  it("reads the row groups and the compression of the variants", async () => {
+    const groups = await inspectParquetFile({ file: await parquetFixture("row-groups.parquet") });
+    expect(groups.summary.rowGroups).toBe(3);
+    const groupData = groups.data as { rowGroups: Array<{ rows?: number }> };
+    expect(groupData.rowGroups.map((group) => group.rows)).toEqual([2, 2, 1]);
+
+    const uncompressed = await inspectParquetFile({ file: await parquetFixture("basic-uncompressed.parquet") });
+    expect(uncompressed.summary.codecs).toEqual(["UNCOMPRESSED"]);
+
+    const zstd = await inspectParquetFile({ file: await parquetFixture("basic-zstd.parquet") });
+    expect(zstd.summary.codecs).toEqual(["ZSTD"]);
+
+    const dictionary = await inspectParquetFile({ file: await parquetFixture("basic-dictionary.parquet") });
+    expect(dictionary.summary.encodings).toContain("RLE_DICTIONARY");
+  });
+
+  it("decodes the paths of a nested schema", async () => {
+    const result = await inspectParquetFile({ file: await parquetFixture("nested.parquet") });
+    const data = result.data as {
+      leaves: Array<{ path: string[] }>;
+      rowGroups: Array<{ columns: Array<{ path: string; statistics: { min?: string; max?: string } }> }>;
+    };
+    expect(data.leaves.map((leaf) => leaf.path.join("."))).toEqual([
+      "event.id",
+      "event.tags.list.element",
+      "event.meta.host",
+      "amount"
+    ]);
+    const columns = data.rowGroups[0].columns;
+    expect(columns.map((column) => column.path)).toEqual([
+      "event.id",
+      "event.tags.list.element",
+      "event.meta.host",
+      "amount"
+    ]);
+    expect(columns[2].statistics).toMatchObject({ min: "node-1", max: "node-3" });
+  });
+
+  it("matches the expectations that pyarrow wrote", async () => {
+    const expectations = JSON.parse(await readFile(fixture("parquet/expectations.json"), "utf8")) as Record<
+      string,
+      { rows: number; rowGroups: number; columns: number; rowGroupRows: number[]; compression: string[]; encodings: string[] }
+    >;
+    for (const [name, expected] of Object.entries(expectations)) {
+      const result = await inspectParquetFile({ file: await parquetFixture(name) });
+      expect(result.summary.rows, name).toBe(expected.rows);
+      expect(result.summary.rowGroups, name).toBe(expected.rowGroups);
+      expect(result.summary.columns, name).toBe(expected.columns);
+      expect(result.summary.codecs, name).toEqual(expected.compression);
+      expect(result.summary.encodings, name).toEqual(expected.encodings);
+      const data = result.data as { rowGroups: Array<{ rows?: number }> };
+      expect(data.rowGroups.map((group) => group.rows), name).toEqual(expected.rowGroupRows);
+    }
+  });
+
+  it("rejects an input that is not a Parquet file", async () => {
+    await expect(inspectParquetFile({ file: "" })).rejects.toThrow(/Choose a Parquet file/);
+    await expect(inspectParquetFile({ file: "not a parquet file" })).rejects.toThrow(/neither a Base64 nor a hexadecimal/);
   });
 });

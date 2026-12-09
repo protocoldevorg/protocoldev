@@ -16,6 +16,28 @@ function Field({ field, value, onChange }: { field: ToolField; value: string; on
       {field.hint && <small>{field.hint}</small>}
     </label>;
   }
+  if (field.kind === "file") {
+    return <label className="pd-field">
+      <span className="pd-field-label">{field.label}</span>
+      <input className="pd-input" type="file" onChange={async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+          onChange("");
+          return;
+        }
+        // The file is read in the browser and passed on as Base64.
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let binary = "";
+        const chunk = 0x8000;
+        for (let index = 0; index < bytes.length; index += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
+        }
+        onChange(btoa(binary));
+      }} />
+      {value && <small>{value.length} Base64 characters loaded</small>}
+      {field.hint && <small>{field.hint}</small>}
+    </label>;
+  }
   if (field.kind === "textarea") {
     return <label className="pd-field">
       <span className="pd-field-label">{field.label}</span>

@@ -1,0 +1,106 @@
+{
+  "basic-dictionary.parquet": {
+    "columns": 4,
+    "compression": [
+      "SNAPPY"
+    ],
+    "createdBy": "parquet-cpp-arrow version 21.0.0",
+    "encodings": [
+      "PLAIN",
+      "RLE",
+      "RLE_DICTIONARY"
+    ],
+    "rowGroupRows": [
+      5
+    ],
+    "rowGroups": 1,
+    "rows": 5
+  },
+  "basic-snappy.parquet": {
+    "columns": 4,
+    "compression": [
+      "SNAPPY"
+    ],
+    "createdBy": "parquet-cpp-arrow version 21.0.0",
+    "encodings": [
+      "PLAIN",
+      "RLE",
+      "RLE_DICTIONARY"
+    ],
+    "rowGroupRows": [
+      5
+    ],
+    "rowGroups": 1,
+    "rows": 5
+  },
+  "basic-uncompressed.parquet": {
+    "columns": 4,
+    "compression": [
+      "UNCOMPRESSED"
+    ],
+    "createdBy": "parquet-cpp-arrow version 21.0.0",
+    "encodings": [
+      "PLAIN",
+      "RLE",
+      "RLE_DICTIONARY"
+    ],
+    "rowGroupRows": [
+      5
+    ],
+    "rowGroups": 1,
+    "rows": 5
+  },
+  "basic-zstd.parquet": {
+    "columns": 4,
+    "compression": [
+      "ZSTD"
+    ],
+    "createdBy": "parquet-cpp-arrow version 21.0.0",
+    "encodings": [
+      "PLAIN",
+      "RLE",
+      "RLE_DICTIONARY"
+    ],
+    "rowGroupRows": [
+      5
+    ],
+    "rowGroups": 1,
+    "rows": 5
+  },
+  "nested.parquet": {
+    "columns": 4,
+    "compression": [
+      "SNAPPY"
+    ],
+    "createdBy": "parquet-cpp-arrow version 21.0.0",
+    "encodings": [
+      "PLAIN",
+      "RLE",
+      "RLE_DICTIONARY"
+    ],
+    "rowGroupRows": [
+      3
+    ],
+    "rowGroups": 1,
+    "rows": 3
+  },
+  "row-groups.parquet": {
+    "columns": 4,
+    "compression": [
+      "SNAPPY"
+    ],
+    "createdBy": "parquet-cpp-arrow version 21.0.0",
+    "encodings": [
+      "PLAIN",
+      "RLE",
+      "RLE_DICTIONARY"
+    ],
+    "rowGroupRows": [
+      2,
+      2,
+      1
+    ],
+    "rowGroups": 3,
+    "rows": 5
+  }
+}

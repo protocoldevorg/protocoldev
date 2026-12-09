@@ -6,7 +6,7 @@ import type { KerberosInputMode } from "./engines/kerberos";
 import type { SshInputMode } from "./engines/ssh";
 import type { PqcAlgorithm, PqcOperation } from "./engines/pqc";
 
-export type FieldKind = "text" | "textarea" | "select" | "number";
+export type FieldKind = "text" | "textarea" | "select" | "number" | "file";
 
 export interface ToolField {
   name: string;
@@ -453,6 +453,26 @@ export const tools: ToolDefinition[] = [
     async run(values) {
       const engine = await import("./engines/dns");
       return engine.inspectDnsMessage({ packet: values.packet, chain: values.chain });
+    }
+  },
+  {
+    id: "parquet",
+    opportunity: "OP-61",
+    label: "Parquet footer, row-group & column inspector",
+    shortLabel: "Parquet",
+    description: "Reads the footer of a Parquet file and shows the schema, the row groups, the column chunks with their encodings and compression, and the column statistics. The file is read in the browser and never uploaded.",
+    spec: { label: "Apache Parquet format", url: "https://parquet.apache.org/docs/file-format/" },
+    fields: [
+      {
+        name: "file",
+        label: "Parquet file",
+        kind: "file",
+        hint: "Select a .parquet file, or paste its footer as hexadecimal or Base64. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/parquet");
+      return engine.inspectParquetFile({ file: values.file });
     }
   },
   {

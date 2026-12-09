@@ -22,6 +22,7 @@ const qrWifiFixture = (await readFile(resolve(fileURLToPath(new URL("../", impor
 const qrEpcFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/epc-sepa.txt"), "utf8")).trim();
 const otlpFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/otlp/trace-request.hex"), "utf8")).trim();
 const dnsFixture = async (name) => (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/dns/${name}`))).toString("hex");
+const parquetFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/parquet/${name}`);
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -247,10 +248,22 @@ try {
   assert.match(dnsResult ?? "", /"valid": true/u);
   assert.match(dnsResult ?? "", /"zone": "cloudflare\.com\."/u);
 
+  console.log("Checking the Parquet inspector…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("parquet");
+  await page.getByLabel("Parquet file").setInputFiles(parquetFixture("row-groups.parquet"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const parquetResult = await page.locator("pre.pd-json").textContent();
+  assert.match(parquetResult ?? "", /"rowGroups": 3/u);
+  assert.match(parquetResult ?? "", /"codecs": \[/u);
+  assert.match(parquetResult ?? "", /"SNAPPY"/u);
+  assert.match(parquetResult ?? "", /"createdBy": "parquet-cpp-arrow version 21\.0\.0"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {
