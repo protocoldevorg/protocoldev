@@ -1,0 +1,14 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Mustermann;Erika;;;
+FN:Erika Mustermann
+ORG:ProtocolDev GmbH;Engineering
+TITLE:Lead Engineer
+TEL;TYPE=CELL,VOICE:+49 30 901820
+TEL;TYPE=WORK,VOICE:+49 30 9018200
+EMAIL;TYPE=INTERNET,WORK:erika.mustermann@example.com
+ADR;TYPE=WORK:;;Hauptstrasse 1;Berlin;;10115;Germany
+URL:https://example.com/erika
+BDAY:1989-04-12
+NOTE:Conference badge
+END:VCARD

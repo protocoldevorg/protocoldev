@@ -36,3 +36,5 @@ The email authentication test fixtures under `test/fixtures/email/` were generat
 The SAML test fixtures under `test/fixtures/saml/` were generated with samlify (MIT) and xml-crypto (MIT). The generator script is stored next to the fixtures as `test/fixtures/saml/gen_saml.cjs`.
 
 The STUN test fixtures under `test/fixtures/webrtc/` were encoded with the `stun` package (MIT), a STUN and TURN implementation. The generator script is stored next to the fixtures as `test/fixtures/webrtc/gen_stun.cjs`. The WebRTC session descriptions were captured from a Chromium session and contain no private data.
+
+The QR code fixtures under `test/fixtures/qrcode/` were encoded into QR codes with the `qrcode` package (MIT) and decoded again with `zxing-wasm` (MIT), the WebAssembly port of the ZXing barcode library. The vCard and the GS1 element string were cross checked with the `vcf` and `gs1-parser` packages (MIT). The generator script is stored next to the fixtures as `test/fixtures/qrcode/gen_qr.cjs`.

@@ -18,6 +18,8 @@ const emailKeyFixture = (await readFile(resolve(fileURLToPath(new URL("../", imp
 const webrtcOfferFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/offer.sdp"), "utf8");
 const webrtcAnswerFixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/answer.sdp"), "utf8");
 const webrtcStunFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/webrtc/binding-response.hex"), "utf8")).trim();
+const qrWifiFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/wifi.txt"), "utf8")).trim();
+const qrEpcFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/qrcode/epc-sepa.txt"), "utf8")).trim();
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -197,10 +199,26 @@ try {
   assert.match(stunResult ?? "", /"address": "203\.0\.113\.42"/u);
   assert.match(stunResult ?? "", /"messageIntegrityValid": true/u);
 
+  console.log("Checking the QR payload decoder…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("qr-payload");
+  await page.getByLabel("Decoded barcode content").fill(qrWifiFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const qrResult = await page.locator("pre.pd-json").textContent();
+  assert.match(qrResult ?? "", /"format": "Wi-Fi network credentials"/u);
+  assert.match(qrResult ?? "", /"value": "ProtocolDev Office"/u);
+
+  await page.getByLabel("Decoded barcode content").fill(qrEpcFixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const epcResult = await page.locator("pre.pd-json").textContent();
+  assert.match(epcResult ?? "", /"format": "EPC and SEPA payment QR code"/u);
+  assert.match(epcResult ?? "", /"value": "12\.34"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

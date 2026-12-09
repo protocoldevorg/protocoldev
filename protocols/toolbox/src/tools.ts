@@ -396,6 +396,21 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "qr-payload",
+    opportunity: "OP-73",
+    label: "QR & barcode payload decoder",
+    shortLabel: "QR payloads",
+    description: "Decodes the structured content of QR codes and barcodes: Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps.",
+    spec: { label: "GS1 General Specifications", url: "https://www.gs1.org/standards/barcodes/application-identifiers" },
+    fields: [
+      { name: "payload", label: "Decoded barcode content", kind: "textarea", rows: 12, placeholder: "WIFI:T:WPA;S:MyNetwork;P:secret;H:false;;", hint: "Paste the text that a scanner or a camera app returns for the code." }
+    ],
+    async run(values) {
+      const engine = await import("./engines/qrcode");
+      return engine.inspectQrPayload({ payload: values.payload });
+    }
+  },
+  {
     id: "webrtc",
     opportunity: "OP-21",
     label: "WebRTC SDP diff & STUN packet inspector",

@@ -25,6 +25,7 @@ import { inspectX509 } from "../src/engines/x509";
 import { inspectPqc } from "../src/engines/pqc";
 import { inspectTlsClientHello } from "../src/engines/tls";
 import { inspectWebRtc } from "../src/engines/webrtc";
+import { inspectQrPayload } from "../src/engines/qrcode";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -1184,5 +1185,131 @@ describe("WebRTC session descriptions and STUN packets", () => {
   it("rejects input that is neither SDP nor a STUN packet", async () => {
     await expect(inspectWebRtc({ input: "hello" })).rejects.toThrow(/does not look like an SDP/);
     await expect(inspectWebRtc({ input: "zzzz", mode: "stun" })).rejects.toThrow(/not valid hexadecimal/);
+  });
+});
+
+describe("QR and barcode payloads", () => {
+  async function qrFixture(name: string): Promise<string> {
+    return (await readFile(fixture(`qrcode/${name}`), "utf8")).trim();
+  }
+
+  it("decodes Wi-Fi credentials and warns about the clear text password", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("wifi.txt") });
+    const data = result.data as { format: string; fields: Array<{ name: string; value: string }> };
+    expect(data.format).toBe("Wi-Fi network credentials");
+    const value = (name: string) => data.fields.find((field) => field.name === name)?.value;
+    expect(value("SSID")).toBe("ProtocolDev Office");
+    expect(value("Authentication")).toBe("WPA");
+    expect(value("Hidden network")).toBe("no");
+    expect(result.findings.some((item) => item.title === "The Wi-Fi password travels in clear text")).toBe(true);
+  });
+
+  it("decodes a vCard with its contact details", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("vcard.txt") });
+    const data = result.data as { format: string; fields: Array<{ name: string; value: string; note?: string }> };
+    expect(data.format).toBe("vCard");
+    const value = (name: string) => data.fields.find((field) => field.name === name)?.value;
+    expect(value("Name")).toBe("Erika Mustermann");
+    expect(value("Organization")).toBe("ProtocolDev GmbH, Engineering");
+    expect(value("Email1")).toBe("erika.mustermann@example.com");
+    expect(value("Phone1")).toBe("+49 30 901820");
+    expect(value("Phone2")).toBe("+49 30 9018200");
+    expect(value("Address1")).toContain("Hauptstrasse 1");
+    expect(value("Birthday")).toBe("1989-04-12");
+  });
+
+  it("decodes a vCalendar event", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("vcalendar.txt") });
+    const data = result.data as { format: string; fields: Array<{ name: string; value: string }> };
+    expect(data.format).toBe("vCalendar");
+    expect(data.fields.find((field) => field.name === "Event1")?.value).toBe("Protocol Toolbox review");
+    expect(data.fields.find((field) => field.name === "Start1")?.value).toBe("20260512T100000Z");
+  });
+
+  it("decodes an EMV merchant QR code", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("emv-merchant.txt") });
+    const data = result.data as { format: string; fields: Array<{ name: string; value: string }> };
+    expect(data.format).toBe("EMV merchant QR code");
+    const value = (prefix: string) => data.fields.find((field) => field.name.startsWith(prefix))?.value;
+    expect(value("Merchant name")).toBe("PROTOCOLDEV CAFE");
+    expect(value("Merchant city")).toBe("BERLIN");
+    expect(value("Merchant country code")).toBe("DE");
+    expect(value("Transaction currency")).toBe("978");
+    expect(value("Merchant URL")).toBe("https://example.com/pay");
+  });
+
+  it("decodes an EPC payment code and verifies its checksum", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("epc-sepa.txt") });
+    const data = result.data as { format: string; fields: Array<{ name: string; value: string }> };
+    expect(data.format).toBe("EPC and SEPA payment QR code");
+    const value = (name: string) => data.fields.find((field) => field.name === name)?.value;
+    expect(value("Merchant identifier")).toBe("DE33100205000001194700");
+    expect(value("Merchant name")).toBe("PROTOCOLDEV BERLIN");
+    expect(value("Postal code")).toBe("10115");
+    expect(value("Merchant city")).toBe("BERLIN");
+    expect(value("Merchant country")).toBe("DE");
+    expect(value("Currency")).toBe("EUR");
+    expect(value("Amount")).toBe("12.34");
+    expect(result.findings.some((item) => item.title === "The checksum of the EPC QR code is valid")).toBe(true);
+  });
+
+  it("reports a wrong EPC checksum", async () => {
+    const payload = await qrFixture("epc-sepa.txt");
+    const broken = `${payload.slice(0, -1)}${payload.slice(-1) === "1" ? "2" : "1"}`;
+    const result = inspectQrPayload({ payload: broken });
+    expect(result.findings.some((item) => item.title === "The checksum of the EPC QR code is wrong")).toBe(true);
+  });
+
+  it("decodes a GS1 element string with its application identifiers", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("gs1.txt") });
+    const data = result.data as { format: string; fields: Array<{ name: string; value: string }> };
+    expect(data.format).toBe("GS1 element string");
+    const value = (prefix: string) => data.fields.find((field) => field.name.startsWith(prefix))?.value;
+    expect(value("GTIN-14")).toBe("09521234543213");
+    expect(value("Batch or lot number")).toBe("LOT4711");
+    expect(value("Use by date")).toBe("270630");
+    expect(value("Best before date")).toBe("260630");
+  });
+
+  it("decodes a one time password URI", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("otpauth.txt") });
+    const data = result.data as { format: string; fields: Array<{ name: string; value: string }> };
+    expect(data.format).toBe("One time password URI");
+    const value = (name: string) => data.fields.find((field) => field.name === name)?.value;
+    expect(value("Type")).toBe("totp");
+    expect(value("Secret")).toBe("JBSWY3DPEHPK3PXP");
+    expect(value("Issuer")).toBe("ProtocolDev");
+    expect(value("Digits")).toBe("6");
+  });
+
+  it("decodes a magnet link and converts its info hash", async () => {
+    const result = inspectQrPayload({ payload: await qrFixture("magnet.txt") });
+    const data = result.data as { fields: Array<{ name: string; value: string; note?: string }> };
+    const hash = data.fields.find((field) => field.name === "Info hash");
+    expect(hash?.value).toBe("9b7c1e6f2a3b4c5d6e7f8091a2b3c4d5e6f70819");
+  });
+
+  it("decodes a geo URI and a plain link", async () => {
+    const geo = inspectQrPayload({ payload: await qrFixture("geo.txt") });
+    const geoData = geo.data as { fields: Array<{ name: string; value: string }> };
+    expect(geoData.fields.find((field) => field.name === "Latitude")?.value).toBe("52.520008");
+    expect(geoData.fields.find((field) => field.name === "Longitude")?.value).toBe("13.404954");
+
+    const url = inspectQrPayload({ payload: await qrFixture("url.txt") });
+    const urlData = url.data as { fields: Array<{ name: string; value: string }> };
+    expect(urlData.fields.find((field) => field.name === "Scheme")?.value).toBe("https");
+    expect(urlData.fields.find((field) => field.name === "Host")?.value).toBe("example.com");
+    expect(urlData.fields.find((field) => field.name === "Path")?.value).toBe("/protocols/dns");
+  });
+
+  it("reports plain text payloads", async () => {
+    const result = inspectQrPayload({ payload: "just some text" });
+    const data = result.data as { format: string };
+    expect(data.format).toBe("Plain text");
+    expect(result.findings.some((item) => item.title === "The payload has no known structure")).toBe(true);
+  });
+
+  it("rejects an empty payload", async () => {
+    expect(() => inspectQrPayload({ payload: "  " })).toThrow(/Paste the decoded content/);
   });
 });
