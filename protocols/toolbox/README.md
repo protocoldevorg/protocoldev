@@ -1,0 +1,51 @@
+# Protocol Toolbox
+
+Protocol Toolbox is a browser-based collection of focused protocol inspection tools. It turns opaque wire data into structured, searchable JSON without uploading certificates, tokens, private keys, or captured traffic.
+
+## Available tools
+
+The workspace currently covers 12 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 14 task-specific tools:
+
+| Opportunity | Tool | What it does |
+| --- | --- | --- |
+| OP-01 | CTAP2 CBOR inspector | Decodes CTAP2 commands, integer-keyed parameters, COSE keys, and status errors. |
+| OP-04 | OAuth token exchange builder; DPoP proof inspector | Builds RFC 8693 requests and generates or verifies RFC 9449 DPoP proofs. |
+| OP-12 | MCP schema & endpoint linter; MCP JSON-RPC & SSE frames | Validates MCP tool schemas and inspects MCP JSON-RPC or SSE traffic. |
+| OP-15 | LLM stream & tool-call analyzer | Inspects OpenAI, Anthropic, SSE, and NDJSON streams, timings, usage, and tool calls. |
+| OP-16 | TLS ClientHello & fingerprint inspector | Decodes TLS 1.2/1.3 ClientHello data and calculates JA3 and JA4 fingerprints. |
+| OP-32 | Protobuf wire & schema inspector | Decodes raw Protobuf fields or applies an inline `.proto` schema. |
+| OP-33 | Binary JSON-family inspector | Detects and decodes CBOR, MessagePack, and BSON. |
+| OP-54 | X.509 & PKCS#10 inspector | Inspects certificates, chains, and certificate signing requests. |
+| OP-56 | Cron & DST schedule simulator | Expands schedules in real IANA zones and compares daylight-saving behavior. |
+| OP-68 | CSP & browser policy evaluator | Evaluates CSP, Permissions-Policy, and Trusted Types together. |
+| OP-69 | HTTP cache & cookie checker | Simulates cache freshness and checks cookie scope and security attributes. |
+| OP-71 | Post-quantum key & signature simulator | Generates ML-KEM/ML-DSA keys and performs encapsulation, decapsulation, signing, and verification. |
+
+The complete 75-row opportunity matrix and current implementation status are stored in [`src/opportunities.json`](src/opportunities.json).
+
+## Privacy and network boundary
+
+All tools run in the browser and do not log or persist input. Generated private keys and signatures remain in page memory until the page is closed or reloaded.
+
+The MCP endpoint inspector is the only network-capable flow. It sends a request only after the user enters an explicit HTTPS endpoint and selects **Inspect endpoint**. The endpoint must use HTTPS unless it points to a loopback address, and credentials embedded in the URL are rejected. Request headers are used for that request only.
+
+## Development
+
+```sh
+npm install
+npm run dev --workspace=@protocoldev/toolbox
+```
+
+Useful checks:
+
+```sh
+npm test --workspace=@protocoldev/toolbox
+npm run build --workspace=@protocoldev/toolbox
+npm run test:browser --workspace=@protocoldev/toolbox
+```
+
+The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, and TLS JA3/JA4 calculation. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
+
+## Release status
+
+This workspace is **In development**. It must not be marked `Ready for release` or `Live` until the release review in [`RELEASES.md`](../../RELEASES.md) passes and the public HTTPS deployment has been verified.

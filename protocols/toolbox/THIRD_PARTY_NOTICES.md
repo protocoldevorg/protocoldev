@@ -1,0 +1,26 @@
+# Third-party notices
+
+Protocol Toolbox uses the following permissively licensed packages. The list covers direct runtime dependencies used by this workspace; transitive dependency licenses remain with their respective packages in `node_modules`.
+
+| Package | License | Use in Protocol Toolbox |
+| --- | --- | --- |
+| `@modelcontextprotocol/sdk` | MIT | MCP client transport and protocol types. |
+| `@msgpack/msgpack` | ISC | MessagePack decoding. |
+| `@noble/hashes` | MIT | MD5 and SHA-256 fingerprints for TLS JA3/JA4. |
+| `@noble/post-quantum` | MIT | ML-KEM and ML-DSA key, encapsulation, and signature operations. |
+| `@peculiar/x509` | MIT | X.509 and PKCS#10 parsing and signature verification. |
+| `@scure/base` | MIT | Base64 and Base64url encoding and decoding. |
+| `ajv` | MIT | JSON Schema validation for MCP tools. |
+| `bson` | Apache-2.0 | BSON decoding. |
+| `cbor-x` | MIT | CBOR decoding. |
+| `cron-parser` | MIT | Cron expression expansion. |
+| `csp_evaluator` | Apache-2.0 | CSP, Permissions-Policy, and Trusted Types evaluation. |
+| `eventsource-parser` | MIT | Server-Sent Events parsing. |
+| `jose` | MIT | JOSE/JWT parsing and DPoP proof operations. |
+| `luxon` | MIT | IANA time-zone and daylight-saving calculations. |
+| `protobufjs` | BSD-3-Clause | Inline `.proto` schema parsing and message decoding. |
+| `read-tls-client-hello` | Apache-2.0 | IANA TLS lookup tables; the ClientHello/JA3/JA4 approach was adapted for browser use. |
+| `reflect-metadata` | Apache-2.0 | Metadata support required by the MCP SDK dependency graph. |
+| `set-cookie-parser` | MIT | `Set-Cookie` parsing and validation. |
+
+The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.

@@ -1,0 +1,63 @@
+{
+  "name": "@protocoldev/toolbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "npm run build && wrangler deploy --config wrangler.toml --strict",
+    "prebuild": "npm run prepare:brand",
+    "prepare:brand": "node ../../packages/brand/scripts/prepare-workbench.mjs toolbox protocols/toolbox/public",
+    "dev": "vite --host 127.0.0.1 --port 4180",
+    "build": "vite build && tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "npm run build && node scripts/verify-browser.mjs",
+    "postbuild": "node ../../scripts/inject-shell.mjs dist/index.html dist/index.html"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@msgpack/msgpack": "^3.1.3",
+    "@noble/hashes": "^1.8.0",
+    "@noble/post-quantum": "^0.7.1",
+    "@peculiar/x509": "^3.1.0",
+    "@scure/base": "^2.4.0",
+    "ajv": "^8.20.0",
+    "bson": "^7.3.4",
+    "cbor-x": "^1.6.9",
+    "cron-parser": "^5.10.7",
+    "csp_evaluator": "^1.1.8",
+    "eventsource-parser": "^4.1.3",
+    "jose": "^6.3.1",
+    "luxon": "^3.7.2",
+    "protobufjs": "^8.8.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "read-tls-client-hello": "^2.0.0",
+    "reflect-metadata": "^0.2.2",
+    "set-cookie-parser": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  },
+  "protocoldev": {
+    "title": "Protocol Toolbox",
+    "protocol": "Browser-based protocol inspection tools",
+    "standard": "Protocol Toolbox",
+    "summary": "Inspect protocol messages, schemas, certificates, policies, streams, and schedules with private client-side tools.",
+    "area": "Developer tools",
+    "status": "In development",
+    "url": "https://tools.protocoldev.org/",
+    "deployment": {
+      "provider": "cloudflare",
+      "type": "worker",
+      "target": "protocoldev-toolbox",
+      "config": "wrangler.toml"
+    },
+    "order": 9
+  }
+}

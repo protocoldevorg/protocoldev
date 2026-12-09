@@ -28,6 +28,7 @@ const workbenchPages = [
   "protocols/openid4vci/dist/index.html",
   "protocols/openid4vp/dist/index.html",
   "protocols/poppy/dist/client/index.html",
+  "protocols/toolbox/dist/index.html",
   "protocols/ucp/dist/index.html",
   "protocols/webauthn/public/index.html",
 ];

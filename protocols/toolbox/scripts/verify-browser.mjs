@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, resolve, sep } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const root = resolve(fileURLToPath(new URL("../", import.meta.url)), "dist");
+const fixture = await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/certificate.pem"), "utf8");
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2"
+};
+
+const server = createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url ?? "/", "http://127.0.0.1");
+    const pathname = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+    const file = resolve(root, `.${pathname}`);
+    if (file !== root && !file.startsWith(`${root}${sep}`)) {
+      response.writeHead(403).end();
+      return;
+    }
+    const body = await readFile(file);
+    response.writeHead(200, {
+      "content-type": contentTypes[extname(file)] ?? "application/octet-stream",
+      "cache-control": "no-store"
+    });
+    response.end(body);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+let browser;
+try {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(origin, { signal: AbortSignal.timeout(1_000) });
+      if (response.ok) break;
+    } catch {
+      await delay(100);
+    }
+  }
+
+  console.log("Launching Chrome…");
+  browser = await chromium.launch({ channel: "chrome", chromiumSandbox: true });
+  console.log("Chrome launched.");
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(15_000);
+  const pageErrors = [];
+  const externalRequests = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.origin !== origin) externalRequests.push(request.url());
+  });
+
+  console.log(`Opening ${origin}…`);
+  const response = await page.goto(origin);
+  assert.equal(response?.status(), 200);
+  await page.getByRole("heading", { name: "Protocol Toolbox" }).waitFor();
+  await page.locator('canvas[data-pd-silk="workbench"][data-silk-state]').waitFor({ state: "attached" });
+
+  console.log("Checking MCP lint…");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  await page.getByText("toolCount", { exact: false }).waitFor();
+  console.log("MCP lint passed.");
+
+  console.log("Checking Protobuf…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("protobuf");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  const protobufResult = await page.locator("pre.pd-json").textContent();
+  assert.match(protobufResult ?? "", /"name": "abc"/u);
+  assert.match(protobufResult ?? "", /"count": 3/u);
+
+  console.log("Checking DPoP…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("dpop");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  assert.match(await page.locator("pre.pd-json").textContent() ?? "", /"proof": "eyJ/u);
+
+  console.log("Checking X.509…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("x509");
+  await page.getByLabel("PEM or DER certificate / CSR").fill(fixture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  assert.match(await page.locator("pre.pd-json").textContent() ?? "", /api\.protocoldev\.test/u);
+
+  console.log("Checking post-quantum key generation…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("pqc");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  const pqcResult = await page.locator("pre.pd-json").textContent();
+  assert.match(pqcResult ?? "", /"family": "ML-KEM"/u);
+  assert.match(pqcResult ?? "", /"publicKeyBytes": 1184/u);
+
+  console.log("Checking TLS ClientHello fingerprints…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("tls");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
+  const tlsResult = await page.locator("pre.pd-json").textContent();
+  assert.match(tlsResult ?? "", /"ja3": "8f71812d5729e18c288b7db8ca5d2606"/u);
+  assert.match(tlsResult ?? "", /"ja4": "t13d0306h2_55b375c5d22e_ae33b6706940"/u);
+
+  assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
+  assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, zero unexpected network requests, and mobile layout.");
+} finally {
+  await browser?.close();
+  if (server.listening) {
+    const closed = once(server, "close");
+    server.close();
+    await closed;
+  }
+}
