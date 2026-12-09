@@ -216,13 +216,24 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  deploy:
-    name: Deploy ${{ needs.gate.outputs.type }} · ${{ needs.gate.outputs.target }}
+  approval:
+    name: Approve ${{ needs.gate.outputs.id }} production release
     needs: [gate, verify]
     if: inputs.promotion == 'hosted'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: protocoldev-production
+    steps:
+      - name: Record the release approval
+        run: echo "${{ needs.gate.outputs.id }} is approved for production release."
+
+  deploy:
+    name: Deploy ${{ needs.gate.outputs.type }} · ${{ needs.gate.outputs.target }}
+    needs: [gate, verify, approval]
+    if: inputs.promotion == 'hosted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: site-production
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -253,7 +264,7 @@ jobs:
         if: needs.gate.outputs.type == 'pages'
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy ${{ needs.gate.outputs.output }} --project-name=${{ needs.gate.outputs.target }} --branch=main
 
@@ -261,7 +272,7 @@ jobs:
         if: needs.gate.outputs.type == 'worker'
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_PROTOCOL_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config=${{ needs.gate.outputs.config }}
 

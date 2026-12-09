@@ -28,16 +28,13 @@ for _ in $(seq 1 240); do
       ;;
   esac
 
-  if [ "$approved" -eq 0 ]; then
-    env_id=$(gh api "repos/$repo/actions/runs/$run_id/pending_deployments" --jq '.[0].environment.id' 2>/dev/null || true)
-    if [ -n "$env_id" ] && [ "$env_id" != "null" ]; then
-      gh api --method POST "repos/$repo/actions/runs/$run_id/pending_deployments" \
-        --input - >/dev/null <<EOF
-{ "environment_ids": [ $env_id ], "state": "approved", "comment": "Deploy the shared shell and site-wide search to $protocol." }
+  env_ids=$(gh api "repos/$repo/actions/runs/$run_id/pending_deployments" --jq '[.[].environment.id] | join(",")' 2>/dev/null || true)
+  if [ -n "$env_ids" ] && [ "$env_ids" != "null" ]; then
+    gh api --method POST "repos/$repo/actions/runs/$run_id/pending_deployments" \
+      --input - >/dev/null <<EOF
+{ "environment_ids": [ $env_ids ], "state": "approved", "comment": "Deploy the shared workbench shell to $protocol." }
 EOF
-      echo "approved deployment for $protocol"
-      approved=1
-    fi
+    echo "approved deployment for $protocol (environments: $env_ids)"
   fi
   sleep 10
 done
