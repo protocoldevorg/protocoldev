@@ -34,6 +34,7 @@
     "fflate": "^0.8.4",
     "jose": "^6.3.1",
     "luxon": "^3.7.2",
+    "oauth4webapi": "^3.8.9",
     "protobufjs": "^8.8.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -44,6 +45,7 @@
     "xml-crypto": "^6.4.0"
   },
   "devDependencies": {
+    "@openeudi/openid4vp": "^0.21.1",
     "@types/luxon": "^3.7.6",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",

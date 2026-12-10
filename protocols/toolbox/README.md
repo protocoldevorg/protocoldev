@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 26 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 28 task-specific tools:
+The workspace currently covers 27 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 29 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ The workspace currently covers 26 opportunities from `Online_Protocol_Tool_Oppor
 | OP-35 | EMV chip card BER-TLV & APDU decoder | Decodes ISO 7816-4 commands and responses with their status word, parses the data objects of the EMV application layer with their names and values, and masks the cardholder number and the track data in the findings. |
 | OP-13 | A2A agent card validator & task lifecycle simulator | Validates an Agent Card against the v1.0 data model, verifies the JSON Web Signature of the card with the JCS canonicalization of the specification, and replays a trace of task states through the state machine of the protocol. |
 | OP-02 | Passkey-to-session ceremony workbench | Runs a real passkey ceremony in the browser, verifies the authenticator data and the assertion signature with WebCrypto, opens a session that is bound to the passkey and to a device key, and checks an OIDC ID token against the ceremony. |
+| OP-03 | OpenID4VCI & OpenID4VP credential issuer and wallet simulator | Builds the metadata of an issuer, a credential offer, and the response of a token endpoint that issues a credential, then builds the requests of a wallet and of a verifier with a real DPoP proof and a selective disclosure. |
 | OP-51 | OTLP trace, metric & log payload viewer | Decodes the protobuf and the JSON encoding of the OTLP export requests and shows the span tree with the duration, the status, and the attributes. |
 | OP-73 | QR & barcode payload decoder | Decodes Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps. |
 | OP-22 | Email header auth chain & ARC verifier | Verifies DKIM body and header hashes, checks the ARC chain and seals, and evaluates DMARC alignment. |
