@@ -1,0 +1,17 @@
+{
+  "sessionSetupMessages": 14,
+  "registrationMessages": 2,
+  "callId": "a84b4c76e66710",
+  "branches": 3,
+  "participants": [
+    "alice",
+    "bob"
+  ],
+  "sessionDescriptions": 3,
+  "rtpVectors": 4,
+  "senderReportType": 200,
+  "receiverReportType": 201,
+  "senderReportPacketCount": 42,
+  "senderReportOctetCount": 4321,
+  "receiverReportJitter": 12
+}

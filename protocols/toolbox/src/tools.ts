@@ -816,6 +816,52 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "sip",
+    opportunity: "OP-41",
+    label: "SIP ladder diagram & response code debugger",
+    shortLabel: "SIP",
+    description: "Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, and parses the session descriptions and the packets of RTP and of RTCP.",
+    spec: { label: "RFC 3261, RFC 3264, RFC 3550", url: "https://www.rfc-editor.org/rfc/rfc3261" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "message",
+        options: [
+          { value: "message", label: "Messages: the headers, the checks, and the digest authentication" },
+          { value: "ladder", label: "Ladder: the transactions, the dialogs, and the diagram of the call" },
+          { value: "sdp", label: "SDP: the session description with the codecs and the candidates" },
+          { value: "rtp", label: "RTP and RTCP: the packets of the media and the reports" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Payload",
+        kind: "textarea",
+        rows: 12,
+        defaultValue: "INVITE sip:bob@biloxi.com SIP/2.0\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nMax-Forwards: 70\r\nTo: Bob <sip:bob@biloxi.com>\r\nFrom: Alice <sip:alice@atlanta.com>;tag=1928301774\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nContact: <sip:alice@pc33.atlanta.com>\r\nContent-Type: application/sdp\r\nContent-Length: 0\r\n\r\n",
+        hint: "The messages of SIP, one after the other. The SDP mode reads a session description, and the RTP mode reads the packets as hexadecimal."
+      },
+      {
+        name: "password",
+        label: "Password of the account (optional)",
+        kind: "text",
+        placeholder: "the password of the account",
+        hint: "With the password, the digest of the credentials of the client is verified against the password.",
+        visibleWhen: { field: "mode", equals: ["message"] }
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/sip");
+      return engine.inspectSip({
+        mode: values.mode as "message" | "ladder" | "sdp" | "rtp",
+        payload: values.payload,
+        password: values.password || undefined
+      });
+    }
+  },
+  {
     id: "cache-cookie",
     opportunity: "OP-69",
     label: "HTTP cache & cookie checker",

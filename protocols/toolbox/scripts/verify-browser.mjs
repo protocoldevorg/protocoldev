@@ -425,10 +425,49 @@ try {
   assert.match(emvPanResult ?? "", /"masked": "\*+1234"/u);
   assert.match(emvPanResult ?? "", /cardholder number/u);
 
+  console.log("Checking the SIP inspector…");
+  const sipFixtures = JSON.parse(
+    await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/sip/fixtures.json"), "utf8")
+  );
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("sip");
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("message");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(sipFixtures.messages[2].text);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const sipMessageResult = await page.locator("pre.pd-json").textContent();
+  assert.match(sipMessageResult ?? "", /"method": "INVITE"/u);
+  assert.match(sipMessageResult ?? "", /"callId": "a84b4c76e66710"/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("ladder");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(
+    sipFixtures.messages.filter((message) => message.section === "session-setup").map((message) => message.text).join("")
+  );
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const sipLadderResult = await page.locator("pre.pd-json").textContent();
+  assert.match(sipLadderResult ?? "", /sequenceDiagram/u);
+  assert.match(sipLadderResult ?? "", /participant P0 as alice/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("sdp");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(sipFixtures.sessionDescriptions[0].text);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const sipSdpResult = await page.locator("pre.pd-json").textContent();
+  assert.match(sipSdpResult ?? "", /"media": 3/u);
+  assert.match(sipSdpResult ?? "", /PCMU/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("rtp");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(sipFixtures.rtp[1].hex);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const sipRtpResult = await page.locator("pre.pd-json").textContent();
+  assert.match(sipRtpResult ?? "", /"payloadType": 8/u);
+  assert.match(sipRtpResult ?? "", /"payloadTypeName": "PCMA"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {
