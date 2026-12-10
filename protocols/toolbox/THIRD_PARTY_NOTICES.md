@@ -112,3 +112,15 @@ authentication was computed with the library of hashes of Node, so that the
 engine of the inspector is checked against a second implementation of the
 algorithm of RFC 2617. The generator script is stored next to the fixtures as
 `test/fixtures/sip/gen_sip.mjs`.
+
+The fixtures of the inspector of HL7 v2 and of FHIR under
+`test/fixtures/hl7/` hold the examples of the messages of the repository
+`panates/node-hl7v2` (BSD-3-Clause,
+<https://github.com/panates/node-hl7v2>), which holds the parser `hl7v2` and
+the dictionary `hl7v2-dictionary`, and the documents of the test data of the
+repository `lantanagroup/FHIR.js` (ISC, <https://github.com/lantanagroup/FHIR.js>),
+which holds the validator `fhir`. Every message was read a second time with
+the parser of the package `hl7v2`, and the names of the fields and the coded
+values of the tables of the inspector under `src/engines/hl7-tables.ts` come
+from the dictionary `hl7v2-dictionary` of the same project. The generator
+script is stored next to the fixtures as `test/fixtures/hl7/gen_hl7.mjs`.

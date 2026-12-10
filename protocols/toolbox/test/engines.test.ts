@@ -38,6 +38,7 @@ import { inspectBle } from "../src/engines/ble";
 import { inspectSip } from "../src/engines/sip";
 import { inspectOci } from "../src/engines/oci";
 import { inspectTerraform } from "../src/engines/terraform";
+import { inspectHl7 } from "../src/engines/hl7";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -3091,5 +3092,184 @@ describe("Terraform plans and states", () => {
 
   it("refuses a payload that is not JSON", async () => {
     expect(() => inspectTerraform({ mode: "plan", payload: "not json" })).toThrow(/valid JSON/);
+  });
+});
+
+describe("HL7 v2 messages and documents of FHIR", () => {
+  it("names the segments and the fields of a message of HL7 v2", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      messages: Array<{ name: string; text: string; reference: { messages: Array<{ segmentTypes: string[]; version: string; messageType: string; triggerEvent: string }> } }>;
+    };
+    const entry = fixtures.messages.find((message) => message.name === "adt-a01");
+    const result = await inspectHl7({ mode: "v2", payload: entry?.text ?? "" });
+    const reference = entry?.reference.messages[0];
+    expect(result.summary.version).toBe(reference?.version);
+    expect(result.summary.messageType).toBe(reference?.messageType);
+    expect(result.summary.triggerEvent).toBe(reference?.triggerEvent);
+    const data = result.data as { segments: Array<{ type: string; fields: Array<{ position: number; name?: string; value: string; phi: boolean }> }> };
+    expect(data.segments.map((segment) => segment.type)).toEqual(reference?.segmentTypes);
+    const pid = data.segments.find((segment) => segment.type === "PID");
+    const name = pid?.fields.find((field) => field.position === 5);
+    expect(name?.name).toBe("Patient Name");
+    // The values of the identifiers are not written again in the result.
+    expect(name?.value).toBe("[redacted]");
+    const birthDate = pid?.fields.find((field) => field.position === 7);
+    expect(birthDate?.name).toBe("Date/Time of Birth");
+  });
+
+  it("reads the codes of the tables of the standard", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      messages: Array<{ name: string; text: string }>;
+    };
+    const entry = fixtures.messages.find((message) => message.name === "adt-a01");
+    const result = await inspectHl7({ mode: "v2", payload: entry?.text ?? "" });
+    const data = result.data as { codedValues: Array<{ segment: string; position: number; code: string; description: string }> };
+    const sex = data.codedValues.find((item) => item.segment === "PID" && item.position === 8);
+    expect(sex?.code).toBe("F");
+    expect(sex?.description).toBe("Female");
+    expect((result.summary.codedValues as number) > 0).toBe(true);
+  });
+
+  it("reads every message of a batch of HL7 v2", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      messages: Array<{ name: string; text: string; reference: { batch: boolean; messages: Array<{ controlId: string }> } }>;
+    };
+    const entry = fixtures.messages.find((message) => message.name === "batch");
+    const result = await inspectHl7({ mode: "v2", payload: entry?.text ?? "" });
+    expect(result.summary.segments).toBeGreaterThan(10);
+    expect(result.findings.some((item) => item.title.includes("The payload holds a batch"))).toBe(true);
+    const data = result.data as { segments: Array<{ type: string }> };
+    expect(data.segments.filter((segment) => segment.type === "MSH").length).toBe(entry?.reference.messages.length);
+  });
+
+  it("points at the fields that the standard requires and that are empty", async () => {
+    const result = await inspectHl7({
+      mode: "v2",
+      payload: "MSH|^~\\&|LAB|LAB|EHR|EHR|20240115103000||ADT^A01|MSG1|P|2.5.1\rPID|1||123456^^^MRN||\r"
+    });
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("the standard requires"))).toBe(true);
+    expect((result.summary.missingRequiredFields as number) > 0).toBe(true);
+  });
+
+  it("lists the fields that carry the identifiers of a patient", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      messages: Array<{ name: string; text: string }>;
+    };
+    const entry = fixtures.messages.find((message) => message.name === "adt-a01");
+    const result = await inspectHl7({ mode: "v2", payload: entry?.text ?? "" });
+    expect((result.summary.phiFields as number) > 0).toBe(true);
+    const data = result.data as { phiFields: Array<{ segment: string; position: number }> };
+    expect(data.phiFields.some((field) => field.segment === "PID" && field.position === 5)).toBe(true);
+    expect(data.phiFields.some((field) => field.segment === "PID" && field.position === 3)).toBe(true);
+  });
+
+  it("builds a copy of a message of HL7 v2 that may be shared", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      messages: Array<{ name: string; text: string }>;
+    };
+    const entry = fixtures.messages.find((message) => message.name === "adt-a01");
+    const result = await inspectHl7({ mode: "v2", payload: entry?.text ?? "" });
+    const data = result.data as { redacted: Array<{ type: string; text: string }> };
+    const pid = data.redacted.find((segment) => segment.type === "PID");
+    expect(pid?.text).not.toContain("Yılmaz");
+    expect(pid?.text).not.toContain("Atatürk");
+    expect(pid?.text).toContain("[redacted]");
+    const msh = data.redacted.find((segment) => segment.type === "MSH");
+    expect(msh?.text).toContain("REGADT");
+  });
+
+  it("reads a resource of FHIR and the identifiers that it holds", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      fhir: Array<{ name: string; text: string; reference: { resourceType: string; id: string | null } }>;
+    };
+    const entry = fixtures.fhir.find((document) => document.name === "immunization");
+    const result = await inspectHl7({ mode: "fhir", payload: entry?.text ?? "" });
+    expect(result.summary.resourceType).toBe(entry?.reference.resourceType);
+    const data = result.data as { phiElements: Array<{ path: string; name: string }> };
+    expect(data.phiElements.some((element) => element.path === "patient.reference")).toBe(false);
+    expect(data.phiElements.some((element) => element.path.startsWith("text"))).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("The narrative of the document"))).toBe(true);
+  });
+
+  it("builds a copy of a document of FHIR that may be shared", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      fhir: Array<{ name: string; text: string }>;
+    };
+    const entry = fixtures.fhir.find((document) => document.name === "bundle-transaction");
+    const result = await inspectHl7({ mode: "fhir", payload: entry?.text ?? "" });
+    const data = result.data as { redacted: { entry: Array<{ resource: { name?: unknown; text?: unknown } }> } };
+    const text = JSON.stringify(data.redacted);
+    expect(text).not.toContain("Chalmers");
+    expect(text).not.toContain("Peter");
+    expect(text).toContain("[redacted]");
+  });
+
+  it("reads every field of every message like the parser of the reference does", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("hl7/fixtures.json"), "utf8")) as {
+      messages: Array<{
+        name: string;
+        text: string;
+        reference: {
+          messages: Array<{
+            segmentTypes: string[];
+            fields: Array<Array<{ position: number; name?: string; value: string; components: string[] }>>;
+          }>;
+        };
+      }>;
+    };
+    for (const entry of fixtures.messages) {
+      const result = await inspectHl7({ mode: "v2", payload: entry.text });
+      const data = result.data as {
+        segments: Array<{ type: string; fields: Array<{ position: number; name?: string; value: string; components: string[]; phi: boolean }> }>;
+      };
+      // The parser of the reference reads every message of a batch on its own.
+      const messages: Array<typeof data.segments> = [];
+      let current: typeof data.segments = [];
+      for (const segment of data.segments) {
+        if (segment.type === "MSH") {
+          if (current.length) messages.push(current);
+          current = [segment];
+          continue;
+        }
+        // The headers of the file and of the batch come before the first
+        // message of the file, and their trailers come after the last.
+        if (current.length && segment.type !== "BTS" && segment.type !== "FTS") current.push(segment);
+      }
+      if (current.length) messages.push(current);
+      const expected = entry.reference.messages;
+      expect(messages.length).toBe(expected.length);
+      for (let index = 0; index < expected.length; index += 1) {
+        const segments = messages[index] ?? [];
+        expect(segments.map((segment) => segment.type)).toEqual(expected[index]?.segmentTypes);
+        for (let position = 0; position < segments.length; position += 1) {
+          const fields = segments[position]?.fields ?? [];
+          const referenceFields = expected[index]?.fields[position] ?? [];
+          for (const referenceField of referenceFields) {
+            const field = fields.find((item) => item.position === referenceField.position);
+            // The reference writes the separators of the structure with the
+            // sequences of escape; the inspector shows them as they are.
+            const expected = referenceField.value
+              .replace(/\\F\\/gu, "|")
+              .replace(/\\S\\/gu, "^")
+              .replace(/\\T\\/gu, "&")
+              .replace(/\\R\\/gu, "~")
+              .replace(/\\E\\/gu, "\\");
+            expect(field?.name, `${entry.name} ${segments[position]?.type}-${referenceField.position}`).toBe(referenceField.name);
+            // The values of the identifiers are masked in the result.
+            if (field?.phi) continue;
+            expect(field?.value, `${entry.name} ${segments[position]?.type}-${referenceField.position}`).toBe(expected);
+            // The reference reads the numeric types as numbers.
+            expect(
+              field?.components,
+              `${entry.name} ${segments[position]?.type}-${referenceField.position}`
+            ).toEqual(referenceField.components.map((component) => String(component)));
+          }
+        }
+      }
+    }
+  });
+
+  it("refuses a document of FHIR that is not JSON", async () => {
+    expect(() => inspectHl7({ mode: "fhir", payload: "not json" })).toThrow(/not JSON/);
   });
 });

@@ -1,0 +1,1655 @@
+{
+  "messages": [
+    {
+      "name": "adt-a01",
+      "text": "MSH|^~\\&|REGADT|GOOD HEALTH HOSPITAL|EHR|GOOD HEALTH HOSPITAL|20250301101500+0300||ADT^A01^ADT_A01|MSG00001|P|2.5\nEVN|A01|20250301101500+0300\nPID|1||123456^^^GHH^MR~98765432100^^^TRNVI^NNTUR||Yılmaz^Ayşe^Gül^^Dr.||19800512|F|||Atatürk Cad. 12^^İstanbul^^34000^TUR||^PRN^PH^^90^212^5551234\nNK1|1|Yılmaz^Mehmet|SPO^Spouse^HL70063||^PRN^PH^^90^532^5554321\nPV1|1|I|2000^2012^01||||004777^Doğan^Ali^^^Dr.|||SUR||||ADM|A0\n",
+      "reference": {
+        "batch": false,
+        "batches": 0,
+        "messages": [
+          {
+            "version": "2.5",
+            "messageType": "ADT",
+            "triggerEvent": "A01",
+            "controlId": "MSG00001",
+            "segmentTypes": [
+              "MSH",
+              "EVN",
+              "PID",
+              "NK1",
+              "PV1"
+            ],
+            "fields": [
+              [
+                {
+                  "position": 1,
+                  "name": "Field Separator",
+                  "value": "\\F\\",
+                  "components": [
+                    "|"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Encoding Characters",
+                  "value": "\\S\\\\R\\\\E\\\\T\\",
+                  "components": [
+                    "^~\\&"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Sending Application",
+                  "value": "REGADT",
+                  "components": [
+                    "REGADT"
+                  ]
+                },
+                {
+                  "position": 4,
+                  "name": "Sending Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Receiving Application",
+                  "value": "EHR",
+                  "components": [
+                    "EHR"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Receiving Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time Of Message",
+                  "value": "20250301101500+0300",
+                  "components": [
+                    "20250301101500+0300"
+                  ]
+                },
+                {
+                  "position": 9,
+                  "name": "Message Type",
+                  "value": "ADT^A01^ADT_A01",
+                  "components": [
+                    "ADT",
+                    "A01",
+                    "ADT_A01"
+                  ]
+                },
+                {
+                  "position": 10,
+                  "name": "Message Control ID",
+                  "value": "MSG00001",
+                  "components": [
+                    "MSG00001"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Processing ID",
+                  "value": "P",
+                  "components": [
+                    "P"
+                  ]
+                },
+                {
+                  "position": 12,
+                  "name": "Version ID",
+                  "value": "2.5",
+                  "components": [
+                    "2.5"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Event Type Code",
+                  "value": "A01",
+                  "components": [
+                    "A01"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Recorded Date/Time",
+                  "value": "20250301101500+0300",
+                  "components": [
+                    "20250301101500+0300"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PID",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Patient Identifier List",
+                  "value": "123456^^^GHH^MR~98765432100^^^TRNVI^NNTUR",
+                  "components": [
+                    "123456",
+                    "",
+                    "",
+                    "GHH",
+                    "MR"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Patient Name",
+                  "value": "Yılmaz^Ayşe^Gül^^Dr.",
+                  "components": [
+                    "Yılmaz",
+                    "Ayşe",
+                    "Gül",
+                    "",
+                    "Dr."
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time of Birth",
+                  "value": "19800512",
+                  "components": [
+                    "19800512"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Administrative Sex",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Patient Address",
+                  "value": "Atatürk Cad. 12^^İstanbul^^34000^TUR",
+                  "components": [
+                    "Atatürk Cad. 12",
+                    "",
+                    "İstanbul",
+                    "",
+                    "34000",
+                    "TUR"
+                  ]
+                },
+                {
+                  "position": 13,
+                  "name": "Phone Number - Home",
+                  "value": "^PRN^PH^^90^212^5551234",
+                  "components": [
+                    "",
+                    "PRN",
+                    "PH",
+                    "",
+                    90,
+                    212,
+                    5551234
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - NK1",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Name",
+                  "value": "Yılmaz^Mehmet",
+                  "components": [
+                    "Yılmaz",
+                    "Mehmet"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Relationship",
+                  "value": "SPO^Spouse^HL70063",
+                  "components": [
+                    "SPO",
+                    "Spouse",
+                    "HL70063"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Phone Number",
+                  "value": "^PRN^PH^^90^532^5554321",
+                  "components": [
+                    "",
+                    "PRN",
+                    "PH",
+                    "",
+                    90,
+                    532,
+                    5554321
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PV1",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Patient Class",
+                  "value": "I",
+                  "components": [
+                    "I"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Assigned Patient Location",
+                  "value": "2000^2012^01",
+                  "components": [
+                    "2000",
+                    "2012",
+                    "01"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Attending Doctor",
+                  "value": "004777^Doğan^Ali^^^Dr.",
+                  "components": [
+                    "004777",
+                    "Doğan",
+                    "Ali",
+                    "",
+                    "",
+                    "Dr."
+                  ]
+                },
+                {
+                  "position": 10,
+                  "name": "Hospital Service",
+                  "value": "SUR",
+                  "components": [
+                    "SUR"
+                  ]
+                },
+                {
+                  "position": 14,
+                  "name": "Admit Source",
+                  "value": "ADM",
+                  "components": [
+                    "ADM"
+                  ]
+                },
+                {
+                  "position": 15,
+                  "name": "Ambulatory Status",
+                  "value": "A0",
+                  "components": [
+                    "A0"
+                  ]
+                }
+              ]
+            ],
+            "errors": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "oru-r01",
+      "text": "MSH|^~\\&|LIS|GOOD HEALTH HOSPITAL|EHR|GOOD HEALTH HOSPITAL|20250302083000+0300||ORU^R01^ORU_R01|LAB00042|P|2.5.1\nPID|1||123456^^^GHH^MR||Yılmaz^Ayşe^Gül||19800512|F\nPV1|1|I|2000^2012^01\nORC|RE|ORD1001|LAB1001\nOBR|1|ORD1001|LAB1001|58410-2^CBC panel - Blood by Automated count^LN|||20250302070000+0300\nOBX|1|NM|6690-2^Leukocytes [#/volume] in Blood^LN||7.2|10*3/uL^^UCUM|4.0-10.0|N|||F\nOBX|2|NM|718-7^Hemoglobin [Mass/volume] in Blood^LN||11.1|g/dL^^UCUM|12.0-16.0|L|||F\nOBX|3|NM|777-3^Platelets [#/volume] in Blood^LN||250|10*3/uL^^UCUM|150-400|N|||F\nORC|RE|ORD1002|LAB1002\nOBR|2|ORD1002|LAB1002|24323-8^Comprehensive metabolic panel^LN|||20250302070000+0300\nOBX|1|NM|2345-7^Glucose [Mass/volume] in Serum or Plasma^LN||132|mg/dL^^UCUM|70-99|H|||F\nOBX|2|NM|2160-0^Creatinine [Mass/volume] in Serum or Plasma^LN||0.9|mg/dL^^UCUM|0.6-1.1|N|||F\nNTE|1||Fasting sample.\n",
+      "reference": {
+        "batch": false,
+        "batches": 0,
+        "messages": [
+          {
+            "version": "2.5.1",
+            "messageType": "ORU",
+            "triggerEvent": "R01",
+            "controlId": "LAB00042",
+            "segmentTypes": [
+              "MSH",
+              "PID",
+              "PV1",
+              "ORC",
+              "OBR",
+              "OBX",
+              "OBX",
+              "OBX",
+              "ORC",
+              "OBR",
+              "OBX",
+              "OBX",
+              "NTE"
+            ],
+            "fields": [
+              [
+                {
+                  "position": 1,
+                  "name": "Field Separator",
+                  "value": "\\F\\",
+                  "components": [
+                    "|"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Encoding Characters",
+                  "value": "\\S\\\\R\\\\E\\\\T\\",
+                  "components": [
+                    "^~\\&"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Sending Application",
+                  "value": "LIS",
+                  "components": [
+                    "LIS"
+                  ]
+                },
+                {
+                  "position": 4,
+                  "name": "Sending Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Receiving Application",
+                  "value": "EHR",
+                  "components": [
+                    "EHR"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Receiving Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time Of Message",
+                  "value": "20250302083000+0300",
+                  "components": [
+                    "20250302083000+0300"
+                  ]
+                },
+                {
+                  "position": 9,
+                  "name": "Message Type",
+                  "value": "ORU^R01^ORU_R01",
+                  "components": [
+                    "ORU",
+                    "R01",
+                    "ORU_R01"
+                  ]
+                },
+                {
+                  "position": 10,
+                  "name": "Message Control ID",
+                  "value": "LAB00042",
+                  "components": [
+                    "LAB00042"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Processing ID",
+                  "value": "P",
+                  "components": [
+                    "P"
+                  ]
+                },
+                {
+                  "position": 12,
+                  "name": "Version ID",
+                  "value": "2.5.1",
+                  "components": [
+                    "2.5.1"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PID",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Patient Identifier List",
+                  "value": "123456^^^GHH^MR",
+                  "components": [
+                    "123456",
+                    "",
+                    "",
+                    "GHH",
+                    "MR"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Patient Name",
+                  "value": "Yılmaz^Ayşe^Gül",
+                  "components": [
+                    "Yılmaz",
+                    "Ayşe",
+                    "Gül"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time of Birth",
+                  "value": "19800512",
+                  "components": [
+                    "19800512"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Administrative Sex",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PV1",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Patient Class",
+                  "value": "I",
+                  "components": [
+                    "I"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Assigned Patient Location",
+                  "value": "2000^2012^01",
+                  "components": [
+                    "2000",
+                    "2012",
+                    "01"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Order Control",
+                  "value": "RE",
+                  "components": [
+                    "RE"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Placer Order Number",
+                  "value": "ORD1001",
+                  "components": [
+                    "ORD1001"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Filler Order Number",
+                  "value": "LAB1001",
+                  "components": [
+                    "LAB1001"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - OBR",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Placer Order Number",
+                  "value": "ORD1001",
+                  "components": [
+                    "ORD1001"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Filler Order Number",
+                  "value": "LAB1001",
+                  "components": [
+                    "LAB1001"
+                  ]
+                },
+                {
+                  "position": 4,
+                  "name": "Universal Service Identifier",
+                  "value": "58410-2^CBC panel - Blood by Automated count^LN",
+                  "components": [
+                    "58410-2",
+                    "CBC panel - Blood by Automated count",
+                    "LN"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Observation Date/Time",
+                  "value": "20250302070000+0300",
+                  "components": [
+                    "20250302070000+0300"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - OBX",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Value Type",
+                  "value": "NM",
+                  "components": [
+                    "NM"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Observation Identifier",
+                  "value": "6690-2^Leukocytes [#/volume] in Blood^LN",
+                  "components": [
+                    "6690-2",
+                    "Leukocytes [#/volume] in Blood",
+                    "LN"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Observation Value",
+                  "value": "7.2",
+                  "components": [
+                    "7.2"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Units",
+                  "value": "10*3/uL^^UCUM",
+                  "components": [
+                    "10*3/uL",
+                    "",
+                    "UCUM"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "References Range",
+                  "value": "4.0-10.0",
+                  "components": [
+                    "4.0-10.0"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Abnormal Flags",
+                  "value": "N",
+                  "components": [
+                    "N"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Observation Result Status",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - OBX",
+                  "value": "2",
+                  "components": [
+                    2
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Value Type",
+                  "value": "NM",
+                  "components": [
+                    "NM"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Observation Identifier",
+                  "value": "718-7^Hemoglobin [Mass/volume] in Blood^LN",
+                  "components": [
+                    "718-7",
+                    "Hemoglobin [Mass/volume] in Blood",
+                    "LN"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Observation Value",
+                  "value": "11.1",
+                  "components": [
+                    "11.1"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Units",
+                  "value": "g/dL^^UCUM",
+                  "components": [
+                    "g/dL",
+                    "",
+                    "UCUM"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "References Range",
+                  "value": "12.0-16.0",
+                  "components": [
+                    "12.0-16.0"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Abnormal Flags",
+                  "value": "L",
+                  "components": [
+                    "L"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Observation Result Status",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - OBX",
+                  "value": "3",
+                  "components": [
+                    3
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Value Type",
+                  "value": "NM",
+                  "components": [
+                    "NM"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Observation Identifier",
+                  "value": "777-3^Platelets [#/volume] in Blood^LN",
+                  "components": [
+                    "777-3",
+                    "Platelets [#/volume] in Blood",
+                    "LN"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Observation Value",
+                  "value": "250",
+                  "components": [
+                    "250"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Units",
+                  "value": "10*3/uL^^UCUM",
+                  "components": [
+                    "10*3/uL",
+                    "",
+                    "UCUM"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "References Range",
+                  "value": "150-400",
+                  "components": [
+                    "150-400"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Abnormal Flags",
+                  "value": "N",
+                  "components": [
+                    "N"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Observation Result Status",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Order Control",
+                  "value": "RE",
+                  "components": [
+                    "RE"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Placer Order Number",
+                  "value": "ORD1002",
+                  "components": [
+                    "ORD1002"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Filler Order Number",
+                  "value": "LAB1002",
+                  "components": [
+                    "LAB1002"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - OBR",
+                  "value": "2",
+                  "components": [
+                    2
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Placer Order Number",
+                  "value": "ORD1002",
+                  "components": [
+                    "ORD1002"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Filler Order Number",
+                  "value": "LAB1002",
+                  "components": [
+                    "LAB1002"
+                  ]
+                },
+                {
+                  "position": 4,
+                  "name": "Universal Service Identifier",
+                  "value": "24323-8^Comprehensive metabolic panel^LN",
+                  "components": [
+                    "24323-8",
+                    "Comprehensive metabolic panel",
+                    "LN"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Observation Date/Time",
+                  "value": "20250302070000+0300",
+                  "components": [
+                    "20250302070000+0300"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - OBX",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Value Type",
+                  "value": "NM",
+                  "components": [
+                    "NM"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Observation Identifier",
+                  "value": "2345-7^Glucose [Mass/volume] in Serum or Plasma^LN",
+                  "components": [
+                    "2345-7",
+                    "Glucose [Mass/volume] in Serum or Plasma",
+                    "LN"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Observation Value",
+                  "value": "132",
+                  "components": [
+                    "132"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Units",
+                  "value": "mg/dL^^UCUM",
+                  "components": [
+                    "mg/dL",
+                    "",
+                    "UCUM"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "References Range",
+                  "value": "70-99",
+                  "components": [
+                    "70-99"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Abnormal Flags",
+                  "value": "H",
+                  "components": [
+                    "H"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Observation Result Status",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - OBX",
+                  "value": "2",
+                  "components": [
+                    2
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Value Type",
+                  "value": "NM",
+                  "components": [
+                    "NM"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Observation Identifier",
+                  "value": "2160-0^Creatinine [Mass/volume] in Serum or Plasma^LN",
+                  "components": [
+                    "2160-0",
+                    "Creatinine [Mass/volume] in Serum or Plasma",
+                    "LN"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Observation Value",
+                  "value": "0.9",
+                  "components": [
+                    "0.9"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Units",
+                  "value": "mg/dL^^UCUM",
+                  "components": [
+                    "mg/dL",
+                    "",
+                    "UCUM"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "References Range",
+                  "value": "0.6-1.1",
+                  "components": [
+                    "0.6-1.1"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Abnormal Flags",
+                  "value": "N",
+                  "components": [
+                    "N"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Observation Result Status",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - NTE",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Comment",
+                  "value": "Fasting sample.",
+                  "components": [
+                    "Fasting sample."
+                  ]
+                }
+              ]
+            ],
+            "errors": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "batch",
+      "text": "FHS|^~\\&|REGADT|GOOD HEALTH HOSPITAL|EHR|GOOD HEALTH HOSPITAL|20250301230000+0300||DAILY.HL7||DAILY-20250301\nBHS|^~\\&|REGADT|GOOD HEALTH HOSPITAL|EHR|GOOD HEALTH HOSPITAL|20250301230000+0300||ADMISSIONS||ADM-0001\nMSH|^~\\&|REGADT|GOOD HEALTH HOSPITAL|EHR|GOOD HEALTH HOSPITAL|20250301091000+0300||ADT^A04^ADT_A01|B0001|P|2.5\nEVN|A04|20250301091000+0300\nPID|1||100001^^^GHH^MR||Kaya^Emre||19750203|M\nPV1|1|O\nMSH|^~\\&|REGADT|GOOD HEALTH HOSPITAL|EHR|GOOD HEALTH HOSPITAL|20250301101500+0300||ADT^A01^ADT_A01|B0002|P|2.5\nEVN|A01|20250301101500+0300\nPID|1||123456^^^GHH^MR||Yılmaz^Ayşe||19800512|F\nPV1|1|I|2000^2012^01\nMSH|^~\\&|REGADT|GOOD HEALTH HOSPITAL|EHR|GOOD HEALTH HOSPITAL|20250301143000+0300||ADT^A08^ADT_A01|B0003|P|2.5\nEVN|A08|20250301143000+0300\nPID|1||100001^^^GHH^MR||Kaya^Emre^Can||19750203|M\nPV1|1|O\nBTS|3\nFTS|1\n",
+      "reference": {
+        "batch": true,
+        "batches": 1,
+        "messages": [
+          {
+            "version": "2.5",
+            "messageType": "ADT",
+            "triggerEvent": "A04",
+            "controlId": "B0001",
+            "segmentTypes": [
+              "MSH",
+              "EVN",
+              "PID",
+              "PV1"
+            ],
+            "fields": [
+              [
+                {
+                  "position": 1,
+                  "name": "Field Separator",
+                  "value": "\\F\\",
+                  "components": [
+                    "|"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Encoding Characters",
+                  "value": "\\S\\\\R\\\\E\\\\T\\",
+                  "components": [
+                    "^~\\&"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Sending Application",
+                  "value": "REGADT",
+                  "components": [
+                    "REGADT"
+                  ]
+                },
+                {
+                  "position": 4,
+                  "name": "Sending Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Receiving Application",
+                  "value": "EHR",
+                  "components": [
+                    "EHR"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Receiving Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time Of Message",
+                  "value": "20250301091000+0300",
+                  "components": [
+                    "20250301091000+0300"
+                  ]
+                },
+                {
+                  "position": 9,
+                  "name": "Message Type",
+                  "value": "ADT^A04^ADT_A01",
+                  "components": [
+                    "ADT",
+                    "A04",
+                    "ADT_A01"
+                  ]
+                },
+                {
+                  "position": 10,
+                  "name": "Message Control ID",
+                  "value": "B0001",
+                  "components": [
+                    "B0001"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Processing ID",
+                  "value": "P",
+                  "components": [
+                    "P"
+                  ]
+                },
+                {
+                  "position": 12,
+                  "name": "Version ID",
+                  "value": "2.5",
+                  "components": [
+                    "2.5"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Event Type Code",
+                  "value": "A04",
+                  "components": [
+                    "A04"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Recorded Date/Time",
+                  "value": "20250301091000+0300",
+                  "components": [
+                    "20250301091000+0300"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PID",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Patient Identifier List",
+                  "value": "100001^^^GHH^MR",
+                  "components": [
+                    "100001",
+                    "",
+                    "",
+                    "GHH",
+                    "MR"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Patient Name",
+                  "value": "Kaya^Emre",
+                  "components": [
+                    "Kaya",
+                    "Emre"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time of Birth",
+                  "value": "19750203",
+                  "components": [
+                    "19750203"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Administrative Sex",
+                  "value": "M",
+                  "components": [
+                    "M"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PV1",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Patient Class",
+                  "value": "O",
+                  "components": [
+                    "O"
+                  ]
+                }
+              ]
+            ],
+            "errors": []
+          },
+          {
+            "version": "2.5",
+            "messageType": "ADT",
+            "triggerEvent": "A01",
+            "controlId": "B0002",
+            "segmentTypes": [
+              "MSH",
+              "EVN",
+              "PID",
+              "PV1"
+            ],
+            "fields": [
+              [
+                {
+                  "position": 1,
+                  "name": "Field Separator",
+                  "value": "\\F\\",
+                  "components": [
+                    "|"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Encoding Characters",
+                  "value": "\\S\\\\R\\\\E\\\\T\\",
+                  "components": [
+                    "^~\\&"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Sending Application",
+                  "value": "REGADT",
+                  "components": [
+                    "REGADT"
+                  ]
+                },
+                {
+                  "position": 4,
+                  "name": "Sending Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Receiving Application",
+                  "value": "EHR",
+                  "components": [
+                    "EHR"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Receiving Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time Of Message",
+                  "value": "20250301101500+0300",
+                  "components": [
+                    "20250301101500+0300"
+                  ]
+                },
+                {
+                  "position": 9,
+                  "name": "Message Type",
+                  "value": "ADT^A01^ADT_A01",
+                  "components": [
+                    "ADT",
+                    "A01",
+                    "ADT_A01"
+                  ]
+                },
+                {
+                  "position": 10,
+                  "name": "Message Control ID",
+                  "value": "B0002",
+                  "components": [
+                    "B0002"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Processing ID",
+                  "value": "P",
+                  "components": [
+                    "P"
+                  ]
+                },
+                {
+                  "position": 12,
+                  "name": "Version ID",
+                  "value": "2.5",
+                  "components": [
+                    "2.5"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Event Type Code",
+                  "value": "A01",
+                  "components": [
+                    "A01"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Recorded Date/Time",
+                  "value": "20250301101500+0300",
+                  "components": [
+                    "20250301101500+0300"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PID",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Patient Identifier List",
+                  "value": "123456^^^GHH^MR",
+                  "components": [
+                    "123456",
+                    "",
+                    "",
+                    "GHH",
+                    "MR"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Patient Name",
+                  "value": "Yılmaz^Ayşe",
+                  "components": [
+                    "Yılmaz",
+                    "Ayşe"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time of Birth",
+                  "value": "19800512",
+                  "components": [
+                    "19800512"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Administrative Sex",
+                  "value": "F",
+                  "components": [
+                    "F"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PV1",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Patient Class",
+                  "value": "I",
+                  "components": [
+                    "I"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Assigned Patient Location",
+                  "value": "2000^2012^01",
+                  "components": [
+                    "2000",
+                    "2012",
+                    "01"
+                  ]
+                }
+              ]
+            ],
+            "errors": []
+          },
+          {
+            "version": "2.5",
+            "messageType": "ADT",
+            "triggerEvent": "A08",
+            "controlId": "B0003",
+            "segmentTypes": [
+              "MSH",
+              "EVN",
+              "PID",
+              "PV1"
+            ],
+            "fields": [
+              [
+                {
+                  "position": 1,
+                  "name": "Field Separator",
+                  "value": "\\F\\",
+                  "components": [
+                    "|"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Encoding Characters",
+                  "value": "\\S\\\\R\\\\E\\\\T\\",
+                  "components": [
+                    "^~\\&"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Sending Application",
+                  "value": "REGADT",
+                  "components": [
+                    "REGADT"
+                  ]
+                },
+                {
+                  "position": 4,
+                  "name": "Sending Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Receiving Application",
+                  "value": "EHR",
+                  "components": [
+                    "EHR"
+                  ]
+                },
+                {
+                  "position": 6,
+                  "name": "Receiving Facility",
+                  "value": "GOOD HEALTH HOSPITAL",
+                  "components": [
+                    "GOOD HEALTH HOSPITAL"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time Of Message",
+                  "value": "20250301143000+0300",
+                  "components": [
+                    "20250301143000+0300"
+                  ]
+                },
+                {
+                  "position": 9,
+                  "name": "Message Type",
+                  "value": "ADT^A08^ADT_A01",
+                  "components": [
+                    "ADT",
+                    "A08",
+                    "ADT_A01"
+                  ]
+                },
+                {
+                  "position": 10,
+                  "name": "Message Control ID",
+                  "value": "B0003",
+                  "components": [
+                    "B0003"
+                  ]
+                },
+                {
+                  "position": 11,
+                  "name": "Processing ID",
+                  "value": "P",
+                  "components": [
+                    "P"
+                  ]
+                },
+                {
+                  "position": 12,
+                  "name": "Version ID",
+                  "value": "2.5",
+                  "components": [
+                    "2.5"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Event Type Code",
+                  "value": "A08",
+                  "components": [
+                    "A08"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Recorded Date/Time",
+                  "value": "20250301143000+0300",
+                  "components": [
+                    "20250301143000+0300"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PID",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 3,
+                  "name": "Patient Identifier List",
+                  "value": "100001^^^GHH^MR",
+                  "components": [
+                    "100001",
+                    "",
+                    "",
+                    "GHH",
+                    "MR"
+                  ]
+                },
+                {
+                  "position": 5,
+                  "name": "Patient Name",
+                  "value": "Kaya^Emre^Can",
+                  "components": [
+                    "Kaya",
+                    "Emre",
+                    "Can"
+                  ]
+                },
+                {
+                  "position": 7,
+                  "name": "Date/Time of Birth",
+                  "value": "19750203",
+                  "components": [
+                    "19750203"
+                  ]
+                },
+                {
+                  "position": 8,
+                  "name": "Administrative Sex",
+                  "value": "M",
+                  "components": [
+                    "M"
+                  ]
+                }
+              ],
+              [
+                {
+                  "position": 1,
+                  "name": "Set ID - PV1",
+                  "value": "1",
+                  "components": [
+                    1
+                  ]
+                },
+                {
+                  "position": 2,
+                  "name": "Patient Class",
+                  "value": "O",
+                  "components": [
+                    "O"
+                  ]
+                }
+              ]
+            ],
+            "errors": []
+          }
+        ]
+      }
+    }
+  ],
+  "fhir": [
+    {
+      "name": "immunization",
+      "text": "{\n  \"resourceType\": \"Immunization\",\n  \"id\": \"example\",\n  \"text\": {\n    \"status\": \"generated\",\n    \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\"><p><b>Generated Narrative with Details</b></p><p><b>id</b>: example</p><p><b>identifier</b>: urn:oid:1.3.6.1.4.1.21367.2005.3.7.1234</p><p><b>status</b>: completed</p><p><b>notGiven</b>: false</p><p><b>vaccineCode</b>: Fluvax (Influenza) <span>(Details : {urn:oid:1.2.36.1.2001.1005.17 code 'FLUVAX' = 'Fluvax)</span></p><p><b>patient</b>: <a>Patient/example</a></p><p><b>encounter</b>: <a>Encounter/example</a></p><p><b>date</b>: 10/01/2013</p><p><b>primarySource</b>: true</p><p><b>location</b>: <a>Location/1</a></p><p><b>manufacturer</b>: <a>Organization/hl7</a></p><p><b>lotNumber</b>: AAJN11K</p><p><b>expirationDate</b>: 15/02/2015</p><p><b>site</b>: left arm <span>(Details : {http://hl7.org/fhir/v3/ActSite code 'LA' = 'left arm', given as 'left arm'})</span></p><p><b>route</b>: Injection, intramuscular <span>(Details : {http://hl7.org/fhir/v3/RouteOfAdministration code 'IM' = 'Injection, intramuscular', given as 'Injection, intramuscular'})</span></p><p><b>doseQuantity</b>: 5 mg<span> (Details: UCUM code mg = 'mg')</span></p><blockquote><p><b>practitioner</b></p><p><b>role</b>: Ordering Provider <span>(Details : {http://hl7.org/fhir/v2/0443 code 'OP' = 'Ordering Provider)</span></p><p><b>actor</b>: <a>Practitioner/example</a></p></blockquote><blockquote><p><b>practitioner</b></p><p><b>role</b>: Administering Provider <span>(Details : {http://hl7.org/fhir/v2/0443 code 'AP' = 'Administering Provider)</span></p><p><b>actor</b>: <a>Practitioner/example</a></p></blockquote><p><b>note</b>: Notes on adminstration of vaccine</p><h3>Explanations</h3><table><tr><td>-</td><td><b>Reason</b></td></tr><tr><td>*</td><td>Procedure to meet occupational requirement <span>(Details : {SNOMED CT code '429060002' = 'Procedure to meet occupational requirement)</span></td></tr></table><h3>Reactions</h3><table><tr><td>-</td><td><b>Date</b></td><td><b>Detail</b></td><td><b>Reported</b></td></tr><tr><td>*</td><td>10/01/2013</td><td><a>Observation/example</a></td><td>true</td></tr></table><h3>VaccinationProtocols</h3><table><tr><td>-</td><td><b>DoseSequence</b></td><td><b>Description</b></td><td><b>Authority</b></td><td><b>Series</b></td><td><b>SeriesDoses</b></td><td><b>TargetDisease</b></td><td><b>DoseStatus</b></td><td><b>DoseStatusReason</b></td></tr><tr><td>*</td><td>1</td><td>Vaccination Protocol Sequence 1</td><td><a>Organization/hl7</a></td><td>Vaccination Series 1</td><td>2</td><td>Gestational rubella syndrome <span>(Details : {SNOMED CT code '1857005' = 'Gestational rubella syndrome)</span></td><td>Counts <span>(Details : {http://hl7.org/fhir/vaccination-protocol-dose-status code 'count' = 'Counts', given as 'Counts'})</span></td><td>Cold chain break <span>(Details : {http://hl7.org/fhir/vaccination-protocol-dose-status-reason code 'coldchbrk' = 'Cold chain break', given as 'Cold chain break'})</span></td></tr></table></div>\"\n  },\n  \"identifier\": [\n    {\n      \"system\": \"urn:ietf:rfc:3986\",\n      \"value\": \"urn:oid:1.3.6.1.4.1.21367.2005.3.7.1234\"\n    }\n  ],\n  \"status\": \"completed\",\n  \"notGiven\": false,\n  \"vaccineCode\": {\n    \"coding\": [\n      {\n        \"system\": \"urn:oid:1.2.36.1.2001.1005.17\",\n        \"code\": \"FLUVAX\"\n      }\n    ],\n    \"text\": \"Fluvax (Influenza)\"\n  },\n  \"patient\": {\n    \"reference\": \"Patient/example\"\n  },\n  \"encounter\": {\n    \"reference\": \"Encounter/example\"\n  },\n  \"date\": \"2013-01-10\",\n  \"primarySource\": true,\n  \"location\": {\n    \"reference\": \"Location/1\"\n  },\n  \"manufacturer\": {\n    \"reference\": \"Organization/hl7\"\n  },\n  \"lotNumber\": \"AAJN11K\",\n  \"expirationDate\": \"2015-02-15\",\n  \"site\": {\n    \"coding\": [\n      {\n        \"system\": \"http://hl7.org/fhir/v3/ActSite\",\n        \"code\": \"LA\",\n        \"display\": \"left arm\"\n      }\n    ]\n  },\n  \"route\": {\n    \"coding\": [\n      {\n        \"system\": \"http://hl7.org/fhir/v3/RouteOfAdministration\",\n        \"code\": \"IM\",\n        \"display\": \"Injection, intramuscular\"\n      }\n    ]\n  },\n  \"doseQuantity\": {\n    \"value\": 5,\n    \"system\": \"http://unitsofmeasure.org\",\n    \"code\": \"mg\"\n  },\n  \"practitioner\": [\n    {\n      \"role\": {\n        \"coding\": [\n          {\n            \"system\": \"http://hl7.org/fhir/v2/0443\",\n            \"code\": \"OP\"\n          }\n        ]\n      },\n      \"actor\": {\n        \"reference\": \"Practitioner/example\"\n      }\n    },\n    {\n      \"role\": {\n        \"coding\": [\n          {\n            \"system\": \"http://hl7.org/fhir/v2/0443\",\n            \"code\": \"AP\"\n          }\n        ]\n      },\n      \"actor\": {\n        \"reference\": \"Practitioner/example\"\n      }\n    }\n  ],\n  \"note\": [\n    {\n      \"text\": \"Notes on adminstration of vaccine\"\n    }\n  ],\n  \"explanation\": {\n    \"reason\": [\n      {\n        \"coding\": [\n          {\n            \"system\": \"http://snomed.info/sct\",\n            \"code\": \"429060002\"\n          }\n        ]\n      }\n    ]\n  },\n  \"reaction\": [\n    {\n      \"date\": \"2013-01-10\",\n      \"detail\": {\n        \"reference\": \"Observation/example\"\n      },\n      \"reported\": true\n    }\n  ],\n  \"vaccinationProtocol\": [\n    {\n      \"doseSequence\": 1,\n      \"description\": \"Vaccination Protocol Sequence 1\",\n      \"authority\": {\n        \"reference\": \"Organization/hl7\"\n      },\n      \"series\": \"Vaccination Series 1\",\n      \"seriesDoses\": 2,\n      \"targetDisease\": [\n        {\n          \"coding\": [\n            {\n              \"system\": \"http://snomed.info/sct\",\n              \"code\": \"1857005\"\n            }\n          ]\n        }\n      ],\n      \"doseStatus\": {\n        \"coding\": [\n          {\n            \"system\": \"http://hl7.org/fhir/vaccination-protocol-dose-status\",\n            \"code\": \"count\",\n            \"display\": \"Counts\"\n          }\n        ]\n      },\n      \"doseStatusReason\": {\n        \"coding\": [\n          {\n            \"system\": \"http://hl7.org/fhir/vaccination-protocol-dose-status-reason\",\n            \"code\": \"coldchbrk\",\n            \"display\": \"Cold chain break\"\n          }\n        ]\n      }\n    }\n  ]\n}",
+      "reference": {
+        "resourceType": "Immunization",
+        "id": "example",
+        "entries": 0
+      }
+    },
+    {
+      "name": "bundle-transaction",
+      "text": "{\n    \"resourceType\": \"Bundle\",\n    \"id\": \"bundle-transaction\",\n    \"meta\": {\"lastUpdated\": \"2014-08-18T01:43:30Z\"},\n    \"type\": \"transaction\",\n    \"entry\": [\n        {\n            \"fullUrl\": \"urn:uuid:61ebe359-bfdc-4613-8bf2-c5e300945f0a\",\n            \"resource\": {\n                \"resourceType\": \"Patient\",\n                \"text\": {\n                    \"status\": \"generated\",\n                    \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\">Some narrative<\\/div>\"\n                },\n                \"active\": true,\n                \"name\": [{\n                    \"use\": \"official\",\n                    \"family\": \"Chalmers\",\n                    \"given\": [\n                        \"Peter\",\n                        \"James\"\n                    ]\n                }],\n                \"gender\": \"male\",\n                \"birthDate\": \"1974-12-25\"\n            },\n            \"request\": {\n                \"method\": \"POST\",\n                \"url\": \"Patient\"\n            }\n        },\n        {\n            \"fullUrl\": \"urn:uuid:88f151c0-a954-468a-88bd-5ae15c08e059\",\n            \"resource\": {\n                \"resourceType\": \"Patient\",\n                \"text\": {\n                    \"status\": \"generated\",\n                    \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\">Some narrative<\\/div>\"\n                },\n                \"active\": true,\n                \"name\": [{\n                    \"use\": \"official\",\n                    \"family\": \"Chalmers\",\n                    \"given\": [\n                        \"Peter\",\n                        \"James\"\n                    ]\n                }],\n                \"gender\": \"male\",\n                \"birthDate\": \"1974-12-25\"\n            },\n            \"request\": {\n                \"method\": \"POST\",\n                \"url\": \"Patient\",\n                \"ifNoneExist\": \"identifier=234234\"\n            }\n        },\n        {\n            \"fullUrl\": \"http://example.org/fhir/Patient/123\",\n            \"resource\": {\n                \"resourceType\": \"Patient\",\n                \"id\": \"123\",\n                \"text\": {\n                    \"status\": \"generated\",\n                    \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\">Some narrative<\\/div>\"\n                },\n                \"active\": true,\n                \"name\": [{\n                    \"use\": \"official\",\n                    \"family\": \"Chalmers\",\n                    \"given\": [\n                        \"Peter\",\n                        \"James\"\n                    ]\n                }],\n                \"gender\": \"male\",\n                \"birthDate\": \"1974-12-25\"\n            },\n            \"request\": {\n                \"method\": \"PUT\",\n                \"url\": \"Patient/123\"\n            }\n        },\n        {\n            \"fullUrl\": \"urn:uuid:74891afc-ed52-42a2-bcd7-f13d9b60f096\",\n            \"resource\": {\n                \"resourceType\": \"Patient\",\n                \"text\": {\n                    \"status\": \"generated\",\n                    \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\">Some narrative<\\/div>\"\n                },\n                \"active\": true,\n                \"name\": [{\n                    \"use\": \"official\",\n                    \"family\": \"Chalmers\",\n                    \"given\": [\n                        \"Peter\",\n                        \"James\"\n                    ]\n                }],\n                \"gender\": \"male\",\n                \"birthDate\": \"1974-12-25\"\n            },\n            \"request\": {\n                \"method\": \"PUT\",\n                \"url\": \"Patient?identifier=234234\"\n            }\n        },\n        {\n            \"fullUrl\": \"http://example.org/fhir/Patient/123a\",\n            \"resource\": {\n                \"resourceType\": \"Patient\",\n                \"id\": \"123a\",\n                \"text\": {\n                    \"status\": \"generated\",\n                    \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\">Some narrative<\\/div>\"\n                },\n                \"active\": true,\n                \"name\": [{\n                    \"use\": \"official\",\n                    \"family\": \"Chalmers\",\n                    \"given\": [\n                        \"Peter\",\n                        \"James\"\n                    ]\n                }],\n                \"gender\": \"male\",\n                \"birthDate\": \"1974-12-25\"\n            },\n            \"request\": {\n                \"method\": \"PUT\",\n                \"url\": \"Patient/123a\",\n                \"ifMatch\": \"W/\\\"2\\\"\"\n            }\n        },\n        {\"request\": {\n            \"method\": \"DELETE\",\n            \"url\": \"Patient/234\"\n        }},\n        {\"request\": {\n            \"method\": \"DELETE\",\n            \"url\": \"Patient?identifier=123456\"\n        }},\n        {\n            \"fullUrl\": \"urn:uuid:79378cb8-8f58-48e8-a5e8-60ac2755b674\",\n            \"resource\": {\n                \"resourceType\": \"Parameters\",\n                \"parameter\": [{\n                    \"name\": \"coding\",\n                    \"valueCoding\": {\n                        \"system\": \"http://loinc.org\",\n                        \"code\": \"1963-8\"\n                    }\n                }]\n            },\n            \"request\": {\n                \"method\": \"POST\",\n                \"url\": \"ValueSet/$lookup\"\n            }\n        },\n        {\"request\": {\n            \"method\": \"GET\",\n            \"url\": \"Patient?name=peter\"\n        }},\n        {\"request\": {\n            \"method\": \"GET\",\n            \"url\": \"Patient/12334\",\n            \"ifNoneMatch\": \"W/\\\"4\\\"\",\n            \"ifModifiedSince\": \"2015-08-31T08:14:33+10:00\"\n        }}\n    ]\n}",
+      "reference": {
+        "resourceType": "Bundle",
+        "id": "bundle-transaction",
+        "entries": 10
+      }
+    },
+    {
+      "name": "medication-statement",
+      "text": "{\n  \"resourceType\": \"MedicationStatement\",\n  \"id\": \"example001\",\n  \"text\": {\n    \"status\": \"generated\",\n    \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\"><p><b>Generated Narrative with Details</b></p><p><b>id</b>: example001</p><p><b>contained</b>: </p><p><b>identifier</b>: 12345689 (OFFICIAL)</p><p><b>status</b>: active</p><p><b>category</b>: Inpatient <span>(Details : {http://hl7.org/fhir/medication-statement-category code 'inpatient' = 'Inpatient', given as 'Inpatient'})</span></p><p><b>medication</b>: id: med0309; Tylenol PM <span>(Details : {http://hl7.org/fhir/sid/ndc code '50580-506-02' = '50580-506-02', given as 'Tylenol PM'})</span>; isBrand; Film-coated tablet (qualifier value) <span>(Details : {SNOMED CT code '385057009' = 'Film-coated tablet', given as 'Film-coated tablet (qualifier value)'})</span></p><p><b>effective</b>: 23/01/2015</p><p><b>dateAsserted</b>: 22/02/2015</p><p><b>informationSource</b>: <a>Donald Duck</a></p><p><b>subject</b>: <a>Donald Duck</a></p><p><b>derivedFrom</b>: <a>MedicationRequest/medrx002</a></p><p><b>taken</b>: n</p><p><b>reasonCode</b>: Restless Legs <span>(Details : {SNOMED CT code '32914008' = 'Restless legs', given as 'Restless Legs'})</span></p><p><b>note</b>: Patient indicates they miss the occasional dose</p><p><b>dosage</b>: </p></div>\"\n  },\n  \"contained\": [\n    {\n      \"resourceType\": \"Medication\",\n      \"id\": \"med0309\",\n      \"code\": {\n        \"coding\": [\n          {\n            \"system\": \"http://hl7.org/fhir/sid/ndc\",\n            \"code\": \"50580-506-02\",\n            \"display\": \"Tylenol PM\"\n          }\n        ]\n      },\n      \"isBrand\": true,\n      \"form\": {\n        \"coding\": [\n          {\n            \"system\": \"http://snomed.info/sct\",\n            \"code\": \"385057009\",\n            \"display\": \"Film-coated tablet (qualifier value)\"\n          }\n        ]\n      },\n      \"ingredient\": [\n        {\n          \"itemCodeableConcept\": {\n            \"coding\": [\n              {\n                \"system\": \"http://www.nlm.nih.gov/research/umls/rxnorm\",\n                \"code\": \"315266\",\n                \"display\": \"Acetaminophen 500 MG\"\n              }\n            ]\n          },\n          \"amount\": {\n            \"numerator\": {\n              \"value\": 500,\n              \"system\": \"http://unitsofmeasure.org\",\n              \"code\": \"mg\"\n            },\n            \"denominator\": {\n              \"value\": 1,\n              \"system\": \"http://hl7.org/fhir/v3/orderableDrugForm\",\n              \"code\": \"Tab\"\n            }\n          }\n        },\n        {\n          \"itemCodeableConcept\": {\n            \"coding\": [\n              {\n                \"system\": \"http://www.nlm.nih.gov/research/umls/rxnorm\",\n                \"code\": \"901813\",\n                \"display\": \"Diphenhydramine Hydrochloride 25 mg\"\n              }\n            ]\n          },\n          \"amount\": {\n            \"numerator\": {\n              \"value\": 25,\n              \"system\": \"http://unitsofmeasure.org\",\n              \"code\": \"mg\"\n            },\n            \"denominator\": {\n              \"value\": 1,\n              \"system\": \"http://hl7.org/fhir/v3/orderableDrugForm\",\n              \"code\": \"Tab\"\n            }\n          }\n        }\n      ],\n      \"package\": {\n        \"batch\": [\n          {\n            \"lotNumber\": \"9494788\",\n            \"expirationDate\": \"2017-05-22\"\n          }\n        ]\n      }\n    }\n  ],\n  \"identifier\": [\n    {\n      \"use\": \"official\",\n      \"system\": \"http://www.bmc.nl/portal/medstatements\",\n      \"value\": \"12345689\"\n    }\n  ],\n  \"status\": \"active\",\n  \"category\": {\n    \"coding\": [\n      {\n        \"system\": \"http://hl7.org/fhir/medication-statement-category\",\n        \"code\": \"inpatient\",\n        \"display\": \"Inpatient\"\n      }\n    ]\n  },\n  \"medicationReference\": {\n    \"reference\": \"#med0309\"\n  },\n  \"effectiveDateTime\": \"2015-01-23\",\n  \"dateAsserted\": \"2015-02-22\",\n  \"informationSource\": {\n    \"reference\": \"Patient/pat1\",\n    \"display\": \"Donald Duck\"\n  },\n  \"subject\": {\n    \"reference\": \"Patient/pat1\",\n    \"display\": \"Donald Duck\"\n  },\n  \"derivedFrom\": [\n    {\n      \"reference\": \"MedicationRequest/medrx002\"\n    }\n  ],\n  \"taken\": \"n\",\n  \"reasonCode\": [\n    {\n      \"coding\": [\n        {\n          \"system\": \"http://snomed.info/sct\",\n          \"code\": \"32914008\",\n          \"display\": \"Restless Legs\"\n        }\n      ]\n    }\n  ],\n  \"note\": [\n    {\n      \"text\": \"Patient indicates they miss the occasional dose\"\n    }\n  ],\n  \"dosage\": [\n    {\n      \"sequence\": 1,\n      \"text\": \"1-2 tablets once daily at bedtime as needed for restless legs\",\n      \"additionalInstruction\": [\n        {\n          \"text\": \"Taking at bedtime\"\n        }\n      ],\n      \"timing\": {\n        \"repeat\": {\n          \"frequency\": 1,\n          \"period\": 1,\n          \"periodUnit\": \"d\"\n        }\n      },\n      \"asNeededCodeableConcept\": {\n        \"coding\": [\n          {\n            \"system\": \"http://snomed.info/sct\",\n            \"code\": \"32914008\",\n            \"display\": \"Restless Legs\"\n          }\n        ]\n      },\n      \"route\": {\n        \"coding\": [\n          {\n            \"system\": \"http://snomed.info/sct\",\n            \"code\": \"26643006\",\n            \"display\": \"Oral Route\"\n          }\n        ]\n      },\n      \"doseRange\": {\n        \"low\": {\n          \"value\": 1,\n          \"unit\": \"TAB\",\n          \"system\": \"http://hl7.org/fhir/v3/orderableDrugForm\",\n          \"code\": \"TAB\"\n        },\n        \"high\": {\n          \"value\": 2,\n          \"unit\": \"TAB\",\n          \"system\": \"http://hl7.org/fhir/v3/orderableDrugForm\",\n          \"code\": \"TAB\"\n        }\n      }\n    }\n  ]\n}",
+      "reference": {
+        "resourceType": "MedicationStatement",
+        "id": "example001",
+        "entries": 0
+      }
+    }
+  ]
+}
