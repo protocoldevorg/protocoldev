@@ -852,6 +852,113 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "modbus",
+    opportunity: "OP-37",
+    label: "Modbus frame builder, checksum & float order viewer",
+    shortLabel: "Modbus",
+    description: "Reads a frame of the serial line, of TCP, or of the serial line in ASCII, tells what the function code means, verifies the checksum, explains the exceptions, compares a request with its answer, builds a frame, and reads the registers of a float under the four orders of the bytes.",
+    spec: { label: "MODBUS Application Protocol Specification V1.1b3", url: "https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "frame",
+        options: [
+          { value: "frame", label: "Frame: read a frame, or a request and its answer" },
+          { value: "build", label: "Build: write a frame with its checksum" },
+          { value: "float", label: "Float: read the registers under the orders of the bytes" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Payload",
+        kind: "textarea",
+        rows: 8,
+        defaultValue: "0103000800038409\n010306a12bffffb21ae94d",
+        hint: "The frame as hexadecimal, one frame per line. The frame of the serial line in ASCII starts with the character \":\".",
+        visibleWhen: { field: "mode", equals: ["frame"] }
+      },
+      {
+        name: "registers",
+        label: "Registers",
+        kind: "textarea",
+        rows: 4,
+        defaultValue: "449a522b",
+        hint: "The registers of the answer, as hexadecimal, in the order that they travel.",
+        visibleWhen: { field: "mode", equals: ["float"] }
+      },
+      {
+        name: "dataType",
+        label: "Type of the value",
+        kind: "select",
+        defaultValue: "float32",
+        options: [
+          { value: "float32", label: "A floating point of 32 bits" },
+          { value: "float64", label: "A floating point of 64 bits" },
+          { value: "int32", label: "An integer of 32 bits" },
+          { value: "uint32", label: "An unsigned integer of 32 bits" },
+          { value: "int16", label: "An integer of 16 bits" },
+          { value: "uint16", label: "An unsigned integer of 16 bits" }
+        ],
+        visibleWhen: { field: "mode", equals: ["float"] }
+      },
+      {
+        name: "order",
+        label: "Order of the bytes",
+        kind: "select",
+        defaultValue: "ABCD",
+        options: [
+          { value: "ABCD", label: "ABCD: the words and the bytes as they are" },
+          { value: "CDAB", label: "CDAB: the words are swapped" },
+          { value: "BADC", label: "BADC: the bytes of every word are swapped" },
+          { value: "DCBA", label: "DCBA: every byte is reversed" }
+        ],
+        visibleWhen: { field: "mode", equals: ["float"] }
+      },
+      {
+        name: "transport",
+        label: "Transport",
+        kind: "select",
+        defaultValue: "rtu",
+        options: [
+          { value: "rtu", label: "The serial line: the unit, the function, the data, and the CRC-16" },
+          { value: "tcp", label: "TCP: the header of six bytes, then the frame" },
+          { value: "ascii", label: "The serial line in ASCII: the hexadecimal text and the LRC" }
+        ],
+        visibleWhen: { field: "mode", equals: ["build"] }
+      },
+      { name: "unit", label: "Number of the unit", kind: "text", defaultValue: "1", visibleWhen: { field: "mode", equals: ["build"] } },
+      { name: "functionCode", label: "Number of the function", kind: "text", defaultValue: "3", hint: "From 1 to 24, and 43.", visibleWhen: { field: "mode", equals: ["build"] } },
+      { name: "address", label: "Number of the register", kind: "text", defaultValue: "8", visibleWhen: { field: "mode", equals: ["build"] } },
+      { name: "quantity", label: "Number of the registers", kind: "text", defaultValue: "3", visibleWhen: { field: "mode", equals: ["build"] } },
+      {
+        name: "values",
+        label: "Values",
+        kind: "textarea",
+        rows: 3,
+        defaultValue: "",
+        hint: "The values that the function writes, as hexadecimal. The function 16 writes the registers, the function 5 writes the state of a coil.",
+        visibleWhen: { field: "mode", equals: ["build"] }
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/modbus");
+      return engine.inspectModbus({
+        mode: values.mode as "frame" | "build" | "float",
+        payload: values.mode === "float" ? values.registers : values.payload,
+        transport: (values.transport as "auto" | "rtu" | "tcp" | "ascii") ?? "auto",
+        unit: Number(values.unit) || undefined,
+        functionCode: Number(values.functionCode) || undefined,
+        address: Number(values.address) || undefined,
+        quantity: Number(values.quantity) || undefined,
+        values: values.values,
+        dataType: values.dataType,
+        order: values.order
+      });
+    }
+  },
+  {
     id: "hl7",
     opportunity: "OP-64",
     label: "HL7 v2 segment decoder & PHI redactor",

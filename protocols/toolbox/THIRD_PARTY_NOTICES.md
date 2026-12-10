@@ -124,3 +124,16 @@ the parser of the package `hl7v2`, and the names of the fields and the coded
 values of the tables of the inspector under `src/engines/hl7-tables.ts` come
 from the dictionary `hl7v2-dictionary` of the same project. The generator
 script is stored next to the fixtures as `test/fixtures/hl7/gen_hl7.mjs`.
+
+The fixtures of the inspector of Modbus under `test/fixtures/modbus/` hold the
+frames that the package `modbus-serial` (ISC,
+<https://github.com/yaacov/node-modbus-serial>) wrote to its test port, which
+answers as a unit does, and the frames of TCP that the package `jsmodbus`
+(MIT, <https://github.com/Cloud-Automation/node-modbus>) built. The two
+packages build the same frames of the serial line, and the test suite
+compares the frame that the builder of the inspector writes with the frame
+that they built. The values of floating point of the fixtures are read and
+written with the library of buffers of Node, so that the engine of the
+inspector is checked against an implementation of IEEE 754 that it does not
+share any code with. The generator script is stored next to the fixtures as
+`test/fixtures/modbus/gen_modbus.mjs`.

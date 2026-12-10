@@ -552,10 +552,38 @@ try {
   assert.match(fhirResult ?? "", /redacted/u);
   assert.doesNotMatch(fhirResult ?? "", /Chalmers/u);
 
+  console.log("Checking the Modbus inspector…");
+  const modbusFixtures = JSON.parse(
+    await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/modbus/fixtures.json"), "utf8")
+  );
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("modbus");
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("frame");
+  await page
+    .locator("section[aria-labelledby='input-title'] textarea")
+    .first()
+    .fill(`${modbusFixtures.rtu.find((frame) => frame.name === "read-holding-registers").request}\n${modbusFixtures.rtu.find((frame) => frame.name === "read-holding-registers").response}`);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const modbusFrameResult = await page.locator("pre.pd-json").textContent();
+  assert.match(modbusFrameResult ?? "", /"functionName": "Read Holding Registers"/u);
+  assert.match(modbusFrameResult ?? "", /"checksumValid": true/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("build");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const modbusBuildResult = await page.locator("pre.pd-json").textContent();
+  assert.match(modbusBuildResult ?? "", /0103000800038409/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("float");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const modbusFloatResult = await page.locator("pre.pd-json").textContent();
+  assert.match(modbusFloatResult ?? "", /1234\.5677/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

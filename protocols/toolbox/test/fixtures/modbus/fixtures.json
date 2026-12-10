@@ -1,0 +1,428 @@
+{
+  "rtu": [
+    {
+      "name": "read-coils",
+      "request": "010100080008bc0e",
+      "response": "010101005188",
+      "reference": {
+        "functionCode": 1,
+        "expectedChecksum": 3772,
+        "responseFunctionCode": 1,
+        "responseChecksum": 34897
+      }
+    },
+    {
+      "name": "read-discrete-inputs",
+      "request": "010200080008f80e",
+      "response": "01020100a188",
+      "reference": {
+        "functionCode": 2,
+        "expectedChecksum": 3832,
+        "responseFunctionCode": 2,
+        "responseChecksum": 34977
+      }
+    },
+    {
+      "name": "read-holding-registers",
+      "request": "0103000800038409",
+      "response": "010306a12bffffb21ae94d",
+      "reference": {
+        "functionCode": 3,
+        "expectedChecksum": 2436,
+        "responseFunctionCode": 3,
+        "responseChecksum": 19945
+      }
+    },
+    {
+      "name": "read-input-registers",
+      "request": "0104000000053009",
+      "response": "01040a0000000100020003000449be",
+      "reference": {
+        "functionCode": 4,
+        "expectedChecksum": 2352,
+        "responseFunctionCode": 4,
+        "responseChecksum": 48713
+      }
+    },
+    {
+      "name": "write-single-coil",
+      "request": "01050008ff000df8",
+      "response": "01050008ff000df8",
+      "reference": {
+        "functionCode": 5,
+        "expectedChecksum": 63501,
+        "responseFunctionCode": 5,
+        "responseChecksum": 63501
+      }
+    },
+    {
+      "name": "write-single-register",
+      "request": "01060008a12b3187",
+      "response": "01060008a12b3187",
+      "reference": {
+        "functionCode": 6,
+        "expectedChecksum": 34609,
+        "responseFunctionCode": 6,
+        "responseChecksum": 34609
+      }
+    },
+    {
+      "name": "write-multiple-coils",
+      "request": "010f000800030105ae95",
+      "response": "010f000800039408",
+      "reference": {
+        "functionCode": 15,
+        "expectedChecksum": 38318,
+        "responseFunctionCode": 15,
+        "responseChecksum": 2196
+      }
+    },
+    {
+      "name": "write-multiple-registers",
+      "request": "01100008000306a12bffffb21aaf52",
+      "response": "01100008000301ca",
+      "reference": {
+        "functionCode": 16,
+        "expectedChecksum": 21167,
+        "responseFunctionCode": 16,
+        "responseChecksum": 51713
+      }
+    },
+    {
+      "name": "mask-write-register",
+      "request": "0116000800f2002577ef",
+      "response": "0116000800f2002577ef",
+      "reference": {
+        "functionCode": 22,
+        "expectedChecksum": 61303,
+        "responseFunctionCode": 22,
+        "responseChecksum": 61303
+      }
+    },
+    {
+      "name": "read-device-identification",
+      "request": "012b0e01007077",
+      "response": "012b10010100000100114d7950726f64756374436f6465313233346561",
+      "reference": {
+        "functionCode": 43,
+        "expectedChecksum": 30576,
+        "responseFunctionCode": 43,
+        "responseChecksum": 24933
+      }
+    }
+  ],
+  "broken": [
+    {
+      "name": "exception",
+      "why": "the slave answers with the exception code 4",
+      "request": "050300080003858d",
+      "response": "0583040132",
+      "reference": {
+        "functionCode": 131,
+        "exceptionCode": 4,
+        "expectedChecksum": 12801,
+        "announcedChecksum": 12801
+      }
+    },
+    {
+      "name": "bad-checksum",
+      "why": "the slave answers with a checksum that does not match",
+      "request": "03030008000385eb",
+      "response": "0303060027ffffb21afa5d",
+      "reference": {
+        "functionCode": 3,
+        "expectedChecksum": 24057,
+        "announcedChecksum": 24058
+      }
+    },
+    {
+      "name": "short-answer",
+      "why": "the slave answers with fewer bytes than it announced",
+      "request": "020300080003843a",
+      "response": "02030600f23c",
+      "reference": {
+        "functionCode": 3,
+        "expectedChecksum": 15602,
+        "announcedChecksum": 15602
+      }
+    },
+    {
+      "name": "wrong-unit",
+      "why": "the slave answers with the number of another unit",
+      "request": "040300080003845c",
+      "response": "0603060027ffffb21ac60d",
+      "reference": {
+        "functionCode": 3,
+        "expectedChecksum": 3526,
+        "announcedChecksum": 3526
+      }
+    }
+  ],
+  "tcp": [
+    {
+      "name": "read-holding-registers",
+      "frame": "000100000006010300080003"
+    },
+    {
+      "name": "read-input-registers",
+      "frame": "000200000006010400000005"
+    },
+    {
+      "name": "read-coils",
+      "frame": "000300000006010100080008"
+    },
+    {
+      "name": "write-single-register",
+      "frame": "00040000000601060008a12b"
+    },
+    {
+      "name": "write-single-coil",
+      "frame": "00050000000601050008ff00"
+    },
+    {
+      "name": "write-multiple-registers",
+      "frame": "00060000000d01100008000306a12bffffb21a"
+    },
+    {
+      "name": "write-multiple-coils",
+      "frame": "000700000008010f000800030105"
+    }
+  ],
+  "rtuReference": [
+    {
+      "name": "read-holding-registers",
+      "frame": "0103000800038409"
+    },
+    {
+      "name": "read-input-registers",
+      "frame": "0104000000053009"
+    },
+    {
+      "name": "read-coils",
+      "frame": "010100080008bc0e"
+    },
+    {
+      "name": "write-single-register",
+      "frame": "01060008a12b3187"
+    },
+    {
+      "name": "write-single-coil",
+      "frame": "01050008ff000df8"
+    },
+    {
+      "name": "write-multiple-registers",
+      "frame": "01100008000306a12bffffb21aaf52"
+    },
+    {
+      "name": "write-multiple-coils",
+      "frame": "010f000800030105ae95"
+    }
+  ],
+  "ascii": [
+    {
+      "name": "read-holding-registers",
+      "frame": ":1103006B00037E\r\n",
+      "checksum": 126
+    },
+    {
+      "name": "read-holding-registers-published-vector",
+      "frame": ":1103006B00037E\r\n",
+      "checksum": 126,
+      "published": true
+    }
+  ],
+  "floats": [
+    {
+      "name": "float32-abcd",
+      "type": "float32",
+      "order": "ABCD",
+      "value": 1234.5677490234375,
+      "registers": "449a522b",
+      "alternatives": [
+        {
+          "order": "ABCD",
+          "value": 1234.5677490234375
+        },
+        {
+          "order": "CDAB",
+          "value": 183897587712
+        },
+        {
+          "order": "BADC",
+          "value": -4.056684388485396e-23
+        },
+        {
+          "order": "DCBA",
+          "value": 7.482107381578951e-13
+        }
+      ]
+    },
+    {
+      "name": "float32-cdab",
+      "type": "float32",
+      "order": "CDAB",
+      "value": 1234.5677490234375,
+      "registers": "522b449a",
+      "alternatives": [
+        {
+          "order": "ABCD",
+          "value": 183897587712
+        },
+        {
+          "order": "CDAB",
+          "value": 1234.5677490234375
+        },
+        {
+          "order": "BADC",
+          "value": 7.482107381578951e-13
+        },
+        {
+          "order": "DCBA",
+          "value": -4.056684388485396e-23
+        }
+      ]
+    },
+    {
+      "name": "float32-badc",
+      "type": "float32",
+      "order": "BADC",
+      "value": 1234.5677490234375,
+      "registers": "9a442b52",
+      "alternatives": [
+        {
+          "order": "ABCD",
+          "value": -4.056684388485396e-23
+        },
+        {
+          "order": "CDAB",
+          "value": 7.482107381578951e-13
+        },
+        {
+          "order": "BADC",
+          "value": 1234.5677490234375
+        },
+        {
+          "order": "DCBA",
+          "value": 183897587712
+        }
+      ]
+    },
+    {
+      "name": "float32-dcba",
+      "type": "float32",
+      "order": "DCBA",
+      "value": 1234.5677490234375,
+      "registers": "2b529a44",
+      "alternatives": [
+        {
+          "order": "ABCD",
+          "value": 7.482107381578951e-13
+        },
+        {
+          "order": "CDAB",
+          "value": -4.056684388485396e-23
+        },
+        {
+          "order": "BADC",
+          "value": 183897587712
+        },
+        {
+          "order": "DCBA",
+          "value": 1234.5677490234375
+        }
+      ]
+    },
+    {
+      "name": "float64-abcdefgh",
+      "type": "float64",
+      "order": "ABCDEFGH",
+      "value": 1234.5678,
+      "registers": "40934a456d5cfaad",
+      "alternatives": [
+        {
+          "order": "ABCDEFGH",
+          "value": 1234.5678
+        },
+        {
+          "order": "GHEFCDAB",
+          "value": -8.546626627707206e+282
+        },
+        {
+          "order": "BADCFEHG",
+          "value": -5.899815700275542e-216
+        },
+        {
+          "order": "HGFEDCBA",
+          "value": -3.3128658094172834e-87
+        }
+      ]
+    },
+    {
+      "name": "float64-ghefcdab",
+      "type": "float64",
+      "order": "GHEFCDAB",
+      "value": 1234.5678,
+      "registers": "faad6d5c4a454093",
+      "alternatives": [
+        {
+          "order": "ABCDEFGH",
+          "value": -8.546626627707206e+282
+        },
+        {
+          "order": "GHEFCDAB",
+          "value": 1234.5678
+        },
+        {
+          "order": "BADCFEHG",
+          "value": -3.3128658094172834e-87
+        },
+        {
+          "order": "HGFEDCBA",
+          "value": -5.899815700275542e-216
+        }
+      ]
+    },
+    {
+      "name": "int32-cdab",
+      "type": "int32",
+      "order": "CDAB",
+      "value": 123456,
+      "registers": "e2400001",
+      "alternatives": [
+        {
+          "order": "ABCD",
+          "value": -499122175
+        },
+        {
+          "order": "CDAB",
+          "value": 123456
+        },
+        {
+          "order": "BADC",
+          "value": 1088553216
+        },
+        {
+          "order": "DCBA",
+          "value": 16793826
+        }
+      ]
+    },
+    {
+      "name": "uint16-ab",
+      "type": "uint16",
+      "order": "AB",
+      "value": 4660,
+      "registers": "1234",
+      "alternatives": [
+        {
+          "order": "AB",
+          "value": 4660
+        },
+        {
+          "order": "BA",
+          "value": 13330
+        }
+      ]
+    }
+  ]
+}

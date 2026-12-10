@@ -1,0 +1,9 @@
+{
+  "serialFrames": 10,
+  "brokenFrames": 4,
+  "tcpFrames": 7,
+  "rtuReferenceFrames": 7,
+  "asciiFrames": 2,
+  "floats": 8,
+  "publishedVector": ":1103006B00037E\r\n"
+}

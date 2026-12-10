@@ -53,6 +53,8 @@
     "ble-central-advertisements": "^1.1.0",
     "fhir": "^4.12.0",
     "hl7v2": "^2.3.6",
+    "jsmodbus": "^5.0.0",
+    "modbus-serial": "^8.0.25",
     "rtp-parser": "^1.0.0",
     "sdp-transform": "^3.0.0",
     "sip.js": "^0.21.2",
