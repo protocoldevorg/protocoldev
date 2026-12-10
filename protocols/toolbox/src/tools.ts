@@ -852,6 +852,41 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "hl7",
+    opportunity: "OP-64",
+    label: "HL7 v2 segment decoder & PHI redactor",
+    shortLabel: "HL7 v2 & FHIR",
+    description: "Names every segment, field, and component of a message of HL7 v2, reads the codes of the tables of the standard, checks the structure of the message, and builds a copy of the message or of the document of FHIR with the identifiers of the patients replaced.",
+    spec: { label: "HL7 v2 standard", url: "https://hl7.org/fhir/uv/v2xform/index.html" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "v2",
+        options: [
+          { value: "v2", label: "HL7 v2: the segments, the fields, and the codes of a message" },
+          { value: "fhir", label: "FHIR: the elements and the identifiers of a document" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Payload",
+        kind: "textarea",
+        rows: 14,
+        defaultValue: "MSH|^~\\&|SENDAPP|SENDFAC|RECVAPP|RECVFAC|20240115103000||ADT^A01^ADT_A01|MSG00001|P|2.5.1\rEVN|A01|20240115103000\rPID|1||123456^^^MRN||DOE^JOHN^A||19700101|M\rPV1|1|I",
+        hint: "The message of HL7 v2, with its segments separated by a line break, or the document of FHIR as JSON."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/hl7");
+      return engine.inspectHl7({
+        mode: values.mode as "v2" | "fhir",
+        payload: values.payload
+      });
+    }
+  },
+  {
     id: "oci",
     opportunity: "OP-59",
     label: "OCI manifest, config & layer inspector",

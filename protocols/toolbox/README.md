@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 31 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 33 task-specific tools:
+The workspace currently covers 32 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 34 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -26,6 +26,7 @@ The workspace currently covers 31 opportunities from `Online_Protocol_Tool_Oppor
 | OP-02 | Passkey-to-session ceremony workbench | Runs a real passkey ceremony in the browser, verifies the authenticator data and the assertion signature with WebCrypto, opens a session that is bound to the passkey and to a device key, and checks an OIDC ID token against the ceremony. |
 | OP-03 | OpenID4VCI & OpenID4VP credential issuer and wallet simulator | Builds the metadata of an issuer, a credential offer, and the response of a token endpoint that issues a credential, then builds the requests of a wallet and of a verifier with a real DPoP proof and a selective disclosure. |
 | OP-60 | Terraform plan summarizer & secret redactor | Summarizes what a plan changes with the counts of the command line of Terraform, names the attributes that Terraform marked as sensitive, points at the values that look like a secret and that travel in clear text, and builds a copy of the plan or of the state that may be shared. |
+| OP-64 | HL7 v2 segment decoder & PHI redactor | Names every segment, field, and component of a message of HL7 v2 with the names and the codes of the standard, checks the structure of the message, and builds a copy of the message or of a document of FHIR with the identifiers of the patients replaced. |
 | OP-59 | OCI manifest, config & layer inspector | Reads the index of an image with its platforms and its attestations, the manifest with the configuration and the layers, the configuration with the ports, the environment, and the history of the build, and the archives of the layers with their files, their permissions, and the whiteout files. |
 | OP-41 | SIP ladder diagram & response code debugger | Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, verifies the digest authentication, and parses the session descriptions and the packets of RTP and of RTCP. |
 | OP-28 | BLE advertising payload, GATT & HCI snoop viewer | Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format `btsnoop`, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute. |

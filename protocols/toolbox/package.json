@@ -51,6 +51,8 @@
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.1",
     "ble-central-advertisements": "^1.1.0",
+    "fhir": "^4.12.0",
+    "hl7v2": "^2.3.6",
     "rtp-parser": "^1.0.0",
     "sdp-transform": "^3.0.0",
     "sip.js": "^0.21.2",
