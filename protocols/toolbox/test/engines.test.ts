@@ -35,6 +35,7 @@ import { describeErrorCode, describeTaskState, inspectA2A, taskStateNumber } fro
 import { inspectWebAuthn } from "../src/engines/webauthn";
 import { inspectVc } from "../src/engines/vc";
 import { inspectBle } from "../src/engines/ble";
+import { inspectSip } from "../src/engines/sip";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -2554,5 +2555,315 @@ describe("Bluetooth Low Energy", () => {
 
   it("refuses a payload that is neither a packet nor a log", async () => {
     expect(() => inspectBle({ mode: "hci", payload: "aabbcc" })).toThrow(/btsnoop/);
+  });
+});
+
+describe("SIP messages and the ladder of a call", () => {
+  it("reads a request and reports the headers of the specification", async () => {
+    const result = await inspectSip({
+      mode: "message",
+      payload: "INVITE sip:bob@biloxi.com SIP/2.0\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nMax-Forwards: 70\r\nTo: Bob <sip:bob@biloxi.com>\r\nFrom: Alice <sip:alice@atlanta.com>;tag=1928301774\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nContact: <sip:alice@pc33.atlanta.com>\r\nContent-Type: application/sdp\r\nContent-Length: 0\r\n\r\n"
+    });
+    expect(result.summary.messages).toBe(1);
+    expect(result.summary.requests).toBe(1);
+    const data = result.data as { messages: Array<{ method?: string; requestUri?: { raw: string; host: string }; callId?: string; cseq?: { number: number; method: string }; branch?: string; from?: { tag?: string; displayName?: string }; to?: { displayName?: string } }> };
+    const message = data.messages[0];
+    expect(message.method).toBe("INVITE");
+    expect(message.requestUri?.raw).toBe("sip:bob@biloxi.com");
+    expect(message.requestUri?.host).toBe("biloxi.com");
+    expect(message.callId).toBe("a84b4c76e66710");
+    expect(message.cseq).toEqual({ number: 314159, method: "INVITE" });
+    expect(message.branch).toBe("z9hG4bKnashds8");
+    expect(message.from?.tag).toBe("1928301774");
+    expect(message.to?.displayName).toBe("Bob");
+    expect(result.findings.some((item) => item.severity === "error")).toBe(false);
+  });
+
+  it("reads the short forms of the headers", async () => {
+    const result = await inspectSip({
+      mode: "message",
+      payload: "SIP/2.0 200 OK\r\nv: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nt: Bob <sip:bob@biloxi.com>;tag=1\r\nf: Alice <sip:alice@atlanta.com>;tag=2\r\ni: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nl: 0\r\n\r\n"
+    });
+    const data = result.data as { messages: Array<{ headers: Array<{ name: string; compact?: string }>; to?: { tag?: string }; from?: { tag?: string } }> };
+    const message = data.messages[0];
+    const names = message.headers.map((header) => header.name);
+    expect(names).toContain("Via");
+    expect(names).toContain("Call-ID");
+    expect(names).toContain("Content-Length");
+    expect(message.headers.find((header) => header.name === "Call-ID")?.compact).toBe("i");
+    expect(message.to?.tag).toBe("1");
+    expect(message.from?.tag).toBe("2");
+  });
+
+  it("explains the response code and the mistake that causes it", async () => {
+    const result = await inspectSip({
+      mode: "message",
+      payload: "SIP/2.0 603 Decline\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nTo: Bob <sip:bob@biloxi.com>;tag=1\r\nFrom: Alice <sip:alice@atlanta.com>;tag=2\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nContent-Length: 0\r\n\r\n"
+    });
+    const data = result.data as { messages: Array<{ statusCode?: number; status?: { reason: string; meaning: string; hint?: string } }> };
+    expect(data.messages[0].statusCode).toBe(603);
+    expect(data.messages[0].status?.reason).toBe("Decline");
+    expect(data.messages[0].status?.meaning).toBe("The user refused the call.");
+    expect(result.findings.some((item) => item.title.includes("603 Decline"))).toBe(true);
+  });
+
+  it("reports a message whose length does not match the header", async () => {
+    const result = await inspectSip({
+      mode: "message",
+      payload: "SIP/2.0 200 OK\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nTo: Bob <sip:bob@biloxi.com>;tag=1\r\nFrom: Alice <sip:alice@atlanta.com>;tag=2\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nContent-Length: 42\r\n\r\n"
+    });
+    expect(result.findings.some((item) => item.detail.includes("announces 42 bytes"))).toBe(true);
+  });
+
+  it("reports a request whose method does not match the header CSeq", async () => {
+    const result = await inspectSip({
+      mode: "message",
+      payload: "INVITE sip:bob@biloxi.com SIP/2.0\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nMax-Forwards: 70\r\nTo: Bob <sip:bob@biloxi.com>\r\nFrom: Alice <sip:alice@atlanta.com>;tag=1928301774\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 ACK\r\nContent-Length: 0\r\n\r\n"
+    });
+    expect(result.findings.some((item) => item.detail.includes("the request uses INVITE"))).toBe(true);
+  });
+
+  it("verifies the digest of the credentials against the password", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      digest: { challenge: string; credentials: string; response: string; password: string };
+    };
+    const challenge = await inspectSip({ mode: "message", payload: fixtures.digest.challenge, password: fixtures.digest.password });
+    expect(challenge.findings.some((item) => item.title.includes("asks for the credentials"))).toBe(true);
+    const verified = await inspectSip({ mode: "message", payload: fixtures.digest.credentials, password: fixtures.digest.password });
+    const digest = verified.findings.find((item) => item.title.includes("digest of the credentials"));
+    expect(digest?.severity).toBe("ok");
+    expect(digest?.detail).toContain(fixtures.digest.response);
+  });
+
+  it("reports a digest that does not follow from the password", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      digest: { credentials: string; password: string };
+    };
+    const result = await inspectSip({ mode: "message", payload: fixtures.digest.credentials, password: "the wrong password" });
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("does not match the password"))).toBe(true);
+  });
+
+  it("groups the messages into the transactions and the dialogs and draws the ladder", async () => {
+    const capture = [
+      "INVITE sip:bob@biloxi.com SIP/2.0\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nMax-Forwards: 70\r\nTo: Bob <sip:bob@biloxi.com>\r\nFrom: Alice <sip:alice@atlanta.com>;tag=1928301774\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nContent-Length: 0\r\n\r\n",
+      "SIP/2.0 100 Trying\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nTo: Bob <sip:bob@biloxi.com>\r\nFrom: Alice <sip:alice@atlanta.com>;tag=1928301774\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nContent-Length: 0\r\n\r\n",
+      "SIP/2.0 200 OK\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds8\r\nTo: Bob <sip:bob@biloxi.com>;tag=1\r\nFrom: Alice <sip:alice@atlanta.com>;tag=1928301774\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314159 INVITE\r\nContent-Length: 0\r\n\r\n",
+      "BYE sip:bob@biloxi.com SIP/2.0\r\nVia: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bKnashds9\r\nMax-Forwards: 70\r\nTo: Bob <sip:bob@biloxi.com>;tag=1\r\nFrom: Alice <sip:alice@atlanta.com>;tag=1928301774\r\nCall-ID: a84b4c76e66710\r\nCSeq: 314160 BYE\r\nContent-Length: 0\r\n\r\n"
+    ].join("");
+    const result = await inspectSip({ mode: "ladder", payload: capture });
+    expect(result.summary.messages).toBe(4);
+    expect(result.summary.transactions).toBe(2);
+    const data = result.data as {
+      transactions: Array<{ branch?: string; method?: string; messages: Array<{ kind: string; statusCode?: number }> }>;
+      dialogs: Array<{ callId?: string }>;
+      diagram: string;
+    };
+    expect(data.transactions[0].method).toBe("INVITE");
+    expect(data.transactions[0].messages).toHaveLength(3);
+    expect(data.transactions[1].method).toBe("BYE");
+    expect(data.dialogs[0].callId).toBe("a84b4c76e66710");
+    expect(data.diagram.startsWith("sequenceDiagram")).toBe(true);
+    expect(data.diagram).toContain("participant P0 as alice");
+    expect(data.diagram).toContain("participant P1 as bob");
+    expect(data.diagram).toContain("P0->>P1: INVITE sip:bob@biloxi.com");
+    expect(data.diagram).toContain("P1-->>P0: 200 OK");
+  });
+
+  it("reads a session description with the codecs and the candidates", async () => {
+    const result = await inspectSip({
+      mode: "sdp",
+      payload: "v=0\r\no=alice 2890844526 2890844526 IN IP4 host.anywhere.com\r\ns=\r\nc=IN IP4 host.anywhere.com\r\nt=0 0\r\nm=audio 49170 RTP/AVP 0 96\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:96 opus/48000/2\r\na=fmtp:96 useinbandfec=1\r\na=sendrecv\r\na=candidate:1 1 UDP 2130706431 192.0.2.4 49170 typ host\r\nm=video 51372 RTP/AVP 97\r\na=rtpmap:97 VP8/90000\r\n"
+    });
+    const data = result.data as {
+      origin?: { username: string; address: string };
+      media: Array<{ media: string; port: number; formats: number[]; rtpmap: Record<number, string>; fmtp: Record<number, string>; direction?: string; candidates: Array<Record<string, unknown>> }>;
+    };
+    expect(data.origin?.username).toBe("alice");
+    expect(data.media).toHaveLength(2);
+    expect(data.media[0].media).toBe("audio");
+    expect(data.media[0].formats).toEqual([0, 96]);
+    expect(data.media[0].rtpmap["96"]).toBe("opus/48000/2");
+    expect(data.media[0].fmtp["96"]).toBe("useinbandfec=1");
+    expect(data.media[0].direction).toBe("sendrecv");
+    expect(data.media[0].candidates[0]).toMatchObject({ foundation: "1", component: "1", transport: "UDP", address: "192.0.2.4", port: 49170, type: "host" });
+    expect(result.summary.media).toBe(2);
+    expect(result.summary.candidates).toBe(1);
+  });
+
+  it("reports a dynamic type of the payload without an encoding", async () => {
+    const result = await inspectSip({
+      mode: "sdp",
+      payload: "v=0\r\no=- 1 1 IN IP4 host\r\ns=-\r\nt=0 0\r\nm=audio 49170 RTP/AVP 96\r\n"
+    });
+    expect(result.findings.some((item) => item.detail.includes("without an attribute rtpmap"))).toBe(true);
+  });
+
+  it("reads the packets of RTP and the reports of RTCP", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      rtp: Array<{ name: string; hex: string }>;
+    };
+    const vector = fixtures.rtp.find((item) => item.name === "pcma");
+    const result = await inspectSip({ mode: "rtp", payload: vector?.hex ?? "" });
+    const data = result.data as { packets: Array<{ payloadType: number; payloadTypeName: string; sequenceNumber: number; timestamp: number; ssrc: number; marker: number; version: number }> };
+    expect(result.summary.packets).toBe(1);
+    expect(data.packets[0].version).toBe(2);
+    expect(data.packets[0].payloadType).toBe(8);
+    expect(data.packets[0].payloadTypeName).toBe("PCMA");
+    expect(data.packets[0].sequenceNumber).toBe(59149);
+    expect(data.packets[0].timestamp).toBe(4080);
+    expect(data.packets[0].ssrc).toBe(0xdee0ee8f);
+    expect(data.packets[0].marker).toBe(0);
+  });
+
+  it("reads the report of the sender", async () => {
+    const result = await inspectSip({ mode: "rtp", payload: "80C800061122334411223344556677880001E2400000002A000010E1" });
+    const data = result.data as { rtcp: Array<{ packets: Array<{ type: number; typeName: string; ssrc: number; senderInfo?: { packetCount: number; octetCount: number; rtpTimestamp: number } }> }> };
+    const packet = data.rtcp[0].packets[0];
+    expect(packet.type).toBe(200);
+    expect(packet.typeName).toBe("Sender Report");
+    expect(packet.ssrc).toBe(0x11223344);
+    expect(packet.senderInfo?.packetCount).toBe(42);
+    expect(packet.senderInfo?.octetCount).toBe(4321);
+    expect(packet.senderInfo?.rtpTimestamp).toBe(123456);
+  });
+
+  it("reads the report of the receiver", async () => {
+    const result = await inspectSip({ mode: "rtp", payload: "81C900075566778811223344000000000000E70D0000000C00000000000000A0" });
+    const data = result.data as { rtcp: Array<{ packets: Array<{ type: number; reports: Array<{ ssrc: number; highestSequence: number; jitter: number }> }> }> };
+    const packet = data.rtcp[0].packets[0];
+    expect(packet.type).toBe(201);
+    expect(packet.reports[0].ssrc).toBe(0x11223344);
+    expect(packet.reports[0].highestSequence).toBe(59149);
+    expect(packet.reports[0].jitter).toBe(12);
+  });
+
+  it("refuses an empty payload", async () => {
+    expect(() => inspectSip({ mode: "message", payload: "   " })).toThrow(/empty/);
+  });
+});
+
+describe("SIP fixtures of the specifications", () => {
+  it("reads every message of the examples of RFC 3261 as sip.js reads it", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      messages: Array<{
+        label: string;
+        text: string;
+        reference: {
+          method?: string;
+          statusCode?: number;
+          requestUri?: string;
+          branch?: string;
+          callId?: string;
+          cseq?: string;
+          bodyLength?: number;
+        };
+      }>;
+    };
+    expect(fixtures.messages.length).toBeGreaterThanOrEqual(18);
+    for (const message of fixtures.messages) {
+      const result = await inspectSip({ mode: "message", payload: message.text });
+      const data = result.data as { messages: Array<{ method?: string; statusCode?: number; requestUri?: { raw: string }; branch?: string; callId?: string; cseq?: { number: number; method: string }; body: string }> };
+      const parsed = data.messages[0];
+      expect(parsed.method, message.label).toBe(message.reference.method);
+      expect(parsed.statusCode, message.label).toBe(message.reference.statusCode);
+      expect(parsed.requestUri?.raw, message.label).toBe(message.reference.requestUri);
+      expect(parsed.branch, message.label).toBe(message.reference.branch);
+      expect(parsed.callId, message.label).toBe(message.reference.callId);
+      expect(parsed.body.length, message.label).toBe(message.reference.bodyLength);
+      if (message.reference.cseq) {
+        const [number, method] = message.reference.cseq.split(" ");
+        expect(parsed.cseq?.number, message.label).toBe(Number.parseInt(number, 10));
+        expect(parsed.cseq?.method, message.label).toBe(method);
+      }
+    }
+  });
+
+  it("reads every session description as sdp-transform reads it", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      sessionDescriptions: Array<{
+        name: string;
+        text: string;
+        reference: {
+          session: { origin: { username: string; sessionId: number; address: string } };
+          media: Array<{ type: string; port: number; protocol: string; payloads: number[]; rtp: Array<{ payload: number; codec: string; rate: number }> }>;
+        };
+      }>;
+    };
+    expect(fixtures.sessionDescriptions).toHaveLength(3);
+    for (const description of fixtures.sessionDescriptions) {
+      const result = await inspectSip({ mode: "sdp", payload: description.text });
+      const data = result.data as {
+        origin?: { username: string; sessionId: string; address: string };
+        media: Array<{ media: string; port: number; protocol: string; formats: number[]; rtpmap: Record<string, string> }>;
+      };
+      expect(data.origin?.username, description.name).toBe(description.reference.session.origin.username);
+      expect(data.origin?.address, description.name).toBe(description.reference.session.origin.address);
+      expect(data.media, description.name).toHaveLength(description.reference.media.length);
+      description.reference.media.forEach((media, index) => {
+        const parsed = data.media[index];
+        expect(parsed.media, description.name).toBe(media.type);
+        expect(parsed.port, description.name).toBe(media.port);
+        expect(parsed.protocol, description.name).toBe(media.protocol);
+        expect(parsed.formats, description.name).toEqual(media.payloads);
+        for (const codec of media.rtp) {
+          expect(parsed.rtpmap[String(codec.payload)], description.name).toBe(`${codec.codec}/${codec.rate}`);
+        }
+      });
+    }
+  });
+
+  it("reads every packet of RTP as rtp-parser reads it", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      rtp: Array<{ name: string; hex: string; reference: { version: number; payloadType: number; sequenceNumber: number; timestamp: number; ssrc: number; marker: number } }>;
+    };
+    expect(fixtures.rtp).toHaveLength(4);
+    for (const vector of fixtures.rtp) {
+      const result = await inspectSip({ mode: "rtp", payload: vector.hex });
+      const data = result.data as { packets: Array<{ version: number; payloadType: number; sequenceNumber: number; timestamp: number; ssrc: number; marker: number }> };
+      const packet = data.packets[0];
+      expect(packet.version, vector.name).toBe(vector.reference.version);
+      expect(packet.payloadType, vector.name).toBe(vector.reference.payloadType);
+      expect(packet.sequenceNumber, vector.name).toBe(vector.reference.sequenceNumber);
+      expect(packet.timestamp, vector.name).toBe(vector.reference.timestamp);
+      expect(packet.ssrc, vector.name).toBe(vector.reference.ssrc);
+      expect(packet.marker, vector.name).toBe(vector.reference.marker);
+    }
+  });
+
+  it("reads the reports of RTCP as werift reads them", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      rtcp: {
+        senderReport: { hex: string; reference: { type: number; ssrc: number; rtpTimestamp: number; packetCount: number; octetCount: number } };
+        receiverReport: { hex: string; reference: { type: number; ssrc: number; reportSsrc: number; highestSequence: number; jitter: number } };
+      };
+    };
+    const sender = await inspectSip({ mode: "rtp", payload: fixtures.rtcp.senderReport.hex });
+    const senderData = sender.data as { rtcp: Array<{ packets: Array<{ type: number; ssrc: number; senderInfo?: { rtpTimestamp: number; packetCount: number; octetCount: number } }> }> };
+    const senderPacket = senderData.rtcp[0].packets[0];
+    expect(senderPacket.type).toBe(fixtures.rtcp.senderReport.reference.type);
+    expect(senderPacket.ssrc).toBe(fixtures.rtcp.senderReport.reference.ssrc);
+    expect(senderPacket.senderInfo?.rtpTimestamp).toBe(fixtures.rtcp.senderReport.reference.rtpTimestamp);
+    expect(senderPacket.senderInfo?.packetCount).toBe(fixtures.rtcp.senderReport.reference.packetCount);
+    expect(senderPacket.senderInfo?.octetCount).toBe(fixtures.rtcp.senderReport.reference.octetCount);
+
+    const receiver = await inspectSip({ mode: "rtp", payload: fixtures.rtcp.receiverReport.hex });
+    const receiverData = receiver.data as { rtcp: Array<{ packets: Array<{ type: number; ssrc: number; reports: Array<{ ssrc: number; highestSequence: number; jitter: number }> }> }> };
+    const receiverPacket = receiverData.rtcp[0].packets[0];
+    expect(receiverPacket.type).toBe(fixtures.rtcp.receiverReport.reference.type);
+    expect(receiverPacket.ssrc).toBe(fixtures.rtcp.receiverReport.reference.ssrc);
+    expect(receiverPacket.reports[0].ssrc).toBe(fixtures.rtcp.receiverReport.reference.reportSsrc);
+    expect(receiverPacket.reports[0].highestSequence).toBe(fixtures.rtcp.receiverReport.reference.highestSequence);
+    expect(receiverPacket.reports[0].jitter).toBe(fixtures.rtcp.receiverReport.reference.jitter);
+  });
+
+  it("groups the whole session of the specification into the transactions", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("sip/fixtures.json"), "utf8")) as {
+      messages: Array<{ text: string; section: string }>;
+    };
+    const capture = fixtures.messages.filter((message) => message.section === "session-setup").map((message) => message.text).join("");
+    const result = await inspectSip({ mode: "ladder", payload: capture });
+    expect(result.summary.messages).toBe(14);
+    expect(result.summary.transactions).toBeGreaterThanOrEqual(3);
+    expect(result.findings.some((item) => item.severity === "error")).toBe(false);
   });
 });

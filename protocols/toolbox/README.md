@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 28 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 30 task-specific tools:
+The workspace currently covers 29 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 31 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ The workspace currently covers 28 opportunities from `Online_Protocol_Tool_Oppor
 | OP-13 | A2A agent card validator & task lifecycle simulator | Validates an Agent Card against the v1.0 data model, verifies the JSON Web Signature of the card with the JCS canonicalization of the specification, and replays a trace of task states through the state machine of the protocol. |
 | OP-02 | Passkey-to-session ceremony workbench | Runs a real passkey ceremony in the browser, verifies the authenticator data and the assertion signature with WebCrypto, opens a session that is bound to the passkey and to a device key, and checks an OIDC ID token against the ceremony. |
 | OP-03 | OpenID4VCI & OpenID4VP credential issuer and wallet simulator | Builds the metadata of an issuer, a credential offer, and the response of a token endpoint that issues a credential, then builds the requests of a wallet and of a verifier with a real DPoP proof and a selective disclosure. |
+| OP-41 | SIP ladder diagram & response code debugger | Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, verifies the digest authentication, and parses the session descriptions and the packets of RTP and of RTCP. |
 | OP-28 | BLE advertising payload, GATT & HCI snoop viewer | Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format `btsnoop`, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute. |
 | OP-51 | OTLP trace, metric & log payload viewer | Decodes the protobuf and the JSON encoding of the OTLP export requests and shows the span tree with the duration, the status, and the attributes. |
 | OP-73 | QR & barcode payload decoder | Decodes Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps. |
@@ -60,7 +61,7 @@ npm run build --workspace=@protocoldev/toolbox
 npm run test:browser --workspace=@protocoldev/toolbox
 ```
 
-The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, and the OTLP payload viewer. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
+The browser check starts the built app on a local HTTP origin and uses Chrome to exercise MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos ticket decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the Bluetooth Low Energy inspector, the passkey ceremony workbench, the A2A agent card validator, the EMV chip card decoder, and the SIP inspector with its messages, ladder diagram, session description, and RTP packets. It also fails on page errors, unexpected external requests, or horizontal overflow at a mobile viewport.
 
 ## Release status
 

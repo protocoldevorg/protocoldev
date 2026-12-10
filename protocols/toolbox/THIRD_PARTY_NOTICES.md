@@ -34,6 +34,10 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `@a2a-js/sdk` | Apache-2.0 | Canonicalization of the Agent Card, verification of its signature, and the enumeration of the task states. |
 | `oauth4webapi` | MIT | The DPoP proofs and the code challenges of PKCE of the credential issuer and wallet simulator. |
 | `ble-central-advertisements` | Apache-2.0 | The independent parser of the advertising data that checks the fixtures of the Bluetooth Low Energy inspector. |
+| `sip.js` | MIT | The independent parser of the messages of SIP that checks the fixtures of the SIP inspector. |
+| `sdp-transform` | MIT | The independent parser of the session descriptions that checks the fixtures of the SIP inspector. |
+| `rtp-parser` | MIT | The independent parser of the packets of RTP, and the source of the test vectors of the SIP inspector. |
+| `werift-rtp` | MIT | The media stack that builds the reports of RTCP and reads them again to check the fixtures of the SIP inspector. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -75,3 +79,17 @@ protocol of the attribute that the server of the attributes of BTstack
 generator of the fixture is stored next to the capture as
 `test/fixtures/ble/gen_ble.mjs`, and the program that asks BTstack as
 `test/fixtures/ble/gen_gatt.c`.
+
+The fixtures of the SIP inspector under `test/fixtures/sip/` hold the examples
+of the messages of RFC 3261, the examples of the session descriptions of RFC
+3264, the test vectors of the packets of RTP of the project `rtp-parser` (MIT,
+<https://github.com/fleg/rtp-parser>), and the reports of RTCP that the media
+stack `werift-rtp` (MIT, <https://github.com/shinyoshiaki/werift-rtp>) built.
+Every message was read a second time with the parser of the package `sip.js`
+(MIT, <https://github.com/versatica/sip.js>) and every session description
+with the parser of the package `sdp-transform` (MIT,
+<https://github.com/chenyong2github/sdp-transform>). The digest of the
+authentication was computed with the library of hashes of Node, so that the
+engine of the inspector is checked against a second implementation of the
+algorithm of RFC 2617. The generator script is stored next to the fixtures as
+`test/fixtures/sip/gen_sip.mjs`.

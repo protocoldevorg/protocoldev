@@ -51,9 +51,13 @@
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.1",
     "ble-central-advertisements": "^1.1.0",
+    "rtp-parser": "^1.0.0",
+    "sdp-transform": "^3.0.0",
+    "sip.js": "^0.21.2",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
-    "vitest": "^3.1.4"
+    "vitest": "^3.1.4",
+    "werift-rtp": "^0.8.9"
   },
   "protocoldev": {
     "title": "Protocol Toolbox",
