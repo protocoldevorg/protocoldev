@@ -1,0 +1,1691 @@
+{
+  "source": {
+    "capture": "btsnoop-decoder (MIT), the file snoop-files/btsnoop_hci.log",
+    "reference": "ble-central-advertisements (Apache-2.0)",
+    "gatt": "BTstack (BSD-3-Clause), the server of the protocol of the attribute"
+  },
+  "capture": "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",
+  "packets": [
+    {
+      "index": 1,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065567890120,
+      "type": 1,
+      "hex": "010b200701401f401f0000"
+    },
+    {
+      "index": 2,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065567893784,
+      "type": 4,
+      "hex": "040e04010b2000"
+    },
+    {
+      "index": 3,
+      "originalLength": 6,
+      "includedLength": 6,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065567896776,
+      "type": 1,
+      "hex": "010c20020100"
+    },
+    {
+      "index": 4,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065567900350,
+      "type": 4,
+      "hex": "040e04010c2000"
+    },
+    {
+      "index": 5,
+      "originalLength": 6,
+      "includedLength": 6,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065567902030,
+      "type": 1,
+      "hex": "010c20020001"
+    },
+    {
+      "index": 6,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065567905780,
+      "type": 4,
+      "hex": "040e04010c2000"
+    },
+    {
+      "index": 7,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065567906980,
+      "type": 1,
+      "hex": "010b200701401f401f0000"
+    },
+    {
+      "index": 8,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065567909990,
+      "type": 4,
+      "hex": "040e04010b2000"
+    },
+    {
+      "index": 9,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065567911120,
+      "type": 1,
+      "hex": "010b200701401f401f0000"
+    },
+    {
+      "index": 10,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065567914990,
+      "type": 4,
+      "hex": "040e04010b2000"
+    },
+    {
+      "index": 11,
+      "originalLength": 6,
+      "includedLength": 6,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065567916136,
+      "type": 1,
+      "hex": "010c20020100"
+    },
+    {
+      "index": 12,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065567920280,
+      "type": 4,
+      "hex": "040e04010c2000"
+    },
+    {
+      "index": 13,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065568004980,
+      "type": 4,
+      "hex": "043e3502020000a47a4c3e315c0e0201060aff0d0007065009040b00c90400a47a4c3e315c110d09426565576920424244313030020a00c9"
+    },
+    {
+      "index": 14,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065568405230,
+      "type": 4,
+      "hex": "043e350202000029a84c3e315c0e0201060aff0d0007065009180b00af040029a84c3e315c110d09426565576920424244313030020a00af"
+    },
+    {
+      "index": 15,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065568544100,
+      "type": 4,
+      "hex": "043e420202000016875a04a578120201060eff0d000500dc000223070000064ec8040016875a04a5781a051219001e00020a001009426565576920536d617274436c696dc8"
+    },
+    {
+      "index": 16,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065568722936,
+      "type": 4,
+      "hex": "043e4202020000789e5a04a578120201060eff0d000500e500021f0700000628c90400789e5a04a5781a051219001e00020a001009426565576920536d617274436c696dc7"
+    },
+    {
+      "index": 17,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065568775110,
+      "type": 4,
+      "hex": "043e35020200005e8d373e315c0e0201060aff0d0007063c090c0b00bc04005e8d373e315c110d09426565576920424244313030020a00bc"
+    },
+    {
+      "index": 18,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065568853840,
+      "type": 4,
+      "hex": "043e350202000085196204a5780e0201060aff0d0007066409140b00b7040085196204a578110d09426565576920424244313030020a00b7"
+    },
+    {
+      "index": 19,
+      "originalLength": 38,
+      "includedLength": 38,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569036480,
+      "type": 4,
+      "hex": "043e230201000102c4ea3c974b1702011a13ff4c000c0e00f60fa7ec74a0c3225578f5b49aa3"
+    },
+    {
+      "index": 20,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569072584,
+      "type": 4,
+      "hex": "043e3502020000a47a4c3e315c0e0201060aff0d0007065009040b00c80400a47a4c3e315c110d09426565576920424244313030020a00c8"
+    },
+    {
+      "index": 21,
+      "originalLength": 77,
+      "includedLength": 77,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569419670,
+      "type": 4,
+      "hex": "043e4a020200002bcd0c3d14a01802010611061bc5d5a50200baafe211a88400fae13902ff03bb04002bcd0c3d14a01c1209466c6f77657220706f776572204344324205120a006400020a00bb"
+    },
+    {
+      "index": 22,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569476360,
+      "type": 4,
+      "hex": "043e350202000029a84c3e315c0e0201060aff0d0007065009180b00b1040029a84c3e315c110d09426565576920424244313030020a00b1"
+    },
+    {
+      "index": 23,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569575280,
+      "type": 4,
+      "hex": "043e420202000016875a04a578120201060eff0d000500dc000223070000064ec9040016875a04a5781a051219001e00020a001009426565576920536d617274436c696dc9"
+    },
+    {
+      "index": 24,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569755250,
+      "type": 4,
+      "hex": "043e4202020000789e5a04a578120201060eff0d000500e500021f0700000628c90400789e5a04a5781a051219001e00020a001009426565576920536d617274436c696dc8"
+    },
+    {
+      "index": 25,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569842990,
+      "type": 4,
+      "hex": "043e35020200005e8d373e315c0e0201060aff0d0007063c090c0b00bb04005e8d373e315c110d09426565576920424244313030020a00bf"
+    },
+    {
+      "index": 26,
+      "originalLength": 29,
+      "includedLength": 29,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569849180,
+      "type": 4,
+      "hex": "043e1a020100008683373e315c0e0201060aff0d0007063209140b00b4"
+    },
+    {
+      "index": 27,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065569925470,
+      "type": 4,
+      "hex": "043e350202000085196204a5780e0201060aff0d0007066409140b00b7040085196204a578110d09426565576920424244313030020a00b7"
+    },
+    {
+      "index": 28,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065570140456,
+      "type": 4,
+      "hex": "043e3502020000a47a4c3e315c0e0201060aff0d0007065009040b00cb0400a47a4c3e315c110d09426565576920424244313030020a00ca"
+    },
+    {
+      "index": 29,
+      "originalLength": 28,
+      "includedLength": 28,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065570146456,
+      "type": 4,
+      "hex": "043e190201000057234cebec6c0d0201050319c003050212180f18bf"
+    },
+    {
+      "index": 30,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065570601690,
+      "type": 4,
+      "hex": "043e420202000016875a04a578120201060eff0d000500dc000223070000064ec9040016875a04a5781a051219001e00020a001009426565576920536d617274436c696dc8"
+    },
+    {
+      "index": 31,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065570780280,
+      "type": 4,
+      "hex": "043e4202020000789e5a04a578120201060eff0d000500e500021f0700000628c80400789e5a04a5781a051219001e00020a001009426565576920536d617274436c696dc7"
+    },
+    {
+      "index": 32,
+      "originalLength": 29,
+      "includedLength": 29,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065570913960,
+      "type": 4,
+      "hex": "043e1a020100005e8d373e315c0e0201060aff0d0007063c090c0b00b3"
+    },
+    {
+      "index": 33,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065570991464,
+      "type": 4,
+      "hex": "043e350202000085196204a5780e0201060aff0d0007066409140b00b8040085196204a578110d09426565576920424244313030020a00b7"
+    },
+    {
+      "index": 34,
+      "originalLength": 77,
+      "includedLength": 77,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065571135460,
+      "type": 4,
+      "hex": "043e4a02020000fdfa0c3d14a01802010611061bc5d5a50200baafe211a88400fae13902ff01ba0400fdfa0c3d14a01c1209466c6f77657220706f776572204641464405120a006400020a00bb"
+    },
+    {
+      "index": 35,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065571205430,
+      "type": 4,
+      "hex": "043e3502020000a47a4c3e315c0e0201060aff0d0007065009040b00ca0400a47a4c3e315c110d09426565576920424244313030020a00ca"
+    },
+    {
+      "index": 36,
+      "originalLength": 77,
+      "includedLength": 77,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065571429096,
+      "type": 4,
+      "hex": "043e4a020200002bcd0c3d14a01802010611061bc5d5a50200baafe211a88400fae13902ff03b904002bcd0c3d14a01c1209466c6f77657220706f776572204344324205120a006400020a00b9"
+    },
+    {
+      "index": 37,
+      "originalLength": 29,
+      "includedLength": 29,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065571611470,
+      "type": 4,
+      "hex": "043e1a0201000029a84c3e315c0e0201060aff0d0007065009180b00b1"
+    },
+    {
+      "index": 38,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065571626696,
+      "type": 4,
+      "hex": "043e420202000016875a04a578120201060eff0d000500dc000223070000064ec8040016875a04a5781a051219001e00020a001009426565576920536d617274436c696dc8"
+    },
+    {
+      "index": 39,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065571985464,
+      "type": 4,
+      "hex": "043e35020200005e8d373e315c0e0201060aff0d0007063c090c0b00b504005e8d373e315c110d09426565576920424244313030020a00b5"
+    },
+    {
+      "index": 40,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065571991460,
+      "type": 4,
+      "hex": "043e35020200008683373e315c0e0201060aff0d0007063209140b00b804008683373e315c110d09426565576920424244313030020a00b7"
+    },
+    {
+      "index": 41,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572280904,
+      "type": 4,
+      "hex": "043e3502020000a47a4c3e315c0e0201060aff0d0007065009040b00c90400a47a4c3e315c110d09426565576920424244313030020a00c9"
+    },
+    {
+      "index": 42,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572650260,
+      "type": 4,
+      "hex": "043e420202000016875a04a578120201060eff0d000500dc000223070000064ec8040016875a04a5781a051219001e00020a001009426565576920536d617274436c696dc8"
+    },
+    {
+      "index": 43,
+      "originalLength": 56,
+      "includedLength": 56,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572677770,
+      "type": 4,
+      "hex": "043e350202000029a84c3e315c0e0201060aff0d0007065009180b00b0040029a84c3e315c110d09426565576920424244313030020a00b0"
+    },
+    {
+      "index": 44,
+      "originalLength": 69,
+      "includedLength": 69,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572836744,
+      "type": 4,
+      "hex": "043e4202020000789e5a04a578120201060eff0d000500e500021f0700000628c70400789e5a04a5781a051219001e00020a001009426565576920536d617274436c696dc7"
+    },
+    {
+      "index": 45,
+      "originalLength": 6,
+      "includedLength": 6,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065572891910,
+      "type": 1,
+      "hex": "010c20020001"
+    },
+    {
+      "index": 46,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572896080,
+      "type": 4,
+      "hex": "040e04010c2000"
+    },
+    {
+      "index": 47,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065572896830,
+      "type": 1,
+      "hex": "010b200701401f401f0000"
+    },
+    {
+      "index": 48,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572900600,
+      "type": 4,
+      "hex": "040e04010b2000"
+    },
+    {
+      "index": 49,
+      "originalLength": 19,
+      "includedLength": 19,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63613065572902030,
+      "type": 1,
+      "hex": "0106200f300030000000000000000000000700"
+    },
+    {
+      "index": 50,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572905380,
+      "type": 4,
+      "hex": "040e0401062001"
+    },
+    {
+      "index": 51,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572905380,
+      "type": 4,
+      "hex": "040e0401062001"
+    },
+    {
+      "index": 52,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572905380,
+      "type": 4,
+      "hex": "040e0401062001"
+    },
+    {
+      "index": 53,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572905380,
+      "type": 4,
+      "hex": "040e0401062001"
+    },
+    {
+      "index": 54,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572905380,
+      "type": 4,
+      "hex": "040e0401062001"
+    },
+    {
+      "index": 55,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572905380,
+      "type": 4,
+      "hex": "040e0401062001"
+    },
+    {
+      "index": 56,
+      "originalLength": 7,
+      "includedLength": 7,
+      "flags": 3,
+      "drops": 0,
+      "timestamp": 63613065572905380,
+      "type": 4,
+      "hex": "040e0401062001"
+    },
+    {
+      "index": 57,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 58,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 59,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 60,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 61,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 62,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 63,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 64,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 65,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 66,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 67,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 68,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    },
+    {
+      "index": 69,
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0,
+      "timestamp": 63621661058738830,
+      "type": 1,
+      "hex": "010b200701401f401f0100"
+    }
+  ],
+  "advertisements": [
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -55,
+      "payload": "0201060aff0d0007065009040b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009040b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -55,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4ca829",
+      "rssi": -81,
+      "payload": "0201060aff0d0007065009180b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009180b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4ca829",
+      "rssi": -81,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -56,
+      "payload": "0201060eff0d000500dc000223070000064e",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500dc000223070000064e"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -56,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -55,
+      "payload": "0201060eff0d000500e500021f0700000628",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500e500021f0700000628"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -57,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e378d5e",
+      "rssi": -68,
+      "payload": "0201060aff0d0007063c090c0b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07063c090c0b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e378d5e",
+      "rssi": -68,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a504621985",
+      "rssi": -73,
+      "payload": "0201060aff0d0007066409140b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07066409140b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a504621985",
+      "rssi": -73,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 1,
+      "address": "4b973ceac402",
+      "rssi": -93,
+      "payload": "02011a13ff4c000c0e00f60fa7ec74a0c3225578f5b49a",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 26,
+        "manufacturerId": 76,
+        "manufacturerData": "0c0e00f60fa7ec74a0c3225578f5b49a"
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -56,
+      "payload": "0201060aff0d0007065009040b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009040b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -56,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "a0143d0ccd2b",
+      "rssi": -69,
+      "payload": "02010611061bc5d5a50200baafe211a88400fae13902ff03",
+      "reference": {
+        "types": [
+          1,
+          6,
+          255
+        ],
+        "flags": 6,
+        "incompleteListOfServiceUuids128Bit": 16,
+        "manufacturerDataTruncated": true
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "a0143d0ccd2b",
+      "rssi": -69,
+      "payload": "1209466c6f77657220706f776572204344324205120a006400020a00",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "Flower power CD2B",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4ca829",
+      "rssi": -79,
+      "payload": "0201060aff0d0007065009180b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009180b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4ca829",
+      "rssi": -79,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -55,
+      "payload": "0201060eff0d000500dc000223070000064e",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500dc000223070000064e"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -55,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -55,
+      "payload": "0201060eff0d000500e500021f0700000628",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500e500021f0700000628"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -56,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e378d5e",
+      "rssi": -69,
+      "payload": "0201060aff0d0007063c090c0b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07063c090c0b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e378d5e",
+      "rssi": -65,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e378386",
+      "rssi": -76,
+      "payload": "0201060aff0d0007063209140b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07063209140b00"
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a504621985",
+      "rssi": -73,
+      "payload": "0201060aff0d0007066409140b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07066409140b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a504621985",
+      "rssi": -73,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -53,
+      "payload": "0201060aff0d0007065009040b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009040b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -54,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "6ceceb4c2357",
+      "rssi": -65,
+      "payload": "0201050319c003050212180f18",
+      "reference": {
+        "types": [
+          1,
+          2,
+          25
+        ],
+        "flags": 5,
+        "incompleteListOfServiceUuids16Bit": [
+          "1812",
+          "180f"
+        ]
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -55,
+      "payload": "0201060eff0d000500dc000223070000064e",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500dc000223070000064e"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -56,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -56,
+      "payload": "0201060eff0d000500e500021f0700000628",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500e500021f0700000628"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -57,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e378d5e",
+      "rssi": -77,
+      "payload": "0201060aff0d0007063c090c0b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07063c090c0b00"
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a504621985",
+      "rssi": -72,
+      "payload": "0201060aff0d0007066409140b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07066409140b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a504621985",
+      "rssi": -73,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "a0143d0cfafd",
+      "rssi": -70,
+      "payload": "02010611061bc5d5a50200baafe211a88400fae13902ff01",
+      "reference": {
+        "types": [
+          1,
+          6,
+          255
+        ],
+        "flags": 6,
+        "incompleteListOfServiceUuids128Bit": 16,
+        "manufacturerDataTruncated": true
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "a0143d0cfafd",
+      "rssi": -69,
+      "payload": "1209466c6f77657220706f776572204641464405120a006400020a00",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "Flower power FAFD",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -54,
+      "payload": "0201060aff0d0007065009040b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009040b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -54,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "a0143d0ccd2b",
+      "rssi": -71,
+      "payload": "02010611061bc5d5a50200baafe211a88400fae13902ff03",
+      "reference": {
+        "types": [
+          1,
+          6,
+          255
+        ],
+        "flags": 6,
+        "incompleteListOfServiceUuids128Bit": 16,
+        "manufacturerDataTruncated": true
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "a0143d0ccd2b",
+      "rssi": -71,
+      "payload": "1209466c6f77657220706f776572204344324205120a006400020a00",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "Flower power CD2B",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4ca829",
+      "rssi": -79,
+      "payload": "0201060aff0d0007065009180b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009180b00"
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -56,
+      "payload": "0201060eff0d000500dc000223070000064e",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500dc000223070000064e"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -56,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e378d5e",
+      "rssi": -75,
+      "payload": "0201060aff0d0007063c090c0b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07063c090c0b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e378d5e",
+      "rssi": -75,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e378386",
+      "rssi": -72,
+      "payload": "0201060aff0d0007063209140b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07063209140b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e378386",
+      "rssi": -73,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -55,
+      "payload": "0201060aff0d0007065009040b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009040b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4c7aa4",
+      "rssi": -55,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -56,
+      "payload": "0201060eff0d000500dc000223070000064e",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500dc000223070000064e"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a8716",
+      "rssi": -56,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "5c313e4ca829",
+      "rssi": -80,
+      "payload": "0201060aff0d0007065009180b00",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "07065009180b00"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "5c313e4ca829",
+      "rssi": -80,
+      "payload": "0d09426565576920424244313030020a00",
+      "reference": {
+        "types": [
+          9,
+          10
+        ],
+        "completeLocalName": "BeeWi BBD100",
+        "txPowerLevel": 0
+      }
+    },
+    {
+      "eventType": 0,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -57,
+      "payload": "0201060eff0d000500e500021f0700000628",
+      "reference": {
+        "types": [
+          1,
+          255
+        ],
+        "flags": 6,
+        "manufacturerId": 13,
+        "manufacturerData": "0500e500021f0700000628"
+      }
+    },
+    {
+      "eventType": 4,
+      "addressType": 0,
+      "address": "78a5045a9e78",
+      "rssi": -57,
+      "payload": "051219001e00020a001009426565576920536d617274436c696d",
+      "reference": {
+        "types": [
+          9,
+          10,
+          18
+        ],
+        "completeLocalName": "BeeWi SmartClim",
+        "txPowerLevel": 0
+      }
+    }
+  ],
+  "gatt": {
+    "database": {
+      "services": [
+        "0x1800",
+        "0x180d",
+        "0x180f"
+      ],
+      "characteristics": [
+        "0x2a00",
+        "0x2a01",
+        "0x2a37",
+        "0x2a38",
+        "0x2a19"
+      ]
+    },
+    "trace": [
+      {
+        "request": "02b900",
+        "response": "031700"
+      },
+      {
+        "request": "100100ffff0028",
+        "response": "110601000500001806000b000d180c000f000f18"
+      },
+      {
+        "request": "080100ffff0328",
+        "response": "09070200020300002a0400020500012a0700100800372a"
+      },
+      {
+        "request": "080900ffff0328",
+        "response": "09070a00020b00382a0d00120e00192a"
+      },
+      {
+        "request": "0a0b00",
+        "response": "0b"
+      },
+      {
+        "request": "0aff00",
+        "response": "010aff0001"
+      }
+    ]
+  },
+  "expectations": {
+    "records": 69,
+    "datalink": 1002,
+    "advertisements": 59,
+    "distinctPayloads": 15,
+    "firstRecord": {
+      "originalLength": 11,
+      "includedLength": 11,
+      "flags": 2,
+      "drops": 0
+    }
+  }
+}

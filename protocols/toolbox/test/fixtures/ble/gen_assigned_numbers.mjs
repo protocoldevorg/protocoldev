@@ -1,0 +1,146 @@
+// Builds the assigned numbers of the Bluetooth SIG for the BLE inspector.
+//
+// The tables come from the public documents of the Bluetooth SIG, which
+// publishes the company identifiers and the types of the advertising data,
+// and from the database of the assigned numbers of Nordic Semiconductor, which
+// is published under the BSD-3-Clause license and holds the UUIDs of the
+// services, the characteristics, and the descriptors of the GATT and the
+// categories of the appearance. The generator writes them as a TypeScript
+// module of the toolbox.
+//
+// Run the script in the repository:
+//
+//   node protocols/toolbox/test/fixtures/ble/gen_assigned_numbers.mjs
+//
+// The script downloads the documents. Pass a directory with the documents to
+// use a local copy:
+//
+//   node protocols/toolbox/test/fixtures/ble/gen_assigned_numbers.mjs /tmp/sig
+
+import { writeFile, mkdir, readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+
+const output = resolve(fileURLToPath(new URL("../../../src/engines/ble-assigned.ts", import.meta.url)));
+const local = process.argv[2];
+
+const documents = {
+  company:
+    "https://bitbucket.org/bluetooth-SIG/public/raw/main/assigned_numbers/company_identifiers/company_identifiers.yaml",
+  adTypes: "https://bitbucket.org/bluetooth-SIG/public/raw/main/assigned_numbers/core/ad_types.yaml",
+  services:
+    "https://raw.githubusercontent.com/nordicsemi/bluetooth-numbers-database/master/v1/service_uuids.json",
+  characteristics:
+    "https://raw.githubusercontent.com/nordicsemi/bluetooth-numbers-database/master/v1/characteristic_uuids.json",
+  descriptors:
+    "https://raw.githubusercontent.com/nordicsemi/bluetooth-numbers-database/master/v1/descriptor_uuids.json",
+  appearance:
+    "https://raw.githubusercontent.com/nordicsemi/bluetooth-numbers-database/master/v1/gap_appearance.json"
+};
+
+const files = {
+  company: "company_identifiers.yaml",
+  adTypes: "ad_types.yaml",
+  services: "service_uuids.json",
+  characteristics: "characteristic_uuids.json",
+  descriptors: "descriptor_uuids.json",
+  appearance: "gap_appearance.json"
+};
+
+async function readDocument(name) {
+  if (local) {
+    return readFile(resolve(local, files[name]), "utf8");
+  }
+  const response = await fetch(documents[name]);
+  if (!response.ok) throw new Error(`The document ${name} could not be downloaded: ${response.status}`);
+  return response.text();
+}
+
+/** Reads the pairs of a value and a name from a document of the Bluetooth SIG. */
+function readEntries(text, valueKey) {
+  const entries = [];
+  const lines = text.split("\n");
+  let value = undefined;
+  let name = undefined;
+  for (const line of lines) {
+    let trimmed = line.trim();
+    if (trimmed.startsWith("- ")) {
+      if (value !== undefined && name !== undefined) entries.push([value, name]);
+      value = undefined;
+      name = undefined;
+      trimmed = trimmed.slice(2).trim();
+    }
+    const valueMatch = trimmed.match(/^([a-z_]+):\s*(?:0x)?([0-9A-Fa-f]+)\s*$/u);
+    if (valueMatch && valueMatch[1] === valueKey) {
+      value = Number.parseInt(valueMatch[2], 16);
+      continue;
+    }
+    const nameMatch = trimmed.match(/^name:\s*(.*)$/u);
+    if (nameMatch) {
+      const raw = nameMatch[1].trim();
+      name = raw
+        .replace(/^'(.*)'$/u, "$1")
+        .replace(/^"(.*)"$/u, "$1")
+        .replace(/\\'/gu, "'")
+        .trim();
+    }
+  }
+  if (value !== undefined && name !== undefined) entries.push([value, name]);
+  return entries;
+}
+
+/** Reads the UUIDs of the database of Nordic Semiconductor. */
+function readUuids(text) {
+  const parsed = JSON.parse(text);
+  return parsed
+    .map((entry) => [Number.parseInt(entry.uuid, 16), entry.name])
+    .filter(([value]) => Number.isFinite(value));
+}
+
+/** Reads the categories of the appearance of the database of Nordic Semiconductor. */
+function readAppearance(text) {
+  const parsed = JSON.parse(text);
+  return parsed.map((entry) => [entry.category, entry.name]);
+}
+
+const company = readEntries(await readDocument("company"), "value");
+const adTypes = readEntries(await readDocument("adTypes"), "value");
+const services = readUuids(await readDocument("services"));
+const characteristics = readUuids(await readDocument("characteristics"));
+const descriptors = readUuids(await readDocument("descriptors"));
+const appearance = readAppearance(await readDocument("appearance"));
+
+/** Writes a table as a TypeScript constant. */
+function table(name, entries, comment) {
+  const unique = new Map();
+  for (const [value, label] of entries) if (!unique.has(value)) unique.set(value, label);
+  const lines = [...unique.entries()]
+    .sort((left, right) => left[0] - right[0])
+    .map(([value, label]) => `  ${value}: ${JSON.stringify(label)}`);
+  return `/** ${comment} */\nexport const ${name}: Record<number, string> = {\n${lines.join(",\n")}\n};\n`;
+}
+
+const source = `/**
+ * The assigned numbers of the Bluetooth SIG.
+ *
+ * The tables are generated by the script
+ * \`test/fixtures/ble/gen_assigned_numbers.mjs\` from the public documents of
+ * the Bluetooth SIG and from the database of the assigned numbers of Nordic
+ * Semiconductor. The values are the assigned numbers of the company
+ * identifiers, of the types of the advertising data, and of the UUIDs of the
+ * services, the characteristics, and the descriptors.
+ */
+
+${table("BLE_AD_TYPES", adTypes, "The types of the advertising data of the Bluetooth SIG.")}
+${table("BLE_COMPANY_IDS", company, "The company identifiers of the Bluetooth SIG.")}
+${table("BLE_SERVICE_UUIDS", services, "The UUIDs of the services of the GATT.")}
+${table("BLE_CHARACTERISTIC_UUIDS", characteristics, "The UUIDs of the characteristics of the GATT.")}
+${table("BLE_DESCRIPTOR_UUIDS", descriptors, "The UUIDs of the descriptors of the GATT.")}
+${table("BLE_APPEARANCE_CATEGORIES", appearance, "The categories of the appearance of the GAP.")}
+`;
+
+await mkdir(resolve(output, ".."), { recursive: true });
+await writeFile(output, source);
+console.log(
+  `ble-assigned.ts written with ${adTypes.length} advertising types, ${company.length} company identifiers, ${services.length} services, ${characteristics.length} characteristics, ${descriptors.length} descriptors, and ${appearance.length} appearance categories`
+);
