@@ -43,6 +43,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `macho` | MIT | The independent reader of the files of Mach-O that checks the fixtures of the inspector of the executables. |
 | `pe-library` | MIT | The independent reader of the headers of the files of PE that checks the fixtures of the inspector of the executables. |
 | `@contentauth/c2pa-wasm` | MIT | The WebAssembly build of the reference implementation of C2PA, which reads the fixtures of the inspector of the manifests a second time. |
+| `mp4box` | BSD-3-Clause | The independent parser of the format of ISO base media that checks the fixtures of the inspector of the files of MP4. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -165,3 +166,12 @@ build of that implementation, the package `@contentauth/c2pa-wasm` (MIT), and
 the hash of the content was computed once more with the library of hashes of
 Node. The generator script is stored next to the fixtures as
 `test/fixtures/c2pa/gen_c2pa.mjs`.
+
+The fixtures of the inspector of the files of ISO base media under
+`test/fixtures/isobmff/` hold the segments of the test data of the project
+`c2pa-rs` (Apache-2.0, <https://github.com/contentauth/c2pa-rs>): an
+initialisation segment of DASH that carries a manifest of C2PA, and a file
+whose movie holds a thousand movies inside, which is the worst case that a
+parser of boxes meets. Every file was read a second time by the package
+`mp4box` (BSD-3-Clause, <https://github.com/goldberdy/mp4box>). The generator
+script is stored next to the fixtures as `test/fixtures/isobmff/gen_isobmff.mjs`.
