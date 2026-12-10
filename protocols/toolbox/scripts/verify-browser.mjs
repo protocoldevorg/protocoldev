@@ -284,6 +284,47 @@ try {
   assert.match(safeRegexResult ?? "", /"matched": true/u);
   assert.match(safeRegexResult ?? "", /"2026"/u);
 
+  console.log("Checking the credential issuer and wallet simulator…");
+  const vcFixtures = JSON.parse(
+    await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/vc/fixtures.json"), "utf8")
+  );
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("vc-simulator");
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("issuer");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const vcIssuerResult = await page.locator("pre.pd-json").textContent();
+  assert.match(vcIssuerResult ?? "", /"mode": "issuer"/u);
+  assert.match(vcIssuerResult ?? "", /openid-credential-offer:\/\//u);
+  assert.match(vcIssuerResult ?? "", /"errors": 0/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("wallet");
+  await page.getByLabel("Credential offer (JSON or deep link)").fill(JSON.stringify({
+    credential_issuer: "https://issuer.example.com",
+    credential_configuration_ids: ["example-credential"],
+    grants: { "pre-authorized_code": { tx_code: { length: 6, input_mode: "numeric" } } }
+  }));
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const vcWalletResult = await page.locator("pre.pd-json").textContent();
+  assert.match(vcWalletResult ?? "", /"code_challenge_method": "S256"/u);
+  assert.match(vcWalletResult ?? "", /"dpopJkt": "/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("presentation");
+  await page.getByLabel("Credential (JWT or SD-JWT)").fill(vcFixtures.sdJwt.credential);
+  await page.getByLabel("Configuration of the verifier (JSON)").fill(JSON.stringify({
+    client_id: vcFixtures.presentation.audience,
+    response_uri: "https://verifier.example/response",
+    nonce: vcFixtures.presentation.nonce,
+    jwks: { keys: [vcFixtures.sdJwt.issuerJwk] },
+    holder_jwk: vcFixtures.sdJwt.holderPrivateJwk
+  }));
+  await page.getByLabel("Claims to disclose").fill("given_name degree");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const vcPresentationResult = await page.locator("pre.pd-json").textContent();
+  assert.match(vcPresentationResult ?? "", /"presentationValid": true/u);
+  assert.match(vcPresentationResult ?? "", /"selectiveDisclosure": true/u);
+
   console.log("Checking the passkey ceremony workbench…");
   const devtools = await page.context().newCDPSession(page);
   await devtools.send("WebAuthn.enable");
@@ -355,7 +396,7 @@ try {
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

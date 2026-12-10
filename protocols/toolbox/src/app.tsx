@@ -6,7 +6,11 @@ function initialValues(tool: ToolDefinition): Record<string, string> {
   return Object.fromEntries(tool.fields.map((field) => [field.name, field.defaultValue ?? ""]));
 }
 
-function Field({ field, value, onChange }: { field: ToolField; value: string; onChange: (value: string) => void }) {
+function Field({ field, value, values, onChange }: { field: ToolField; value: string; values: Record<string, string>; onChange: (value: string) => void }) {
+  if (field.visibleWhen) {
+    const current = values[field.visibleWhen.field] ?? "";
+    if (!field.visibleWhen.equals.includes(current)) return null;
+  }
   if (field.kind === "select") {
     return <label className="pd-field">
       <span className="pd-field-label">{field.label}</span>
@@ -160,7 +164,7 @@ export function App() {
 
     <section className="pd-panel" aria-labelledby="input-title">
       <h2 id="input-title" className="pd-panel-title">Input</h2>
-      {tool.fields.map((field) => <Field key={field.name} field={field} value={values[field.name] ?? ""} onChange={(value) => setValues((current) => ({ ...current, [field.name]: value }))} />)}
+      {tool.fields.map((field) => <Field key={field.name} field={field} value={values[field.name] ?? ""} values={values} onChange={(value) => setValues((current) => ({ ...current, [field.name]: value }))} />)}
       <button className="pd-button pd-button-primary" type="button" onClick={run} disabled={running}>{running ? "Inspecting…" : tool.id === "mcp" && values.endpoint.trim() ? "Inspect endpoint" : "Run inspection"}</button>
     </section>
 

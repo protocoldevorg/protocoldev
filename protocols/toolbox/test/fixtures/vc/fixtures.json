@@ -1,0 +1,68 @@
+{
+  "issuer": "https://issuer.example.com",
+  "tokenEndpoint": "https://issuer.example.com/token",
+  "dpop": {
+    "description": "The DPoP proof of a token request, signed by oauth4webapi.",
+    "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRwb3Arand0IiwiandrIjp7Imt0eSI6IkVDIiwieCI6ImZ5cHBRWmt6Y3NKLUx6RDJuQzc2aGpyN1VoSENmcHJmZjg1LVNOekhxMlUiLCJ5IjoiVHk5N2lIeTFsTVRmNTZHczUzR3JyTXR2TTFKWGJ2WTZ6STlmT3JiT05scyIsImNydiI6IlAtMjU2In19.eyJpYXQiOjE3OTY4NzY5NzksImp0aSI6ImI0V3lDWGlCQWpyVWJ0cHZhQVNuNXQ0d0o3d3Q3OVFQWkNBOHRiODRaNEEiLCJodG0iOiJQT1NUIiwiaHR1IjoiaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZS5jb20vdG9rZW4ifQ.t4ay7j6qfu0atIKuAWj1noYsc9cEI3pdlEd6v2Um7IGsccg_C6qllz-NeK4OByqOWnRURY_r5TA0g9qiQHkc7A",
+    "jkt": "9E-MZd1wIYVj8TLX1mnSe4zimMY97Q91GN61w4ZtJgg",
+    "method": "POST",
+    "url": "https://issuer.example.com/token"
+  },
+  "sdJwt": {
+    "description": "An SD-JWT VC of the issuer with a holder binding and three selectively disclosable claims.",
+    "credential": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlLmNvbSIsInN1YiI6ImRpZDpleGFtcGxlOjNmMmExYiIsIm5iZiI6MTc5Njg3NjkxOSwiZXhwIjoxNzk2OTYzMzc5LCJpYXQiOjE3OTY4NzY5NzksImNuZiI6eyJqd2siOnsia3R5IjoiRUMiLCJ4IjoiVXhkLWlqLU5MaHRHWm9YVTFUUWpKcHdySTBYbzdWdGVZa2RwTFpYMXo1SSIsInkiOiJCUVg4MDhVeVhaUXZja0I4bmdrVUlES0tWV29LSzRHSHhNSkYzWUlPRkx3IiwiY3J2IjoiUC0yNTYifX0sImdpdmVuX25hbWUiOnsiX3NkIjpbIlh3U2ozT1BPNFdHcEJtTUZWbnpIcHcwdUxSaE1vRDVIdGpYOFRlc3VLSFEiXX0sImZhbWlseV9uYW1lIjp7Il9zZCI6WyJRWlJoVDg5SlhSbWo1LW5GQUZKcTFXWmQ5bUJnR2dpelVSZUxQd25sN1lVIl19LCJkZWdyZWUiOnsiX3NkIjpbIl9tWDNJYjVUV2tqV3ZhNGlZUGVXc3pKUENLWUxKZ3lReWVFamNoYlNnQXMiXX0sInZjdCI6eyIuLi4iOiJaaEN3Nk9rVlhqTTl3dXRYYzc0V05TcVBVNndjaVNkNHBhY0RGSWJqdGVvIiwiX3NkIjpbInNoYS0yNTYiXX19.0s7fhTzKaEgqTZqguGc2cAWGtm_V7UGVvas_UUIwSE4Uo-DWxN6qx02JHRNml7x58xCC4sMBd42uTw66GaNuvg~WyJjMkZzZEhOaGJIUnpZV3gwYzJGc2RBIiwiZ2l2ZW5fbmFtZSIsIkFkYSJd~WyJjMkZzZEhOaGJIUnpZV3gwYzJGc2RBIiwiZmFtaWx5X25hbWUiLCJMb3ZlbGFjZSJd~WyJjMkZzZEhOaGJIUnpZV3gwYzJGc2RBIiwiZGVncmVlIiwiQlNjIENvbXB1dGVyIFNjaWVuY2UiXQ~WyJjMkZzZEhOaGJIUnpZV3gwYzJGc2RBIiwidmN0IiwiVW5pdmVyc2l0eURlZ3JlZSJd",
+    "issuerJwk": {
+      "kty": "EC",
+      "x": "qd5PVxWyqCrUNDVVDssPWfiPJzIC-YOgt5zpHYLHWcM",
+      "y": "YIxVrILAe4M4_G3JmKBb-Gs3EHDO251KkIN3eYWNId4",
+      "crv": "P-256"
+    },
+    "holderJwk": {
+      "kty": "EC",
+      "x": "Uxd-ij-NLhtGZoXU1TQjJpwrI0Xo7VteYkdpLZX1z5I",
+      "y": "BQX808UyXZQvckB8ngkUIDKKVWoKK4GHxMJF3YIOFLw",
+      "crv": "P-256"
+    },
+    "holderPrivateJwk": {
+      "kty": "EC",
+      "x": "Uxd-ij-NLhtGZoXU1TQjJpwrI0Xo7VteYkdpLZX1z5I",
+      "y": "BQX808UyXZQvckB8ngkUIDKKVWoKK4GHxMJF3YIOFLw",
+      "crv": "P-256",
+      "d": "N570cFMkfNAP_WiP9evaH9_-Z2O2oHoJZkWNlu_tIFI"
+    },
+    "disclosed": [
+      "given_name",
+      "degree"
+    ],
+    "nonce": "n-0S6_WzA2Mj",
+    "audience": "https://verifier.example"
+  },
+  "presentation": {
+    "description": "The presentation of the wallet with the key binding token of the holder.",
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlLmNvbSIsInN1YiI6ImRpZDpleGFtcGxlOjNmMmExYiIsIm5iZiI6MTc5Njg3NjkxOSwiZXhwIjoxNzk2OTYzMzc5LCJpYXQiOjE3OTY4NzY5NzksImNuZiI6eyJqd2siOnsia3R5IjoiRUMiLCJ4IjoiVXhkLWlqLU5MaHRHWm9YVTFUUWpKcHdySTBYbzdWdGVZa2RwTFpYMXo1SSIsInkiOiJCUVg4MDhVeVhaUXZja0I4bmdrVUlES0tWV29LSzRHSHhNSkYzWUlPRkx3IiwiY3J2IjoiUC0yNTYifX0sImdpdmVuX25hbWUiOnsiX3NkIjpbIlh3U2ozT1BPNFdHcEJtTUZWbnpIcHcwdUxSaE1vRDVIdGpYOFRlc3VLSFEiXX0sImZhbWlseV9uYW1lIjp7Il9zZCI6WyJRWlJoVDg5SlhSbWo1LW5GQUZKcTFXWmQ5bUJnR2dpelVSZUxQd25sN1lVIl19LCJkZWdyZWUiOnsiX3NkIjpbIl9tWDNJYjVUV2tqV3ZhNGlZUGVXc3pKUENLWUxKZ3lReWVFamNoYlNnQXMiXX0sInZjdCI6eyIuLi4iOiJaaEN3Nk9rVlhqTTl3dXRYYzc0V05TcVBVNndjaVNkNHBhY0RGSWJqdGVvIiwiX3NkIjpbInNoYS0yNTYiXX19.0s7fhTzKaEgqTZqguGc2cAWGtm_V7UGVvas_UUIwSE4Uo-DWxN6qx02JHRNml7x58xCC4sMBd42uTw66GaNuvg~WyJjMkZzZEhOaGJIUnpZV3gwYzJGc2RBIiwiZ2l2ZW5fbmFtZSIsIkFkYSJd~WyJjMkZzZEhOaGJIUnpZV3gwYzJGc2RBIiwiZGVncmVlIiwiQlNjIENvbXB1dGVyIFNjaWVuY2UiXQ~eyJhbGciOiJFUzI1NiIsInR5cCI6ImtiK2p3dCJ9.eyJpYXQiOjE3OTY4NzY5NzksIm5vbmNlIjoibi0wUzZfV3pBMk1qIiwic2RfaGFzaCI6IlhMWENXY1JOcWVxQnV1cEw5RDBrbzc4SVUwek53S2xyRWEzS3c4UmpSSnMiLCJhdWQiOiJodHRwczovL3ZlcmlmaWVyLmV4YW1wbGUifQ._zmlXsrGxPZd4hcpZhf7gOoi-puo3Gxo0x7aMTKJ1qlqxqXRZtg3q45B5-BGQbwz6JerTT68GEtXK8BqCa-Udg",
+    "nonce": "n-0S6_WzA2Mj",
+    "audience": "https://verifier.example",
+    "disclosed": [
+      "given_name",
+      "degree"
+    ]
+  },
+  "expectations": {
+    "sdJwtAcceptedByReferenceParser": true,
+    "sdJwtClaims": {
+      "sub": "did:example:3f2a1b",
+      "nbf": 1796876919,
+      "given_name": {
+        "given_name": "Ada"
+      },
+      "family_name": {},
+      "degree": {
+        "degree": "BSc Computer Science"
+      }
+    },
+    "dpopHeaderType": "dpop+jwt",
+    "dpopIssuedAt": 1796876979,
+    "dpopMethod": "POST",
+    "dpopUrl": "https://issuer.example.com/token"
+  }
+}

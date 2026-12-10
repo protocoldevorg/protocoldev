@@ -17,6 +17,11 @@ export interface ToolField {
   hint?: string;
   rows?: number;
   options?: Array<{ value: string; label: string }>;
+  /**
+   * The field is only shown when the field `field` holds one of the values.
+   * The tools that have several modes use it to keep the input short.
+   */
+  visibleWhen?: { field: string; equals: string[] };
 }
 
 export interface ToolDefinition {
@@ -473,6 +478,105 @@ export const tools: ToolDefinition[] = [
     async run(values) {
       const engine = await import("./engines/parquet");
       return engine.inspectParquetFile({ file: values.file });
+    }
+  },
+  {
+    id: "vc-simulator",
+    opportunity: "OP-03",
+    label: "OpenID4VCI & OpenID4VP credential issuer and wallet simulator",
+    shortLabel: "VC simulator",
+    description: "Builds the metadata of a credential issuer, a credential offer, and the response of a token endpoint that issues a credential, then builds the requests of a wallet and of a verifier with a real DPoP proof and a selective disclosure.",
+    spec: { label: "OpenID4VCI 1.0 and OpenID4VP 1.0", url: "https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "issuer",
+        options: [
+          { value: "issuer", label: "Issuer: metadata, offer, and token endpoint" },
+          { value: "wallet", label: "Wallet: offer, credential request, and DPoP proof" },
+          { value: "presentation", label: "Verifier: request, presentation, and selective disclosure" }
+        ]
+      },
+      { name: "issuer", label: "Issuer identifier", kind: "text", defaultValue: "https://issuer.example.com", visibleWhen: { field: "mode", equals: ["issuer", "wallet"] } },
+      { name: "authorizationServer", label: "Authorization server", kind: "text", placeholder: "The issuer itself", hint: "Leave the field empty to use the issuer as the authorization server.", visibleWhen: { field: "mode", equals: ["issuer"] } },
+      {
+        name: "configuration",
+        label: "Credential configuration (JSON)",
+        kind: "textarea",
+        rows: 10,
+        defaultValue:
+          '{\n  "format": "jwt_vc_json",\n  "scope": "example-credential",\n  "cryptographic_binding_methods_supported": ["jwk"],\n  "credential_signing_alg_values_supported": ["ES256"],\n  "credential_definition": {\n    "type": ["VerifiableCredential", "UniversityDegree"],\n    "credential_subject": { "given_name": "Ada", "degree": "BSc Computer Science" }\n  },\n  "display": [{ "name": "University degree", "locale": "en-US" }],\n  "proof_types": { "jwt": { "proof_signing_alg_values_supported": ["ES256"] } }\n}',
+        hint: "The credential configuration that the issuer publishes.",
+        visibleWhen: { field: "mode", equals: ["issuer"] }
+      },
+      {
+        name: "offer",
+        label: "Credential offer (JSON or deep link)",
+        kind: "textarea",
+        rows: 10,
+        placeholder: 'openid-credential-offer://?credential_offer=%7B...%7D',
+        hint: "The offer that the wallet receives. The deep link and the JSON form are both accepted.",
+        visibleWhen: { field: "mode", equals: ["wallet"] }
+      },
+      {
+        name: "tokenRequest",
+        label: "Token request (form body or JSON)",
+        kind: "textarea",
+        rows: 5,
+        placeholder: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Apre-authorized_code&pre-authorized_code=…",
+        hint: "The request that the wallet sends to the token endpoint. The simulator validates the grant and the DPoP proof.",
+        visibleWhen: { field: "mode", equals: ["issuer"] }
+      },
+      {
+        name: "dpop",
+        label: "DPoP proof of the token request",
+        kind: "textarea",
+        rows: 6,
+        placeholder: "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRwb3Arand0In0…",
+        hint: "The proof of the token request. The wallet mode creates one that the issuer mode accepts.",
+        visibleWhen: { field: "mode", equals: ["issuer"] }
+      },
+      { name: "nonce", label: "Expected nonce", kind: "text", placeholder: "The DPoP nonce of the server", hint: "The nonce that the issuer issued. The proof must hold this value.", visibleWhen: { field: "mode", equals: ["issuer"] } },
+      { name: "clock", label: "Moment of the simulation (Unix seconds)", kind: "text", placeholder: "The current time", hint: "Leave the field empty to use the current time. Set the value to the moment of a recorded trace to check the freshness of its proof.", visibleWhen: { field: "mode", equals: ["issuer"] } },
+      {
+        name: "credential",
+        label: "Credential (JWT or SD-JWT)",
+        kind: "textarea",
+        rows: 10,
+        placeholder: "eyJhbGciOiJFUzI1NiIsInR5cCI6InZjK2p3dCJ9…",
+        hint: "The credential that the wallet presents.",
+        visibleWhen: { field: "mode", equals: ["presentation"] }
+      },
+      {
+        name: "verifier",
+        label: "Configuration of the verifier (JSON)",
+        kind: "textarea",
+        rows: 8,
+        defaultValue:
+          '{\n  "client_id": "https://verifier.example",\n  "response_uri": "https://verifier.example/response",\n  "jwks": { "keys": [] }\n}',
+        hint: "The identifier, the response URI, and the key set of the issuer that the verifier trusts.",
+        visibleWhen: { field: "mode", equals: ["presentation"] }
+      },
+      { name: "disclosure", label: "Claims to disclose", kind: "text", placeholder: "given_name degree", hint: "The claims of an SD-JWT that the wallet discloses. Leave the field empty to present the whole credential.", visibleWhen: { field: "mode", equals: ["presentation"] } }
+    ],
+    async run(values) {
+      const engine = await import("./engines/vc");
+      return engine.inspectVc({
+        mode: values.mode as "issuer" | "wallet" | "presentation",
+        issuer: values.issuer,
+        authorizationServer: values.authorizationServer,
+        configuration: values.configuration,
+        offer: values.offer,
+        tokenRequest: values.tokenRequest,
+        dpop: values.dpop,
+        nonce: values.nonce,
+        credential: values.credential,
+        verifier: values.verifier,
+        disclosure: values.disclosure,
+        clock: values.clock
+      });
     }
   },
   {

@@ -33,6 +33,7 @@ import { inspectRegex } from "../src/engines/regex";
 import { inspectEmv } from "../src/engines/emv";
 import { describeErrorCode, describeTaskState, inspectA2A, taskStateNumber } from "../src/engines/a2a";
 import { inspectWebAuthn } from "../src/engines/webauthn";
+import { inspectVc } from "../src/engines/vc";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -2080,5 +2081,309 @@ describe("WebAuthn passkey ceremonies", () => {
     await expect(
       inspectWebAuthn({ mode: "inspect", username: "", rpId: "", ceremony: "not json", idToken: "", jwks: "", expected: "" })
     ).rejects.toThrow(/not valid JSON/u);
+  });
+});
+
+describe("OpenID4VCI and OpenID4VP simulator", () => {
+  async function vcFixtures() {
+    return JSON.parse(await readFile(fixture("vc/fixtures.json"), "utf8")) as {
+      issuer: string;
+      tokenEndpoint: string;
+      dpop: { proof: string; jkt: string; method: string; url: string };
+      sdJwt: { credential: string; issuerJwk: Record<string, unknown>; holderJwk: Record<string, unknown>; holderPrivateJwk: Record<string, unknown>; disclosed: string[]; nonce: string; audience: string };
+      presentation: { token: string; nonce: string; audience: string; disclosed: string[] };
+      expectations: { sdJwtAcceptedByReferenceParser: boolean; sdJwtClaims: Record<string, unknown>; dpopIssuedAt: number };
+    };
+  }
+
+  const configuration = JSON.stringify({
+    format: "jwt_vc_json",
+    scope: "example-credential",
+    cryptographic_binding_methods_supported: ["jwk"],
+    credential_signing_alg_values_supported: ["ES256"],
+    credential_definition: {
+      type: ["VerifiableCredential", "UniversityDegree"],
+      credential_subject: { given_name: "Ada", degree: "BSc Computer Science" }
+    },
+    display: [{ name: "University degree", locale: "en-US" }],
+    proof_types: { jwt: { proof_signing_alg_values_supported: ["ES256"] } }
+  });
+
+  it("builds the metadata and the offer of an issuer", async () => {
+    const result = await inspectVc({
+      mode: "issuer",
+      issuer: "https://issuer.example.com",
+      authorizationServer: "",
+      configuration,
+      offer: "",
+      tokenRequest: "",
+      dpop: "",
+      nonce: "",
+      credential: "",
+      verifier: "",
+      disclosure: ""
+    });
+    expect(result.summary.errors).toBe(0);
+    expect(result.summary.metadataUrl).toBe("https://issuer.example.com/.well-known/openid-credential-issuer");
+    expect(String(result.summary.offerDeepLink)).toMatch(/^openid-credential-offer:\/\/\?credential_offer=/u);
+    const metadata = (result.data as { credentialIssuerMetadata: Record<string, unknown> }).credentialIssuerMetadata;
+    expect(metadata.credential_issuer).toBe("https://issuer.example.com");
+    expect(metadata.credential_endpoint).toBe("https://issuer.example.com/credential");
+    expect(Object.keys(metadata.credential_configurations as Record<string, unknown>)).toHaveLength(1);
+  });
+
+  it("reports an issuer whose identifier and endpoint are not HTTPS", async () => {
+    const result = await inspectVc({
+      mode: "issuer",
+      issuer: "http://issuer.example.com",
+      authorizationServer: "",
+      configuration,
+      offer: "",
+      tokenRequest: "",
+      dpop: "",
+      nonce: "",
+      credential: "",
+      verifier: "",
+      disclosure: ""
+    });
+    expect(result.findings.some((item) => item.severity === "error")).toBe(true);
+  });
+
+  it("accepts the DPoP proof that the reference library signed", async () => {
+    const captured = await vcFixtures();
+    const result = await inspectVc({
+      mode: "issuer",
+      issuer: captured.issuer,
+      authorizationServer: "",
+      configuration,
+      offer: "",
+      tokenRequest: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Apre-authorized_code&pre-authorized_code=abc123",
+      dpop: captured.dpop.proof,
+      nonce: "",
+      credential: "",
+      verifier: "",
+      disclosure: "",
+      clock: String(captured.expectations.dpopIssuedAt)
+    });
+    const titles = result.findings.map((item) => item.title);
+    expect(titles).toContain("The signature of the DPoP proof is valid");
+    expect(titles).toContain("The method of the DPoP proof matches");
+    expect(titles).toContain("The URI of the DPoP proof matches");
+    expect(titles).toContain("The DPoP proof is fresh");
+    expect(titles).toContain("The issuer signed a credential");
+    expect(result.summary.errors).toBe(0);
+  });
+
+  it("reports a DPoP proof that was signed for another endpoint", async () => {
+    const captured = await vcFixtures();
+    const result = await inspectVc({
+      mode: "issuer",
+      issuer: "https://other.example.com",
+      authorizationServer: "",
+      configuration,
+      offer: "",
+      tokenRequest: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Apre-authorized_code&pre-authorized_code=abc123",
+      dpop: captured.dpop.proof,
+      nonce: "",
+      credential: "",
+      verifier: "",
+      disclosure: ""
+    });
+    expect(result.findings.some((item) => item.severity === "error" && item.title === "The URI of the DPoP proof does not match")).toBe(true);
+  });
+
+  it("reports a DPoP proof with the wrong nonce", async () => {
+    const captured = await vcFixtures();
+    const result = await inspectVc({
+      mode: "issuer",
+      issuer: captured.issuer,
+      authorizationServer: "",
+      configuration,
+      offer: "",
+      tokenRequest: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Apre-authorized_code&pre-authorized_code=abc123",
+      dpop: captured.dpop.proof,
+      nonce: "another-nonce",
+      credential: "",
+      verifier: "",
+      disclosure: ""
+    });
+    expect(result.findings.some((item) => item.severity === "error" && item.title === "The nonce of the DPoP proof does not match")).toBe(true);
+  });
+
+  it("builds the request of a wallet with a proof that the issuer accepts", async () => {
+    const captured = await vcFixtures();
+    const wallet = await inspectVc({
+      mode: "wallet",
+      issuer: captured.issuer,
+      authorizationServer: "",
+      configuration: "",
+      offer: JSON.stringify({
+        credential_issuer: captured.issuer,
+        credential_configuration_ids: ["example-credential"],
+        grants: { "pre-authorized_code": { tx_code: { length: 6, input_mode: "numeric" } } }
+      }),
+      tokenRequest: "",
+      dpop: "",
+      nonce: "",
+      credential: "",
+      verifier: "",
+      disclosure: ""
+    });
+    expect(wallet.summary.errors).toBe(0);
+    const authorizationRequest = new URL(String(wallet.summary.authorizationRequest));
+    expect(authorizationRequest.searchParams.get("code_challenge_method")).toBe("S256");
+    expect(authorizationRequest.searchParams.get("dpop_jkt")).toBe(wallet.summary.dpopJkt);
+    expect(String(wallet.summary.dpopProof)).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/u);
+
+    const issuer = await inspectVc({
+      mode: "issuer",
+      issuer: captured.issuer,
+      authorizationServer: "",
+      configuration,
+      offer: "",
+      tokenRequest: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Apre-authorized_code&pre-authorized_code=abc123",
+      dpop: String(wallet.summary.dpopProof),
+      nonce: "",
+      credential: "",
+      verifier: "",
+      disclosure: ""
+    });
+    expect(issuer.findings.some((item) => item.severity === "error" && item.title.includes("DPoP"))).toBe(false);
+  });
+
+  it("verifies the SD-JWT of the fixtures", async () => {
+    const captured = await vcFixtures();
+    const { verifySdJwt } = await import("../src/engines/vc");
+    const { importJWK } = await import("jose");
+    const result = await verifySdJwt(captured.presentation.token, {
+      key: (await importJWK(captured.sdJwt.issuerJwk as never, "ES256")) as CryptoKey,
+      nonce: captured.presentation.nonce,
+      audience: captured.presentation.audience
+    });
+    expect(result.valid).toBe(true);
+    expect(result.disclosed.sort()).toEqual(captured.presentation.disclosed.sort());
+    expect(captured.expectations.sdJwtAcceptedByReferenceParser).toBe(true);
+  });
+
+  it("accepts a fresh SD-JWT with the reference implementation", async () => {
+    const { generateKeyPair, exportJWK, SignJWT } = await import("jose");
+    const { createSdJwt, selectSdJwtDisclosures } = await import("../src/engines/vc");
+    const issuerKeys = await generateKeyPair("ES256", { extractable: true });
+    const holderKeys = await generateKeyPair("ES256", { extractable: true });
+    const holderJwk = await exportJWK(holderKeys.publicKey);
+    const now = Math.floor(Date.now() / 1000);
+    const { token } = await createSdJwt(
+      {
+        iss: "https://issuer.example.com",
+        sub: "did:example:3f2a1b",
+        nbf: now - 60,
+        exp: now + 3600,
+        vct: "UniversityDegree",
+        given_name: "Ada",
+        family_name: "Lovelace",
+        degree: "BSc Computer Science",
+        cnf: { jwk: holderJwk }
+      },
+      issuerKeys.privateKey as CryptoKey,
+      { disclosable: ["given_name", "degree"], alwaysDisclosable: ["vct"], salt: "c2FsdHNhbHRzYWx0c2FsdA" }
+    );
+    const selected = await selectSdJwtDisclosures(token, ["given_name"]);
+    const parts = selected.token.split("~");
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(`${parts[0]}~${parts.slice(1).join("~")}~`)
+    );
+    const keyBinding = await new SignJWT({
+      iat: now,
+      nonce: "n-0S6_WzA2Mj",
+      sd_hash: Buffer.from(new Uint8Array(digest)).toString("base64url"),
+      aud: "https://verifier.example"
+    })
+      .setProtectedHeader({ alg: "ES256", typ: "kb+jwt" })
+      .sign(holderKeys.privateKey);
+    const { SdJwtParser } = await import("@openeudi/openid4vp");
+    const parser = new SdJwtParser();
+    const result = await parser.parse(`${selected.token}~${keyBinding}`, {
+      trustedIssuerJwks: [await exportJWK(issuerKeys.publicKey)],
+      nonce: "n-0S6_WzA2Mj",
+      audience: "https://verifier.example"
+    });
+    expect(result.valid).toBe(true);
+  });
+
+  it("checks the presentation of the wallet against the key set of the issuer", async () => {
+    const captured = await vcFixtures();
+    const result = await inspectVc({
+      mode: "presentation",
+      issuer: captured.issuer,
+      authorizationServer: "",
+      configuration: "",
+      offer: "",
+      tokenRequest: "",
+      dpop: "",
+      nonce: "",
+      credential: captured.sdJwt.credential,
+      verifier: JSON.stringify({
+        client_id: captured.presentation.audience,
+        response_uri: "https://verifier.example/response",
+        nonce: captured.presentation.nonce,
+        jwks: JSON.stringify({ keys: [captured.sdJwt.issuerJwk] }),
+        holder_jwk: JSON.stringify(captured.sdJwt.holderPrivateJwk)
+      }),
+      disclosure: "given_name degree"
+    });
+    expect(result.summary.errors).toBe(0);
+    expect(result.summary.presentationValid).toBe(true);
+    expect(result.summary.selectiveDisclosure).toBe(true);
+    const titles = result.findings.map((item) => item.title);
+    expect(titles).toContain("The disclosures match the credential");
+    expect(titles).toContain("The hash of the presentation matches");
+    expect(titles).toContain("The nonce of the presentation matches");
+    expect(titles).toContain("The audience of the presentation matches");
+  });
+
+  it("reports a presentation that the issuer key does not sign", async () => {
+    const captured = await vcFixtures();
+    const result = await inspectVc({
+      mode: "presentation",
+      issuer: captured.issuer,
+      authorizationServer: "",
+      configuration: "",
+      offer: "",
+      tokenRequest: "",
+      dpop: "",
+      nonce: "",
+      credential: captured.sdJwt.credential,
+      verifier: JSON.stringify({
+        client_id: captured.presentation.audience,
+        response_uri: "https://verifier.example/response",
+        nonce: captured.presentation.nonce,
+        jwks: JSON.stringify({ keys: [{ kty: "EC", crv: "P-256", x: "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU", y: "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0" }] })
+      }),
+      disclosure: ""
+    });
+    expect(result.findings.some((item) => item.severity === "error")).toBe(true);
+    expect(result.summary.presentationValid).toBe(false);
+  });
+
+  it("checks the credential offer against the metadata of the issuer", async () => {
+    const result = await inspectVc({
+      mode: "wallet",
+      issuer: "https://issuer.example.com",
+      authorizationServer: "",
+      configuration: "",
+      offer: JSON.stringify({
+        credential_issuer: "https://issuer.example.com",
+        credential_configuration_ids: ["unknown-credential"],
+        grants: { "pre-authorized_code": { tx_code: { length: 99 } } }
+      }),
+      tokenRequest: "",
+      dpop: "",
+      nonce: "",
+      credential: "",
+      verifier: "",
+      disclosure: ""
+    });
+    expect(result.findings.some((item) => item.title.includes("The transaction code holds an invalid length"))).toBe(true);
   });
 });
