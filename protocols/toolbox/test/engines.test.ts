@@ -36,6 +36,7 @@ import { inspectWebAuthn } from "../src/engines/webauthn";
 import { inspectVc } from "../src/engines/vc";
 import { inspectBle } from "../src/engines/ble";
 import { inspectSip } from "../src/engines/sip";
+import { inspectOci } from "../src/engines/oci";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -2865,5 +2866,132 @@ describe("SIP fixtures of the specifications", () => {
     expect(result.summary.messages).toBe(14);
     expect(result.summary.transactions).toBeGreaterThanOrEqual(3);
     expect(result.findings.some((item) => item.severity === "error")).toBe(false);
+  });
+});
+
+describe("OCI image manifests, configurations, and layers", () => {
+  it("reads the index of the image with its platforms and its attestations", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("oci/fixtures.json"), "utf8")) as {
+      index: { text: string; digest: string; reference: { mediaType: string; manifests: number; platforms: string[]; attestations: number } };
+    };
+    const result = await inspectOci({ mode: "index", payload: fixtures.index.text, digest: fixtures.index.digest });
+    expect(result.summary.manifests).toBe(fixtures.index.reference.manifests);
+    expect(result.summary.platforms).toBe(fixtures.index.reference.platforms.length);
+    expect(result.summary.attestations).toBe(fixtures.index.reference.attestations);
+    const data = result.data as { manifests: Array<{ platform?: { os?: string; architecture?: string; variant?: string }; annotations?: Record<string, string> }> };
+    const platforms = data.manifests
+      .filter((manifest) => manifest.platform?.os && manifest.platform.architecture !== "unknown")
+      .map((manifest) => `${manifest.platform?.os}/${manifest.platform?.architecture}${manifest.platform?.variant ? `/${manifest.platform.variant}` : ""}`);
+    expect(platforms).toEqual(fixtures.index.reference.platforms);
+    expect(result.findings.some((item) => item.title.includes("The digest of the document is correct"))).toBe(true);
+  });
+
+  it("reports a document whose digest does not match the registry", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("oci/fixtures.json"), "utf8")) as { index: { text: string; digest: string } };
+    const result = await inspectOci({ mode: "index", payload: fixtures.index.text, digest: `sha256:${"0".repeat(64)}` });
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("The digest of the document does not match"))).toBe(true);
+  });
+
+  it("reads the manifest with the configuration and the layers", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("oci/fixtures.json"), "utf8")) as {
+      manifest: {
+        text: string;
+        digest: string;
+        reference: { mediaType: string; configDigest: string; configSize: number; layers: Array<{ digest: string; size: number; mediaType: string }> };
+      };
+    };
+    const result = await inspectOci({ mode: "manifest", payload: fixtures.manifest.text, digest: fixtures.manifest.digest });
+    expect(result.summary.layers).toBe(fixtures.manifest.reference.layers.length);
+    expect(result.summary.configDigest).toBe(fixtures.manifest.reference.configDigest);
+    const data = result.data as { layers: Array<{ digest: string; size: number; mediaType: string; mediaTypeName?: string }> };
+    expect(data.layers.map((layer) => layer.digest)).toEqual(fixtures.manifest.reference.layers.map((layer) => layer.digest));
+    expect(data.layers.map((layer) => layer.size)).toEqual(fixtures.manifest.reference.layers.map((layer) => layer.size));
+    expect(data.layers[0].mediaTypeName).toBe("Layer, archive compressed with gzip");
+    expect(result.findings.some((item) => item.severity === "error")).toBe(false);
+  });
+
+  it("reads the configuration with the ports, the environment, and the history", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("oci/fixtures.json"), "utf8")) as {
+      config: {
+        text: string;
+        digest: string;
+        reference: {
+          architecture: string;
+          os: string;
+          exposedPorts: string[];
+          env: string[];
+          entrypoint: string[];
+          cmd: string[];
+          workingDir: string;
+          diffIds: string[];
+          history: number;
+        };
+      };
+    };
+    const result = await inspectOci({ mode: "config", payload: fixtures.config.text, digest: fixtures.config.digest });
+    expect(result.summary.architecture).toBe(fixtures.config.reference.architecture);
+    expect(result.summary.os).toBe(fixtures.config.reference.os);
+    expect(result.summary.diffIds).toBe(fixtures.config.reference.diffIds.length);
+    expect(result.summary.history).toBe(fixtures.config.reference.history);
+    const data = result.data as {
+      config?: { ExposedPorts?: Record<string, unknown>; Env?: string[]; Entrypoint?: string[]; Cmd?: string[]; WorkingDir?: string };
+      rootfs?: { diff_ids?: string[] };
+    };
+    expect(Object.keys(data.config?.ExposedPorts ?? {})).toEqual(fixtures.config.reference.exposedPorts);
+    expect(data.config?.Env).toEqual(fixtures.config.reference.env);
+    expect(data.config?.Entrypoint).toEqual(fixtures.config.reference.entrypoint);
+    expect(data.config?.Cmd).toEqual(fixtures.config.reference.cmd);
+    expect(data.config?.WorkingDir).toBe(fixtures.config.reference.workingDir);
+    expect(data.rootfs?.diff_ids).toEqual(fixtures.config.reference.diffIds);
+  });
+
+  it("reads every layer of the fixture and agrees with tar-stream", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("oci/fixtures.json"), "utf8")) as {
+      layers: Array<{
+        name: string;
+        base64: string;
+        digest: string;
+        diffId: string;
+        size: number;
+        reference: { digest: string; diffId: string; uncompressedSize: number; entries: Array<{ name: string; type: string; size: number; mode: number }> };
+      }>;
+    };
+    expect(fixtures.layers.length).toBeGreaterThanOrEqual(3);
+    for (const layer of fixtures.layers) {
+      const result = await inspectOci({ mode: "layer", payload: layer.base64, digest: layer.digest, diffId: layer.diffId });
+      expect(result.summary.digest, layer.name).toBe(layer.reference.digest);
+      expect(result.summary.diffId, layer.name).toBe(layer.reference.diffId);
+      expect(result.summary.uncompressedSize, layer.name).toBe(layer.reference.uncompressedSize);
+      const data = result.data as { entries: Array<{ name: string; type: string; size: number }> };
+      expect(data.entries.map((entry) => entry.name), layer.name).toEqual(layer.reference.entries.map((entry) => entry.name));
+      expect(data.entries.map((entry) => entry.size), layer.name).toEqual(layer.reference.entries.map((entry) => entry.size));
+      expect(result.findings.some((item) => item.severity === "error"), layer.name).toBe(false);
+    }
+  });
+
+  it("reads the entries of a layer with their kind and their permissions", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("oci/fixtures.json"), "utf8")) as {
+      layers: Array<{ name: string; base64: string; diffId: string; reference: { entries: Array<{ name: string; type: string }> } }>;
+    };
+    const layer = fixtures.layers.find((item) => item.reference.entries.some((entry) => entry.name.includes("docker-entrypoint.sh")));
+    const result = await inspectOci({ mode: "layer", payload: layer?.base64 ?? "" });
+    const data = result.data as { entries: Array<{ name: string; type: string; mode: string; size: number }> };
+    const script = data.entries.find((entry) => entry.name.includes("docker-entrypoint.sh"));
+    expect(script?.type).toBe("File");
+    expect(script?.mode).toContain("755");
+    expect(script?.size).toBeGreaterThan(1000);
+    const directory = data.entries.find((entry) => entry.name.endsWith("bin/"));
+    expect(directory?.type).toBe("Directory");
+    expect(directory?.mode).toContain("755");
+  });
+
+  it("reports a layer whose identifier of difference does not match", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("oci/fixtures.json"), "utf8")) as { layers: Array<{ base64: string }> };
+    const result = await inspectOci({ mode: "layer", payload: fixtures.layers[0].base64, diffId: `sha256:${"0".repeat(64)}` });
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("identifier of difference"))).toBe(true);
+  });
+
+  it("refuses a payload that is neither JSON nor an archive", async () => {
+    expect(() => inspectOci({ mode: "config", payload: "not json" })).toThrow();
   });
 });

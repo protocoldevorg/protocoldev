@@ -54,6 +54,7 @@
     "rtp-parser": "^1.0.0",
     "sdp-transform": "^3.0.0",
     "sip.js": "^0.21.2",
+    "tar-stream": "^3.1.7",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.4",

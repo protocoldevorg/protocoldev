@@ -1,0 +1,10 @@
+{
+  "platforms": 8,
+  "attestations": 8,
+  "layers": 7,
+  "diffIds": 7,
+  "history": 13,
+  "exposedPorts": 1,
+  "smallLayers": 5,
+  "entries": 23
+}

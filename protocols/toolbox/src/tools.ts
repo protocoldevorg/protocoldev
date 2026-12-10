@@ -816,6 +816,60 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "oci",
+    opportunity: "OP-59",
+    label: "OCI manifest, config & layer inspector",
+    shortLabel: "OCI images",
+    description: "Reads the index of an image with its platforms and its attestations, the manifest with the configuration and the layers, the configuration with the ports, the environment, and the history of the build, and the archives of the layers with their files, their permissions, and the whiteout files.",
+    spec: { label: "OCI Image Specification 1.1", url: "https://github.com/opencontainers/image-spec/blob/main/manifest.md" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "manifest",
+        options: [
+          { value: "index", label: "Index: the platforms of the image and the attestations" },
+          { value: "manifest", label: "Manifest: the configuration and the layers of the image" },
+          { value: "config", label: "Configuration: the ports, the environment, and the history" },
+          { value: "layer", label: "Layer: the archive of a layer with its files" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Payload",
+        kind: "textarea",
+        rows: 12,
+        defaultValue: "{\n  \"schemaVersion\": 2,\n  \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n  \"config\": {\n    \"mediaType\": \"application/vnd.oci.image.config.v1+json\",\n    \"digest\": \"sha256:444018b91268b305464e953ed17c2a36d0ef10f23f4a621e1f12a922272a73cd\",\n    \"size\": 611\n  },\n  \"layers\": [\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b\",\n      \"size\": 3870084\n    }\n  ]\n}",
+        hint: "The document as JSON, or the archive of a layer as Base64 or as hexadecimal."
+      },
+      {
+        name: "digest",
+        label: "Digest of the registry (optional)",
+        kind: "text",
+        placeholder: "sha256:444018b91268b305464e953ed17c2a36d0ef10f23f4a621e1f12a922272a73cd",
+        hint: "With the digest that the registry published, the engine computes the digest of the document and compares the two."
+      },
+      {
+        name: "diffId",
+        label: "Identifier of difference of the layer (optional)",
+        kind: "text",
+        placeholder: "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7",
+        hint: "The identifier that the configuration of the image holds for the layer. The engine computes it over the archive and compares the two.",
+        visibleWhen: { field: "mode", equals: ["layer"] }
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/oci");
+      return engine.inspectOci({
+        mode: values.mode as "index" | "manifest" | "config" | "layer",
+        payload: values.payload,
+        digest: values.digest || undefined,
+        diffId: values.diffId || undefined
+      });
+    }
+  },
+  {
     id: "sip",
     opportunity: "OP-41",
     label: "SIP ladder diagram & response code debugger",

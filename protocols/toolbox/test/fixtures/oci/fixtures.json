@@ -1,0 +1,380 @@
+{
+  "index": {
+    "text": "{\"manifests\":[{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"amd64\",\"org.opencontainers.image.base.digest\":\"sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-08T18:02:17Z\",\"org.opencontainers.image.revision\":\"ae96fe2ac06329a341cbb410ee722c05b4061566\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.2\"},\"digest\":\"sha256:4c66dca3c1a2ef28c0f5967e7a12302740a331785af5d39450e02d024b234177\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"amd64\",\"os\":\"linux\"},\"size\":2287},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"amd64\",\"vnd.docker.reference.digest\":\"sha256:4c66dca3c1a2ef28c0f5967e7a12302740a331785af5d39450e02d024b234177\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:83b7f3a68c584d4638e6ae86d4109fd2d289a3e69b3abc8f1c147fb1fe5337bc\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm32v5\",\"org.opencontainers.image.base.digest\":\"sha256:a29fab1e053d4e212c5c22864d739a529d8dc2e2e5cc9b9c06f8d54a40e687cc\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-08T18:03:02Z\",\"org.opencontainers.image.revision\":\"ae96fe2ac06329a341cbb410ee722c05b4061566\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.2\"},\"digest\":\"sha256:456a633569d8566b47368faac9d27091eb74e51962d805b78cf1858df0df303d\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"arm\",\"os\":\"linux\",\"variant\":\"v5\"},\"size\":2289},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm32v5\",\"vnd.docker.reference.digest\":\"sha256:456a633569d8566b47368faac9d27091eb74e51962d805b78cf1858df0df303d\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:923a55b1641849cb8b5670425c55e51a09af6ff5f1df05bc962430dd3f1a443b\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm32v7\",\"org.opencontainers.image.base.digest\":\"sha256:48eaa9c0eb1539be4b068b8239f1c938bd929066f4a7e62f912357f8bd4e915b\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-08T18:03:06Z\",\"org.opencontainers.image.revision\":\"ae96fe2ac06329a341cbb410ee722c05b4061566\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.2\"},\"digest\":\"sha256:905c2bf4730e15a3a59d14b430991bf9a6594ffe4298f58a2a463fefdca959ef\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"arm\",\"os\":\"linux\",\"variant\":\"v7\"},\"size\":2289},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm32v7\",\"vnd.docker.reference.digest\":\"sha256:905c2bf4730e15a3a59d14b430991bf9a6594ffe4298f58a2a463fefdca959ef\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:8b09661764ae2c97ba1380ead97d105947df795eada936a3a3d29e211c3844eb\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.digest\":\"sha256:65d15c0ac2dd6639a130a05ffaf36b9d60697ef8d07125d79aecaaa9871bc97b\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-08T18:02:09Z\",\"org.opencontainers.image.revision\":\"ae96fe2ac06329a341cbb410ee722c05b4061566\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.2\"},\"digest\":\"sha256:a3bf4a09044b7d61c17a502b7d90497db2603fa85a7149097817f174c7d55c24\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"},\"size\":2289},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"vnd.docker.reference.digest\":\"sha256:a3bf4a09044b7d61c17a502b7d90497db2603fa85a7149097817f174c7d55c24\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:4a5635249b73d3603d4ce78a9510b173b735c8f9582af32490bf975c9f14794b\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"i386\",\"org.opencontainers.image.base.digest\":\"sha256:9f05730e97d2da57ce34a42f7c410db6bcb7b4823675d8452cbfc4eaca80c30a\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-08T18:03:13Z\",\"org.opencontainers.image.revision\":\"ae96fe2ac06329a341cbb410ee722c05b4061566\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.2\"},\"digest\":\"sha256:abdb8a1008e0d93dd72ec7ac1e59c20b94791dc48d62e7f20c904d066d6c9581\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"386\",\"os\":\"linux\"},\"size\":2286},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"i386\",\"vnd.docker.reference.digest\":\"sha256:abdb8a1008e0d93dd72ec7ac1e59c20b94791dc48d62e7f20c904d066d6c9581\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:dee2775a50d45f7a821b522d9550daef1e958b2cb666c8b061d82de238c9c9a0\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"ppc64le\",\"org.opencontainers.image.base.digest\":\"sha256:01ada93b3941d87b838c0fac715e9cf2d595592dc4fc670afcb12bcd535ad754\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-08T18:06:11Z\",\"org.opencontainers.image.revision\":\"ae96fe2ac06329a341cbb410ee722c05b4061566\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.2\"},\"digest\":\"sha256:a90aa3c63f1e0d8771cfd0e5299f1700040adf256c1e5852a9b1c9c95a468c1a\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"ppc64le\",\"os\":\"linux\"},\"size\":2289},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"ppc64le\",\"vnd.docker.reference.digest\":\"sha256:a90aa3c63f1e0d8771cfd0e5299f1700040adf256c1e5852a9b1c9c95a468c1a\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:9f14c0b736f59d2e60fa0c860415052be2c49a072031eb2ccdfda6133e08cf9f\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"riscv64\",\"org.opencontainers.image.base.digest\":\"sha256:e296be1b9cc1fa073ec094134428168015eff4322980fe21c1f9b5577da06a7b\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-05T05:15:17Z\",\"org.opencontainers.image.revision\":\"cb520ee536b62299ffc018d052be8b1a82370d58\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#cb520ee536b62299ffc018d052be8b1a82370d58:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.1\"},\"digest\":\"sha256:bfa6ba86fe2f22eed9c9d9372b0e37f5f41d2be6daeae31b8f0ff63825db5f6c\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"riscv64\",\"os\":\"linux\"},\"size\":2289},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"riscv64\",\"vnd.docker.reference.digest\":\"sha256:bfa6ba86fe2f22eed9c9d9372b0e37f5f41d2be6daeae31b8f0ff63825db5f6c\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:cd7fbc43126a78844ca534f692bb9f3517ed6f3a71f11a5181ba8b05915332ba\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"s390x\",\"org.opencontainers.image.base.digest\":\"sha256:19aafe9757698a4ee316a8aeaeeeb2a34bb553220b667ed484db3a18f536fe16\",\"org.opencontainers.image.base.name\":\"debian:trixie-slim\",\"org.opencontainers.image.created\":\"2026-12-08T18:09:33Z\",\"org.opencontainers.image.revision\":\"ae96fe2ac06329a341cbb410ee722c05b4061566\",\"org.opencontainers.image.source\":\"https:\\/\\/github.com\\/redis\\/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\"org.opencontainers.image.url\":\"https:\\/\\/hub.docker.com\\/_\\/redis\",\"org.opencontainers.image.version\":\"8.12.2\"},\"digest\":\"sha256:5e1ccc155891a78ce8063b672e5ad899e7dac860e1c0e8079fbbd72a66d221f2\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"s390x\",\"os\":\"linux\"},\"size\":2287},{\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"s390x\",\"vnd.docker.reference.digest\":\"sha256:5e1ccc155891a78ce8063b672e5ad899e7dac860e1c0e8079fbbd72a66d221f2\",\"vnd.docker.reference.type\":\"attestation-manifest\"},\"digest\":\"sha256:e3237febd5122e8a386671b8a07eedbbf99fa0943d0f20c7b046a195ce995a59\",\"mediaType\":\"application\\/vnd.oci.image.manifest.v1+json\",\"platform\":{\"architecture\":\"unknown\",\"os\":\"unknown\"},\"size\":841}],\"mediaType\":\"application\\/vnd.oci.image.index.v1+json\",\"schemaVersion\":2}",
+    "digest": "sha256:388ac71aef2483ab383a2efe3dfc8bbb1f746339e5239382969b35070b73d00b",
+    "reference": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "manifests": 16,
+      "platforms": [
+        "linux/amd64",
+        "linux/arm/v5",
+        "linux/arm/v7",
+        "linux/arm64/v8",
+        "linux/386",
+        "linux/ppc64le",
+        "linux/riscv64",
+        "linux/s390x"
+      ],
+      "attestations": 8
+    }
+  },
+  "manifest": {
+    "text": "{\n  \"schemaVersion\": 2,\n  \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n  \"config\": {\n    \"mediaType\": \"application/vnd.oci.image.config.v1+json\",\n    \"digest\": \"sha256:0c5aa71b4cd1ca5d6eab1d82dff694d1fd12d90fa732bab9215b4ea15dee440d\",\n    \"size\": 6784\n  },\n  \"layers\": [\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861\",\n      \"size\": 29842182\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:390355413507c85a269b6b4b9142503edd98ed94c8616eb61197a81b4dca3c61\",\n      \"size\": 1102\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:3a2d0bb70443fed9bdd127240cc53ce5fd04f940ab719c0066ec791855709c71\",\n      \"size\": 826\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:c9f1b95d208378ceafb0d66db1e3d36d9f9456bf686825678e9782d972fa0ff1\",\n      \"size\": 38288737\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:2ed359c7274531a60e64dd03d9dd60460fc85991a84e55b91de26b71e1090d7d\",\n      \"size\": 97\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1\",\n      \"size\": 32\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n      \"digest\": \"sha256:30e20a74fb104f6031e9c708d1f3b10d6f62c5135466dac7a37c8edc65c0cf3f\",\n      \"size\": 2179\n    }\n  ],\n  \"annotations\": {\n    \"com.docker.official-images.bashbrew.arch\": \"amd64\",\n    \"org.opencontainers.image.base.digest\": \"sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d\",\n    \"org.opencontainers.image.base.name\": \"debian:trixie-slim\",\n    \"org.opencontainers.image.created\": \"2026-12-08T18:02:17Z\",\n    \"org.opencontainers.image.revision\": \"ae96fe2ac06329a341cbb410ee722c05b4061566\",\n    \"org.opencontainers.image.source\": \"https://github.com/redis/docker-library-redis.git#ae96fe2ac06329a341cbb410ee722c05b4061566:debian\",\n    \"org.opencontainers.image.url\": \"https://hub.docker.com/_/redis\",\n    \"org.opencontainers.image.version\": \"8.12.2\"\n  }\n}",
+    "digest": "sha256:4c66dca3c1a2ef28c0f5967e7a12302740a331785af5d39450e02d024b234177",
+    "reference": {
+      "schemaVersion": 2,
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "configDigest": "sha256:0c5aa71b4cd1ca5d6eab1d82dff694d1fd12d90fa732bab9215b4ea15dee440d",
+      "configSize": 6784,
+      "layers": [
+        {
+          "digest": "sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861",
+          "size": 29842182,
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+        },
+        {
+          "digest": "sha256:390355413507c85a269b6b4b9142503edd98ed94c8616eb61197a81b4dca3c61",
+          "size": 1102,
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+        },
+        {
+          "digest": "sha256:3a2d0bb70443fed9bdd127240cc53ce5fd04f940ab719c0066ec791855709c71",
+          "size": 826,
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+        },
+        {
+          "digest": "sha256:c9f1b95d208378ceafb0d66db1e3d36d9f9456bf686825678e9782d972fa0ff1",
+          "size": 38288737,
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+        },
+        {
+          "digest": "sha256:2ed359c7274531a60e64dd03d9dd60460fc85991a84e55b91de26b71e1090d7d",
+          "size": 97,
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+        },
+        {
+          "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+          "size": 32,
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+        },
+        {
+          "digest": "sha256:30e20a74fb104f6031e9c708d1f3b10d6f62c5135466dac7a37c8edc65c0cf3f",
+          "size": 2179,
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+        }
+      ]
+    }
+  },
+  "config": {
+    "text": "{\"architecture\":\"amd64\",\"config\":{\"ExposedPorts\":{\"6379/tcp\":{}},\"Env\":[\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\"REDIS_VERSION=8.12.2\"],\"Entrypoint\":[\"docker-entrypoint.sh\"],\"Cmd\":[\"redis-server\"],\"WorkingDir\":\"/data\"},\"created\":\"2026-12-08T18:09:31.129472314Z\",\"history\":[{\"created\":\"2026-11-23T00:00:00Z\",\"created_by\":\"# debian.sh --arch 'amd64' out/ 'trixie' '@1795392000'\",\"comment\":\"debuerreotype 0.17\"},{\"created\":\"2026-12-08T18:02:20.461111206Z\",\"created_by\":\"RUN /bin/sh -c set -eux; \\tgroupadd -r -g 999 redis; \\tuseradd -r -g redis -u 999 redis # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-08T18:02:22.446847494Z\",\"created_by\":\"RUN /bin/sh -c set -eux; \\tapt-get update; \\tapt-get install -y --no-install-recommends \\t\\ttzdata \\t; \\trm -rf /var/lib/apt/lists/* # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-08T18:09:30.986024242Z\",\"created_by\":\"ENV REDIS_VERSION=8.12.2\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-08T18:09:30.986024242Z\",\"created_by\":\"ARG REDIS_DOWNLOAD_URL=https://github.com/redis/redis/releases/download/8.12.2/redis-full-8.12.2.tar.gz\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-08T18:09:30.986024242Z\",\"created_by\":\"ARG REDIS_DOWNLOAD_SHA=29541480b7c953f555e18f0405fa3444a4df60e0140fcbfb7064d151b528d29a\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-08T18:09:30.986024242Z\",\"created_by\":\"RUN |2 REDIS_DOWNLOAD_URL=https://github.com/redis/redis/releases/download/8.12.2/redis-full-8.12.2.tar.gz REDIS_DOWNLOAD_SHA=29541480b7c953f555e18f0405fa3444a4df60e0140fcbfb7064d151b528d29a /bin/sh -c set -eux; \\t\\tsavedAptMark=\\\"$(apt-mark showmanual)\\\"; \\tapt-get update; \\tapt-get install -y --no-install-recommends \\t\\tca-certificates \\t\\twget \\t\\tdpkg-dev \\t\\tgcc \\t\\tg++ \\t\\tlibc6-dev \\t\\tlibssl-dev \\t\\tlibsystemd-dev \\t\\tlibzstd-dev \\t\\tpkg-config \\t\\tmake; \\t\\tarch=\\\"$(dpkg --print-architecture | awk -F- '{ print $NF }')\\\"; \\tcase \\\"$arch\\\" in \\t\\t'amd64' | 'arm64') BUILD_WITH_MODULES=yes ;; \\t\\t*) echo \\u003e\\u00262 \\\"Modules are NOT supported! unsupported architecture: '$arch'\\\"; BUILD_WITH_MODULES=no ;; \\tesac; \\tif [ \\\"$BUILD_WITH_MODULES\\\" = \\\"yes\\\" ]; then \\t\\techo 'deb http://deb.debian.org/debian trixie-backports main' \\u003e /etc/apt/sources.list.d/backports.list; \\t\\tapt-get update; \\t\\tapt-get install -y --no-install-recommends \\t\\t\\tgit \\t\\t\\tcmake \\t\\t\\tpython3 \\t\\t\\tpython3-pip \\t\\t\\tpython3-venv \\t\\t\\tpython3-dev \\t\\t\\tunzip \\t\\t\\trsync \\t\\t\\tautomake \\t\\t\\tautoconf \\t\\t\\tlibtool \\t\\t\\tg++; \\t\\tapt-get install -y --no-install-recommends clang-21 lld-21 llvm-21; \\t\\texport PATH=\\\"/usr/lib/llvm-21/bin:$PATH\\\"; \\tfi; \\t\\trm -f /etc/apt/sources.list.d/backports.list; \\trm -rf /var/lib/apt/lists/*; \\t\\twget -O redis.tar.gz \\\"$REDIS_DOWNLOAD_URL\\\"; \\techo \\\"$REDIS_DOWNLOAD_SHA *redis.tar.gz\\\" | sha256sum -c -; \\tmkdir -p /usr/src/redis; \\ttar -xzf redis.tar.gz -C /usr/src/redis --strip-components=1; \\trm redis.tar.gz; \\tgrep -E '^ *createBoolConfig[(]\\\"protected-mode\\\",.*, *1 *,.*[)],$' /usr/src/redis/src/config.c; \\tsed -ri 's!^( *createBoolConfig[(]\\\"protected-mode\\\",.*, *)1( *,.*[)],)$!\\\\10\\\\2!' /usr/src/redis/src/config.c; \\tgrep -E '^ *createBoolConfig[(]\\\"protected-mode\\\",.*, *0 *,.*[)],$' /usr/src/redis/src/config.c; \\t\\tgnuArch=\\\"$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)\\\"; \\textraJemallocConfigureFlags=\\\"--build=$gnuArch\\\"; \\tcase \\\"${arch##*-}\\\" in \\t\\tamd64 | i386 | x32) extraJemallocConfigureFlags=\\\"$extraJemallocConfigureFlags --with-lg-page=12\\\" ;; \\t\\t*) extraJemallocConfigureFlags=\\\"$extraJemallocConfigureFlags --with-lg-page=16\\\" ;; \\tesac; \\textraJemallocConfigureFlags=\\\"$extraJemallocConfigureFlags --with-lg-hugepage=21\\\"; \\tgrep -F 'cd jemalloc \\u0026\\u0026 ./configure ' /usr/src/redis/deps/Makefile; \\tsed -ri 's!cd jemalloc \\u0026\\u0026 ./configure !\\u0026'\\\"$extraJemallocConfigureFlags\\\"' !' /usr/src/redis/deps/Makefile; \\tgrep -F \\\"cd jemalloc \\u0026\\u0026 ./configure $extraJemallocConfigureFlags \\\" /usr/src/redis/deps/Makefile; \\t\\texport BUILD_TLS=yes; \\texport BUILD_COMPRESSION=yes; \\tif [ \\\"$BUILD_WITH_MODULES\\\" = \\\"yes\\\" ]; then \\t\\texport LTO=1; \\t\\tmake -C /usr/src/redis/modules install-rust INSTALL_RUST_TOOLCHAIN=yes; \\t\\tmake -C /usr/src/redis -j \\\"$(nproc)\\\" deploy; \\t\\tmake -C /usr/src/redis/modules uninstall-rust INSTALL_RUST_TOOLCHAIN=yes; \\telse \\t\\tmake -C /usr/src/redis -j \\\"$(nproc)\\\" deploy redis; \\tfi; \\trm -r /usr/src/redis; \\t\\tapt-mark auto '.*' \\u003e /dev/null; \\t[ -z \\\"$savedAptMark\\\" ] || apt-mark manual $savedAptMark \\u003e /dev/null; \\tfind /usr/local -type f -executable -exec ldd '{}' ';' \\t\\t| awk '/=\\u003e/ { so = $(NF-1); if (index(so, \\\"/usr/local/\\\") == 1) { next }; gsub(\\\"^/(usr/)?\\\", \\\"\\\", so); printf \\\"*%s\\\\n\\\", so }' \\t\\t| sort -u \\t\\t| xargs -r dpkg-query --search \\t\\t| cut -d: -f1 \\t\\t| sort -u \\t\\t| xargs -r apt-mark manual \\t; \\tapt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \\trm -rf /var/cache/debconf/*; \\t\\tredis-cli --version; \\tredis-server --version # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-08T18:09:31.078513001Z\",\"created_by\":\"RUN |2 REDIS_DOWNLOAD_URL=https://github.com/redis/redis/releases/download/8.12.2/redis-full-8.12.2.tar.gz REDIS_DOWNLOAD_SHA=29541480b7c953f555e18f0405fa3444a4df60e0140fcbfb7064d151b528d29a /bin/sh -c mkdir /data \\u0026\\u0026 chown redis:redis /data # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-08T18:09:31.102279209Z\",\"created_by\":\"WORKDIR /data\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-08T18:09:31.129472314Z\",\"created_by\":\"COPY docker-entrypoint.sh /usr/local/bin/ # buildkit\",\"comment\":\"buildkit.dockerfile.v0\"},{\"created\":\"2026-12-08T18:09:31.129472314Z\",\"created_by\":\"ENTRYPOINT [\\\"docker-entrypoint.sh\\\"]\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-08T18:09:31.129472314Z\",\"created_by\":\"EXPOSE map[6379/tcp:{}]\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true},{\"created\":\"2026-12-08T18:09:31.129472314Z\",\"created_by\":\"CMD [\\\"redis-server\\\"]\",\"comment\":\"buildkit.dockerfile.v0\",\"empty_layer\":true}],\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698\",\"sha256:c946192352288dcfcc59efe04ec3f1bab16c15bd6cc77a0c5a5e965c61066cc9\",\"sha256:0955586dd7e47093e18a3f9917689eff1f11df88e495bfe218e70965b7760569\",\"sha256:12b4f8f54d6557854f3fa5ff10762560833110d3e596d8629d06727cf759da95\",\"sha256:5d0aa0453baa0d6903b961e02c7e5e21701df929edbd22b7a8dde5f9f36c9b63\",\"sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef\",\"sha256:cf6b65c75fb8a06a906c2eab058ae27799880da8c01bfe50092cafd201be0148\"]}}",
+    "digest": "sha256:0c5aa71b4cd1ca5d6eab1d82dff694d1fd12d90fa732bab9215b4ea15dee440d",
+    "reference": {
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-08T18:09:31.129472314Z",
+      "exposedPorts": [
+        "6379/tcp"
+      ],
+      "env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "REDIS_VERSION=8.12.2"
+      ],
+      "entrypoint": [
+        "docker-entrypoint.sh"
+      ],
+      "cmd": [
+        "redis-server"
+      ],
+      "workingDir": "/data",
+      "diffIds": [
+        "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698",
+        "sha256:c946192352288dcfcc59efe04ec3f1bab16c15bd6cc77a0c5a5e965c61066cc9",
+        "sha256:0955586dd7e47093e18a3f9917689eff1f11df88e495bfe218e70965b7760569",
+        "sha256:12b4f8f54d6557854f3fa5ff10762560833110d3e596d8629d06727cf759da95",
+        "sha256:5d0aa0453baa0d6903b961e02c7e5e21701df929edbd22b7a8dde5f9f36c9b63",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "sha256:cf6b65c75fb8a06a906c2eab058ae27799880da8c01bfe50092cafd201be0148"
+      ],
+      "history": 13
+    }
+  },
+  "layers": [
+    {
+      "name": "390355413507",
+      "digest": "sha256:390355413507c85a269b6b4b9142503edd98ed94c8616eb61197a81b4dca3c61",
+      "diffId": "sha256:c946192352288dcfcc59efe04ec3f1bab16c15bd6cc77a0c5a5e965c61066cc9",
+      "size": 1102,
+      "base64": "H4sIAAAAAAAA/+yZ4W6juBPA89lP0f/Xv7TCgA3JPMPtM5wcoAkqwQhDQ9/+NDOEson3Il0bunvHSI3HjD0Ym5/xTIsuCzYPFimlTLWmUkp5XZIe6lgmUsVSq40MpQzTzZN+9MBQeteZdiPlR/1cP9xvIrj+h9b2zQPvgfORKPXT9U/S9Gr9wzCUm6dFJvE/vv6ttR0MIEHkpjjZGgYIQexLVCIQ7s3BADEIk59gAAWi695gAA0iL90LDJCAqBoYIAVxMmUFA2xB1MUZ++1A9H2G1lCimbxHIJrWDugljEG8nAr0HJJHU9kehxNJEM9mQC0E8WrLrEA9ApHlrcX2kQLxXNmmQT+RBtGZhtokIFyfW1RTEKbPS9J36B5HEksQ5/P5W246g9UYxN5kLz3ZFAjbFK3pbIvVFERVOhxQvAVRthlqOxCONCVBuKPJ7RkrEYi+O6EXFYN4LfMC76sUCGccTovSIJqqP+TFK9ZwnJ15fsbJlCAO5lTglCUSRO+K1tGkSRC1JTzRpDUOsC3ykiZ3twPx4fWf+P/2Ka+TV+7yn0TEv0xx55fEvwpX/peQlf/fjf/PXX/in5/icx3PhPm/4l5HE/86Sa6//2r9/i8jxP//YcIfVaQfS4QfS2QfS0SfmiL5qFQNFcQ9KoQ9KkQ9m9gVE48a8c5emHbUkXUsmXTUmHOyMeU0AGScRoaE09CIb3bHd5zYpidhslGduKaBI9WoINPk8FIyz/QMSDMNilgmK5JMjzNyTBeJYtSYYepLBNOUjPiizl/u/8FnM/wRmfH/sBPAXf61uv7+K6VW/peQlf/l+P/qtfYJ8t8Y58754+5x5/wfXvifff8jvX7/F5Hp/C+B1IB/92Ud7I07zqOCEMZK0Ls2cLhLTFpQ28oeynqKHCIgu7/RJaqIAbUASfI1qumUPZ57qRpcnAZYnQ7NGo/NXCE/M/UHlxyBJBiDoBq8mjbITHYsAqretB8DmxSqhhu7xtoqqJrc63yMfrZAKnVg7abtFB/tgNSZc67f9HiPo0IJVJn14fpNn1mYFcbAtZ+syI8RURzDdIFucz6ffWs9i5tiBWOVOrDue5D3gCrewndTVmV9ePqjdN3Td1ObQ9GyA2p223uKweIdlG2WQ9D2dcDaTeM/TdNxaMavEAS1rYuhdF1R+5zXdm/ztynS4t/x4p2u86QM/kFwtKci4Mv8wh5/8f3/cQmgu/u/TK/Pf7HU6/6/hKz7/7r/r/v/h/f/r8b4Hwvu/w9O/92N/1N9k/+LVLTu/0vIGP9HMt3iN2CHAinMEwIeG2cIPAZOGXgNdea3XKJmj4mzBx4DJR68HSgT4bGMqQmPZcxVeCyXpIXHNMsy+KbnknbwDZ1TDx4L5yI8BtrH/E/Fm5PXdsk2RjLdaSDxbFPv/D/6/Pc3/Mc3//+L0njlfwlZ+f+38v/Vb9Yqq6zyq8tfAQAA//8fgWQKACoAAA==",
+      "reference": {
+        "digest": "sha256:390355413507c85a269b6b4b9142503edd98ed94c8616eb61197a81b4dca3c61",
+        "diffId": "sha256:c946192352288dcfcc59efe04ec3f1bab16c15bd6cc77a0c5a5e965c61066cc9",
+        "uncompressedSize": 10752,
+        "entries": [
+          {
+            "name": "etc/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "etc/group",
+            "type": "file",
+            "mode": 420,
+            "size": 447,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 447
+          },
+          {
+            "name": "etc/group-",
+            "type": "file",
+            "mode": 420,
+            "size": 434,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 434
+          },
+          {
+            "name": "etc/gshadow",
+            "type": "file",
+            "mode": 416,
+            "size": 374,
+            "uid": 0,
+            "gid": 42,
+            "contentLength": 374
+          },
+          {
+            "name": "etc/gshadow-",
+            "type": "file",
+            "mode": 416,
+            "size": 364,
+            "uid": 0,
+            "gid": 42,
+            "contentLength": 364
+          },
+          {
+            "name": "etc/passwd",
+            "type": "file",
+            "mode": 420,
+            "size": 876,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 876
+          },
+          {
+            "name": "etc/passwd-",
+            "type": "file",
+            "mode": 420,
+            "size": 839,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 839
+          },
+          {
+            "name": "etc/shadow",
+            "type": "file",
+            "mode": 416,
+            "size": 494,
+            "uid": 0,
+            "gid": 42,
+            "contentLength": 494
+          },
+          {
+            "name": "etc/shadow-",
+            "type": "file",
+            "mode": 416,
+            "size": 474,
+            "uid": 0,
+            "gid": 42,
+            "contentLength": 474
+          }
+        ]
+      }
+    },
+    {
+      "name": "3a2d0bb70443",
+      "digest": "sha256:3a2d0bb70443fed9bdd127240cc53ce5fd04f940ab719c0066ec791855709c71",
+      "diffId": "sha256:0955586dd7e47093e18a3f9917689eff1f11df88e495bfe218e70965b7760569",
+      "size": 826,
+      "base64": "H4sIAAAAAAAA/+yYzW7bOBDHffZT+B4wS8mSHOSW4972DRYUOZYIUyRDjhzbT19ITtImbYpwaqtoobk4CPzXiPObL3ovwj+LKxvnnG/KcvzknL//HP/OyjXnG56N/884z6rFqrz2iw3WRxRhwfmvPuf94f4QG/hLIVu4Yhak8894lc38p7Cv/IXHK+XAZ/lXvFjzshr4V1U585/C3vIXQbZ6D/GyiZDOf11s5vqfxD7gb5zcXczHEI+q+I77T/gX67xarCYJ4sz/R/y9CKiFuUwfGOv/JTRl/gn+ZZbnc/1PYQN/o+ur3gHS9z9eVsXMfwp74X+97Y+0/603fOY/hX3LHw4IVoH6P6JAiBfzcZ7/xQf8M14V2fv5X3I+z/8p7D8hd6KB+5Xyu2b5MMx/BIl9gPuV6FRVLB96dOxfG1EYA+p+lS2XryKj69iJgNKZmFHUXnQs9BZ1B8ly6QL0qE2kOBa90sik6zpnk/XCI8mnNKQgobZbV5HggNG2P5C8mlMnymRhBEVx1rrmCUBVOHw11eXjPlmDIiRrahGBeRHjE+mIwiPzu2Zzy5PVCmrp7DZZ5zzYGA3zwe21gsAMNEIeSZl0jAidSn93o+vO9RbTc1BBrYUlV7iqy9s1JZ/GuvHO5BTlKaJKP+pwSDaWKsVnHWlcegV7UmuwgGjgjhLcM1T2fNFkOzgGbdMHj9LbLTkzpPAktpLUg4cR1znVGyC9bN9rQkLVIrbJoiaATxZ14mlHhMBsQ8rbCJ2wooF0iGML32oKCiv7ECGy4RHpkT3p9Mga1+j03WSIz6PRCGuWHtzWRbSCsIuN73qrYJse2K22ilzKTeczUg4dDq2ILUnqZYCc3RHCO6R9OHrCLHzbR1hNSAxtNbLzGGctGA+BFPGX4qPuzuMjpHQdoQePi0SyykMwtLI9R52T7kWSBGnYExEDKUHGKw1JGaOhbkq12VHmUzzG/ZiQ5Mo3p4Kl+33t4jQ29SlnGWGBPxldZ6Q0oqzcijL860jvwkZENK7JGWmtiqjkzQ1pt3q+GEmjwWJ6oIiXuUZKlhXkljLIP/9rye/+gWi22Wb7a+1LAAAA//+huN8XACgAAA==",
+      "reference": {
+        "digest": "sha256:3a2d0bb70443fed9bdd127240cc53ce5fd04f940ab719c0066ec791855709c71",
+        "diffId": "sha256:0955586dd7e47093e18a3f9917689eff1f11df88e495bfe218e70965b7760569",
+        "uncompressedSize": 10240,
+        "entries": [
+          {
+            "name": "var/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/cache/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/cache/apt/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/cache/apt/archives/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/cache/apt/archives/lock",
+            "type": "file",
+            "mode": 416,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/cache/apt/archives/partial/",
+            "type": "directory",
+            "mode": 448,
+            "size": 0,
+            "uid": 42,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/lib/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/lib/apt/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "var/lib/apt/extended_states",
+            "type": "file",
+            "mode": 420,
+            "size": 4513,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 4513
+          }
+        ]
+      }
+    },
+    {
+      "name": "2ed359c72745",
+      "digest": "sha256:2ed359c7274531a60e64dd03d9dd60460fc85991a84e55b91de26b71e1090d7d",
+      "diffId": "sha256:5d0aa0453baa0d6903b961e02c7e5e21701df929edbd22b7a8dde5f9f36c9b63",
+      "size": 97,
+      "base64": "H4sIAAAAAAAA/0pJLEnUZ6AtMDAwMDA3NQXRhuYm5sg0DDAYmhobmBmYGJsbGzMYGBoYGZkzKJjS2F1gUFpckljEYGBAqTkwj8DoUTAKRsEoGOQAEAAA//9tU0xjAAYAAA==",
+      "reference": {
+        "digest": "sha256:2ed359c7274531a60e64dd03d9dd60460fc85991a84e55b91de26b71e1090d7d",
+        "diffId": "sha256:5d0aa0453baa0d6903b961e02c7e5e21701df929edbd22b7a8dde5f9f36c9b63",
+        "uncompressedSize": 1536,
+        "entries": [
+          {
+            "name": "data/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 999,
+            "gid": 999,
+            "contentLength": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "4f4fb700ef54",
+      "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+      "diffId": "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+      "size": 32,
+      "base64": "H4sIAAAAAAAA/2IYBaNgFIxYAAgAAP//Lq+17wAEAAA=",
+      "reference": {
+        "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+        "diffId": "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "uncompressedSize": 1024,
+        "entries": []
+      }
+    },
+    {
+      "name": "30e20a74fb10",
+      "digest": "sha256:30e20a74fb104f6031e9c708d1f3b10d6f62c5135466dac7a37c8edc65c0cf3f",
+      "diffId": "sha256:cf6b65c75fb8a06a906c2eab058ae27799880da8c01bfe50092cafd201be0148",
+      "size": 2179,
+      "base64": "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",
+      "reference": {
+        "digest": "sha256:30e20a74fb104f6031e9c708d1f3b10d6f62c5135466dac7a37c8edc65c0cf3f",
+        "diffId": "sha256:cf6b65c75fb8a06a906c2eab058ae27799880da8c01bfe50092cafd201be0148",
+        "uncompressedSize": 8192,
+        "entries": [
+          {
+            "name": "usr/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "usr/local/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "usr/local/bin/",
+            "type": "directory",
+            "mode": 493,
+            "size": 0,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 0
+          },
+          {
+            "name": "usr/local/bin/docker-entrypoint.sh",
+            "type": "file",
+            "mode": 493,
+            "size": 5075,
+            "uid": 0,
+            "gid": 0,
+            "contentLength": 5075
+          }
+        ]
+      }
+    }
+  ]
+}
