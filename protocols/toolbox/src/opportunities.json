@@ -777,13 +777,13 @@
       "capabilities": "Parses ftyp, moov, traf, trun, sidx boxes and decodes DRM pssh boxes (SystemID, KIDs, Widevine/PlayReady protobuf/XML).",
       "gap": "Bento4 mp4dump is CLI-only; debugging DRM KID mismatches online is hard.",
       "audience": "Video Streaming & OTT Engineers",
-      "stack": "TypeScript Streaming Box Parser",
+      "stack": "Pure TypeScript (Zero Upload)",
       "complexity": 3,
       "demand": 4,
       "reach": 4,
       "score": 76.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "available"
     },
     {
       "id": "OP-47",

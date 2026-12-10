@@ -42,6 +42,7 @@ import { inspectHl7 } from "../src/engines/hl7";
 import { inspectModbus } from "../src/engines/modbus";
 import { inspectExecutable } from "../src/engines/executable";
 import { inspectC2pa } from "../src/engines/c2pa";
+import { inspectIsoBmff } from "../src/engines/isobmff";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -3659,5 +3660,55 @@ describe("the manifests of C2PA", () => {
 
   it("refuses a file that carries no manifest", async () => {
     expect(() => inspectC2pa({ mode: "auto", file: "aGVsbG8gd29ybGQ=" })).toThrow(/no manifest of C2PA/);
+  });
+});
+
+describe("the files of ISO base media", () => {
+  const load = async (name: string): Promise<string> =>
+    (await readFile(fixture(`isobmff/${name}`))).toString("base64");
+
+  it("reads a segment of DASH like the reference implementation", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("isobmff/fixtures.json"), "utf8")) as {
+      fixtures: Array<{
+        name: string;
+        file: string;
+        reference: { brands: string[]; tracks: Array<{ id: number; type: string; codec: string; timescale: number }> };
+      }>;
+    };
+    const entry = fixtures.fixtures.find((file) => file.name === "dash-init");
+    const reference = entry?.reference;
+    const result = inspectIsoBmff({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.brands).toBe(reference?.brands[0]);
+    expect(result.summary.compatibleBrands).toBe(reference?.brands.slice(1).join(", "));
+    expect(result.summary.tracks).toBe(reference?.tracks.length);
+    expect(result.summary.c2pa).toBe(true);
+    const data = result.data as { tracks: Array<{ id: number; handler: string; codec: string; timescale: number; width: number }> };
+    expect(data.tracks[0]?.id).toBe(reference?.tracks[0]?.id);
+    expect(data.tracks[0]?.handler).toBe("vide");
+    expect(data.tracks[0]?.codec).toBe(reference?.tracks[0]?.codec.slice(0, 4));
+    expect(data.tracks[0]?.timescale).toBe(reference?.tracks[0]?.timescale);
+    expect(data.tracks[0]?.width).toBe(1920);
+  });
+
+  it("reads a file whose movie holds a thousand movies inside", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("isobmff/fixtures.json"), "utf8")) as {
+      fixtures: Array<{ name: string; file: string }>;
+    };
+    const entry = fixtures.fixtures.find((file) => file.name === "nested-moov");
+    const result = inspectIsoBmff({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.brands).toBe("mp42");
+    const data = result.data as { tree: Array<{ type: string; children: unknown[] }> };
+    // The tree goes down a thousand levels, and the parser survives.
+    let node = data.tree[1];
+    let depth = 0;
+    while (node?.children?.length) {
+      node = node.children[0] as { type: string; children: unknown[] };
+      depth += 1;
+    }
+    expect(depth).toBeGreaterThan(900);
+  });
+
+  it("refuses a file that is not a box of ISO base media", async () => {
+    expect(() => inspectIsoBmff({ mode: "auto", file: "aGVsbG8gd29ybGQ=" })).toThrow(/box/);
   });
 });

@@ -1149,6 +1149,26 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "isobmff",
+    opportunity: "OP-46",
+    label: "ISOBMFF / MP4 / CMAF box tree & track inspector",
+    shortLabel: "MP4 boxes",
+    description: "Reads the tree of the boxes of a file of MP4, of CMAF, or of a segment of DASH: the brands of the file, the tracks with their codecs and their durations, the fragments with their sequence numbers, the header of the protection of the system, and the box that carries a manifest of C2PA. The file is read in the browser and never uploaded.",
+    spec: { label: "The format of ISO base media", url: "https://www.iso.org/standard/83102.html" },
+    fields: [
+      {
+        name: "file",
+        label: "File or segment",
+        kind: "file",
+        hint: "Select a file of MP4, of CMAF, or a segment of DASH, or paste it as hexadecimal or as Base64. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/isobmff");
+      return engine.inspectIsoBmff({ mode: "auto", file: values.file });
+    }
+  },
+  {
     id: "cache-cookie",
     opportunity: "OP-69",
     label: "HTTP cache & cookie checker",

@@ -1,0 +1,35 @@
+{
+  "fixtures": [
+    {
+      "name": "dash-init",
+      "file": "dashinit.mp4",
+      "note": "an initialisation segment of DASH that carries a manifest of C2PA",
+      "reference": {
+        "brands": [
+          "iso6",
+          "iso6",
+          "dash"
+        ],
+        "isFragmented": true,
+        "tracks": [
+          {
+            "id": 1,
+            "type": "video",
+            "codec": "avc1.640028",
+            "duration": 0,
+            "timescale": 15360,
+            "nbSamples": 0
+          }
+        ]
+      },
+      "referenceError": null
+    },
+    {
+      "name": "nested-moov",
+      "file": "nested_moov_1000.mp4",
+      "note": "a file whose movie holds a thousand movies inside",
+      "reference": null,
+      "referenceError": "Cannot read properties of undefined (reading 'duration')"
+    }
+  ]
+}
