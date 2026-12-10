@@ -658,13 +658,13 @@
       "capabilities": "Validates BootNotification, Authorize, StartTransaction, MeterValues against official OCPP schemas & state rules.",
       "gap": "Testing charger firmware requires spinning up heavy SteVe/CitrineOS servers.",
       "audience": "EV Charging & Energy Tech Devs",
-      "stack": "TypeScript + JSON Schema",
+      "stack": "TypeScript + JSON Schema (typed-ocpp)",
       "complexity": 3,
       "demand": 4,
       "reach": 4,
       "score": 76.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "available"
     },
     {
       "id": "OP-40",

@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 36 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 38 task-specific tools:
+The workspace currently covers 37 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 39 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ The workspace currently covers 36 opportunities from `Online_Protocol_Tool_Oppor
 | OP-59 | OCI manifest, config & layer inspector | Reads the index of an image with its platforms and its attestations, the manifest with the configuration and the layers, the configuration with the ports, the environment, and the history of the build, and the archives of the layers with their files, their permissions, and the whiteout files. |
 | OP-09 | C2PA manifest & JUMBF tree viewer | Reads the manifest of C2PA of an image or of a video: the tree of the boxes of JUMBF, the active manifest, the ingredients, the assertions, the claim, the signature of COSE with the chain of the certificates, and the hash of the content that the manifest declares. |
 | OP-46 | ISOBMFF / MP4 / CMAF box tree & track inspector | Reads the tree of the boxes of a file of MP4, of CMAF, or of a segment of DASH: the brands of the file, the tracks with their codecs and their durations, the fragments with their sequence numbers, the header of the protection of the system, and the box that carries a manifest of C2PA. |
+| OP-39 | OCPP 1.6J & 2.0.1 message inspector | Decodes the frames of the Open Charge Point Protocol, checks the payload of every message against the schema of the version with the reference implementation, decodes the measures with their multiplier, explains the error of the protocol, and follows the order of the messages of a session. |
 | OP-47 | ELF, PE & Mach-O executable header inspector | Reads the headers of a program of Linux, of Windows, or of macOS: the architecture, the sections, the segments, the libraries that it links to, the imports and the exports, the entry point, the build identifier, the symbols, and the signature. |
 | OP-41 | SIP ladder diagram & response code debugger | Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, verifies the digest authentication, and parses the session descriptions and the packets of RTP and of RTCP. |
 | OP-28 | BLE advertising payload, GATT & HCI snoop viewer | Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format `btsnoop`, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute. |

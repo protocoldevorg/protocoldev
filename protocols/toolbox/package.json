@@ -42,6 +42,7 @@
     "reflect-metadata": "^0.2.2",
     "regexp-ast-analysis": "^0.7.1",
     "set-cookie-parser": "^4.0.0",
+    "typed-ocpp": "^1.6.2",
     "xml-crypto": "^6.4.0"
   },
   "devDependencies": {

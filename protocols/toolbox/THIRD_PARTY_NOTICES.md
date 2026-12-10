@@ -44,6 +44,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `pe-library` | MIT | The independent reader of the headers of the files of PE that checks the fixtures of the inspector of the executables. |
 | `@contentauth/c2pa-wasm` | MIT | The WebAssembly build of the reference implementation of C2PA, which reads the fixtures of the inspector of the manifests a second time. |
 | `mp4box` | BSD-3-Clause | The independent parser of the format of ISO base media that checks the fixtures of the inspector of the files of MP4. |
+| `typed-ocpp` | MIT | The reference implementation of the Open Charge Point Protocol, whose schemas of the versions 1.6J and 2.0.1 check the payload of every message that the inspector of the protocol reads. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -175,3 +176,13 @@ whose movie holds a thousand movies inside, which is the worst case that a
 parser of boxes meets. Every file was read a second time by the package
 `mp4box` (BSD-3-Clause, <https://github.com/goldberdy/mp4box>). The generator
 script is stored next to the fixtures as `test/fixtures/isobmff/gen_isobmff.mjs`.
+
+The fixtures of the inspector of the messages of the Open Charge Point Protocol
+under `test/fixtures/ocpp/` hold the messages that the reference
+implementation uses in its own suite of tests, which the script
+`test/fixtures/ocpp/gen_ocpp.mjs` takes out of the files of that suite with
+the parser of TypeScript. The suite is under the MIT license
+(<https://github.com/jacoscaz/typed-ocpp>). The session of charging that
+comes with the fixtures is built from the schemas of the protocol and is then
+checked by the same reference implementation, so that every message of the
+session is one that a charge point may send.

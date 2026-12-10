@@ -26,6 +26,10 @@ const parquetFixture = (name) => resolve(fileURLToPath(new URL("../", import.met
 const executableFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/executable/${name}`);
 const c2paFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/c2pa/${name}`);
 const isobmffFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/isobmff/${name}`);
+const ocppSession = async () => {
+  const fixtures = JSON.parse(await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ocpp/fixtures.json"), "utf8"));
+  return fixtures.session.map((entry) => entry.frame).join("\n");
+};
 const a2aFixtures = JSON.parse(
   await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/a2a/fixtures.json"), "utf8")
 );
@@ -633,10 +637,29 @@ try {
   assert.match(isobmffResult ?? "", /"codec": "avc1"/u);
   assert.match(isobmffResult ?? "", /"c2pa": true/u);
 
+  console.log("Checking the inspector of the messages of OCPP…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ocpp");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const ocppMessage = await page.locator("pre.pd-json").textContent();
+  assert.match(ocppMessage ?? "", /"action": "BootNotification"/u);
+  assert.match(ocppMessage ?? "", /follows the schema/u);
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("session");
+  await page.locator("section[aria-labelledby='input-title'] select").nth(1).selectOption("1.6");
+  await page
+    .locator("section[aria-labelledby='input-title'] textarea")
+    .first()
+    .fill(await ocppSession());
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const ocppTrace = await page.locator("pre.pd-json").textContent();
+  assert.match(ocppTrace ?? "", /"messages": 12/u);
+  assert.match(ocppTrace ?? "", /follows the order of the protocol/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, the inspector of the executables with a program of ELF, a program of PE, and a program of Mach-O, the inspector of the manifests of C2PA with the verification of the hash of the content, the inspector of the files of ISO base media with the brands and the tracks of a segment of DASH, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, the inspector of the executables with a program of ELF, a program of PE, and a program of Mach-O, the inspector of the manifests of C2PA with the verification of the hash of the content, the inspector of the files of ISO base media with the brands and the tracks of a segment of DASH, the inspector of the messages of OCPP with a frame and a session of charging, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

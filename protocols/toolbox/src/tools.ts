@@ -852,6 +852,52 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "ocpp",
+    opportunity: "OP-39",
+    label: "OCPP 1.6J & 2.0.1 message inspector",
+    shortLabel: "OCPP messages",
+    description: "Decodes the frames of the Open Charge Point Protocol, in the versions 1.6J and 2.0.1, checks the payload of every message against the schema of the version, decodes the measures with their multiplier, explains the error of the protocol, and follows the order of the messages of a session. The frames stay in the browser.",
+    spec: { label: "Open Charge Point Protocol", url: "https://openchargealliance.org/protocols/ocpp-16/" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "message",
+        options: [
+          { value: "message", label: "Message: read one frame of the protocol" },
+          { value: "session", label: "Session: follow the order of the messages" }
+        ]
+      },
+      {
+        name: "version",
+        label: "Version",
+        kind: "select",
+        defaultValue: "1.6",
+        options: [
+          { value: "1.6", label: "OCPP 1.6J" },
+          { value: "2.0.1", label: "OCPP 2.0.1" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Frames",
+        kind: "textarea",
+        rows: 8,
+        defaultValue: "AFRbMiwidGVzdCIsIkJvb3ROb3RpZmljYXRpb24iLHsiY2hhcmdlUG9pbnRNb2RlbCI6InRlc3QiLCJjaGFyZ2VQb2ludFZlbmRvciI6InRlc3QifV0=",
+        hint: "The frames of the protocol, one per line: as hexadecimal, as Base64, or as the JSON of a message. A frame of the wire holds two bytes of length, then the JSON of the message."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/ocpp");
+      return engine.inspectOcpp({
+        mode: values.mode === "session" ? "session" : "message",
+        version: values.version === "2.0.1" ? "2.0.1" : "1.6",
+        payload: values.payload
+      });
+    }
+  },
+  {
     id: "modbus",
     opportunity: "OP-37",
     label: "Modbus frame builder, checksum & float order viewer",
