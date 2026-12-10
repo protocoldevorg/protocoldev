@@ -33,6 +33,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `@tomkp/ber-tlv` | MIT | BER-TLV length decoding of the chip card data objects. |
 | `@a2a-js/sdk` | Apache-2.0 | Canonicalization of the Agent Card, verification of its signature, and the enumeration of the task states. |
 | `oauth4webapi` | MIT | The DPoP proofs and the code challenges of PKCE of the credential issuer and wallet simulator. |
+| `ble-central-advertisements` | Apache-2.0 | The independent parser of the advertising data that checks the fixtures of the Bluetooth Low Energy inspector. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -59,3 +60,18 @@ The chip card fixtures under `test/fixtures/emv/` were built with the `emv` pack
 The Agent Card fixtures under `test/fixtures/a2a/` were signed with the `@a2a-js/sdk` package (Apache-2.0), the reference JavaScript SDK of the protocol, which applies the JCS canonicalization of the specification. The generator script is stored next to the fixtures as `test/fixtures/a2a/gen_a2a.cjs`.
 
 The OpenID4VCI and OpenID4VP fixtures under `test/fixtures/vc/` hold a DPoP proof that the `oauth4webapi` package (MIT) signed and an SD-JWT that the simulator built. The presentation of the fixture was checked with the `SdJwtParser` of the `@openeudi/openid4vp` package (Apache-2.0); the Apache License 2.0 text covering that project is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). The generator script is stored next to the fixtures as `test/fixtures/vc/gen_vc.mjs`.
+
+The Bluetooth Low Energy inspector uses the assigned numbers of the Bluetooth
+SIG, which the script `test/fixtures/ble/gen_assigned_numbers.mjs` takes from
+the public documents of the Bluetooth SIG and from the database of the assigned
+numbers of Nordic Semiconductor (BSD-3-Clause,
+<https://github.com/nordicsemi/bluetooth-numbers-database>).
+
+The fixture of the inspector under `test/fixtures/ble/` holds a capture in the
+format `btsnoop` that comes from the project `btsnoop-decoder` (MIT,
+<https://github.com/bertrandmartel/btsnoop-decoder>), and a trace of the
+protocol of the attribute that the server of the attributes of BTstack
+(BSD-3-Clause, <https://github.com/bluekitchen/btstack>) answered. The
+generator of the fixture is stored next to the capture as
+`test/fixtures/ble/gen_ble.mjs`, and the program that asks BTstack as
+`test/fixtures/ble/gen_gatt.c`.

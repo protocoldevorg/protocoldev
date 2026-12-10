@@ -325,6 +325,38 @@ try {
   assert.match(vcPresentationResult ?? "", /"presentationValid": true/u);
   assert.match(vcPresentationResult ?? "", /"selectiveDisclosure": true/u);
 
+  console.log("Checking the Bluetooth Low Energy inspector…");
+  const bleFixtures = JSON.parse(
+    await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ble/fixtures.json"), "utf8")
+  );
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ble");
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("advertising");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill("0201060aff0d0007065009040b00");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const bleAdvertisingResult = await page.locator("pre.pd-json").textContent();
+  assert.match(bleAdvertisingResult ?? "", /"structures": 2/u);
+  assert.match(bleAdvertisingResult ?? "", /Texas Instruments Inc\./u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("hci");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(bleFixtures.capture);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const bleHciResult = await page.locator("pre.pd-json").textContent();
+  assert.match(bleHciResult ?? "", /"packets": 69/u);
+  assert.match(bleHciResult ?? "", /"advertisements": 59/u);
+  assert.match(bleHciResult ?? "", /LE Advertising Report/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("gatt");
+  await page.locator("section[aria-labelledby='input-title'] textarea").last().fill(
+    bleFixtures.gatt.trace.flatMap((entry) => [entry.request, entry.response]).join(" ")
+  );
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const bleGattResult = await page.locator("pre.pd-json").textContent();
+  assert.match(bleGattResult ?? "", /"services": 3/u);
+  assert.match(bleGattResult ?? "", /Heart Rate Measurement/u);
+
   console.log("Checking the passkey ceremony workbench…");
   const devtools = await page.context().newCDPSession(page);
   await devtools.send("WebAuthn.enable");
@@ -396,7 +428,7 @@ try {
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

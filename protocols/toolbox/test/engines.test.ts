@@ -34,6 +34,7 @@ import { inspectEmv } from "../src/engines/emv";
 import { describeErrorCode, describeTaskState, inspectA2A, taskStateNumber } from "../src/engines/a2a";
 import { inspectWebAuthn } from "../src/engines/webauthn";
 import { inspectVc } from "../src/engines/vc";
+import { inspectBle } from "../src/engines/ble";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -2385,5 +2386,173 @@ describe("OpenID4VCI and OpenID4VP simulator", () => {
       disclosure: ""
     });
     expect(result.findings.some((item) => item.title.includes("The transaction code holds an invalid length"))).toBe(true);
+  });
+});
+
+describe("Bluetooth Low Energy", () => {
+  it("decodes the structures of the advertising data", async () => {
+    const result = await inspectBle({ mode: "advertising", payload: "0201060aff0d0007065009040b00" });
+    const data = result.data as {
+      structures: Array<{ type: number; typeName: string; detail?: Record<string, unknown> }>;
+      flags: string[];
+      manufacturerData: Array<{ companyId: number; company?: string; data: string }>;
+    };
+    expect(data.structures.map((structure) => structure.type)).toEqual([0x01, 0xff]);
+    expect(data.structures[0].typeName).toBe("Flags");
+    expect(data.structures[1].typeName).toBe("Manufacturer Specific Data");
+    expect(data.flags).toContain("LE General Discoverable Mode");
+    expect(data.flags).toContain("BR/EDR Not Supported");
+    expect(data.manufacturerData[0].companyId).toBe(0x000d);
+    expect(data.manufacturerData[0].company).toBe("Texas Instruments Inc.");
+    expect(data.manufacturerData[0].data).toBe("07065009040b00");
+  });
+
+  it("decodes the name, the power, and the services of an advertising payload", async () => {
+    const result = await inspectBle({ mode: "advertising", payload: "0d09426565576920424244313030020a0003030f18" });
+    const data = result.data as { names: string[]; txPower?: number; services: Array<{ uuid: string; name?: string }> };
+    expect(data.names).toEqual(["BeeWi BBD100"]);
+    expect(data.txPower).toBe(0);
+    expect(data.services.map((service) => service.uuid)).toEqual(["0000180F-0000-1000-8000-00805F9B34FB"]);
+    expect(data.services[0].name).toBe("Battery Service");
+  });
+
+  it("reports a structure that runs past the end of the payload", async () => {
+    const result = await inspectBle({ mode: "advertising", payload: "0aff0d0007" });
+    expect(result.findings.some((item) => item.severity === "error")).toBe(true);
+  });
+
+  it("reads the capture in the format btsnoop", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("ble/fixtures.json"), "utf8")) as {
+      capture: string;
+      expectations: { records: number; datalink: number; advertisements: number; firstRecord: { originalLength: number; includedLength: number; flags: number; drops: number } };
+    };
+    const result = await inspectBle({ mode: "hci", payload: fixtures.capture });
+    expect(result.summary.packets).toBe(fixtures.expectations.records);
+    expect(result.summary.advertisements).toBe(fixtures.expectations.advertisements);
+    expect(result.findings.some((item) => item.severity === "error")).toBe(false);
+    const packets = result.data as Array<{
+      kind: string;
+      name?: string;
+      eventName?: string;
+      subeventName?: string;
+      address?: string;
+      addressType?: string;
+      rssi?: number;
+      advertising?: { names: string[] };
+      data?: { reports?: unknown[]; timestamp?: string };
+    }>;
+    const commands = packets.filter((packet) => packet.kind === "command");
+    expect(commands.length).toBeGreaterThan(10);
+    expect(commands[0].name).toBe("LE Set Scan Parameters");
+    const reports = packets.filter((packet) => packet.subeventName === "LE Advertising Report");
+    expect(reports.length).toBeGreaterThan(20);
+    const counted = reports.reduce((total, packet) => total + ((packet.data as { reports?: unknown[] })?.reports?.length ?? 0), 0);
+    expect(counted).toBe(fixtures.expectations.advertisements);
+    expect(reports[0].addressType).toBe("public");
+    expect(reports[0].address).toBe("5C:31:3E:4C:7A:A4");
+    expect(reports[0].rssi).toBe(-55);
+  });
+
+  it("matches the reference parser of the advertising data of the capture", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("ble/fixtures.json"), "utf8")) as {
+      advertisements: Array<{
+        payload: string;
+        reference: {
+          types: number[];
+          flags?: number;
+          completeLocalName?: string;
+          shortenedLocalName?: string;
+          txPowerLevel?: number;
+          manufacturerId?: number;
+          manufacturerData?: string;
+          completeListOfServiceUuids16Bit?: string[];
+        };
+      }>;
+    };
+    expect(fixtures.advertisements.length).toBeGreaterThan(20);
+    for (const advertisement of fixtures.advertisements) {
+      const result = await inspectBle({ mode: "advertising", payload: advertisement.payload });
+      const data = result.data as {
+        structures: Array<{ type: number }>;
+        flags?: string[];
+        names: string[];
+        txPower?: number;
+        manufacturerData: Array<{ companyId: number; data: string }>;
+        services: Array<{ uuid: string }>;
+      };
+      expect([...data.structures.map((structure) => structure.type)].sort((left, right) => left - right), advertisement.payload).toEqual(
+        [...advertisement.reference.types].sort((left, right) => left - right)
+      );
+      if (advertisement.reference.completeLocalName !== undefined) {
+        expect(data.names, advertisement.payload).toContain(advertisement.reference.completeLocalName);
+      }
+      if (advertisement.reference.shortenedLocalName !== undefined) {
+        expect(data.names, advertisement.payload).toContain(advertisement.reference.shortenedLocalName);
+      }
+      if (advertisement.reference.txPowerLevel !== undefined) {
+        expect(data.txPower, advertisement.payload).toBe(advertisement.reference.txPowerLevel);
+      }
+      if (advertisement.reference.manufacturerId !== undefined) {
+        expect(data.manufacturerData[0]?.companyId, advertisement.payload).toBe(advertisement.reference.manufacturerId);
+        expect(data.manufacturerData[0]?.data, advertisement.payload).toBe(advertisement.reference.manufacturerData);
+      }
+      if (advertisement.reference.completeListOfServiceUuids16Bit !== undefined) {
+        const expected = advertisement.reference.completeListOfServiceUuids16Bit.map((uuid) =>
+          `0000${uuid}-0000-1000-8000-00805F9B34FB`
+        );
+        expect(data.services.map((service) => service.uuid), advertisement.payload).toEqual(expected);
+      }
+    }
+  });
+
+  it("rebuilds the services and the characteristics of a peripheral", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("ble/fixtures.json"), "utf8")) as {
+      gatt: { trace: Array<{ request: string; response: string }> };
+    };
+    const pdus = fixtures.gatt.trace.flatMap((entry) => [entry.request, entry.response]);
+    const result = await inspectBle({ mode: "gatt", payload: JSON.stringify(pdus) });
+    const data = result.data as {
+      mtu: number;
+      services: Array<{
+        uuid: string;
+        name?: string;
+        characteristics: Array<{ uuid: string; name?: string; properties: string[]; valueHandle: number }>;
+      }>;
+    };
+    expect(data.mtu).toBe(23);
+    expect(data.services.map((service) => service.uuid)).toEqual([
+      "00001800-0000-1000-8000-00805F9B34FB",
+      "0000180D-0000-1000-8000-00805F9B34FB",
+      "0000180F-0000-1000-8000-00805F9B34FB"
+    ]);
+    expect(data.services[0].name).toBe("Generic Access");
+    expect(data.services[0].characteristics.map((characteristic) => characteristic.name)).toEqual([
+      "Device Name",
+      "Appearance"
+    ]);
+    const heartRate = data.services[1];
+    expect(heartRate.name).toBe("Heart Rate");
+    expect(heartRate.characteristics.map((characteristic) => characteristic.uuid)).toEqual([
+      "00002A37-0000-1000-8000-00805F9B34FB",
+      "00002A38-0000-1000-8000-00805F9B34FB"
+    ]);
+    expect(heartRate.characteristics[0].name).toBe("Heart Rate Measurement");
+    expect(heartRate.characteristics[0].properties).toEqual(["Notify"]);
+    expect(heartRate.characteristics[0].valueHandle).toBe(8);
+    expect(data.services[2].name).toBe("Battery Service");
+    expect(data.services[2].characteristics[0].properties).toEqual(["Read", "Notify"]);
+    expect(result.findings.some((item) => item.title.includes("The server answered with the error"))).toBe(true);
+  });
+
+  it("reports the commands and the events of a packet of the host controller interface", async () => {
+    const result = await inspectBle({ mode: "hci", payload: "040e04000b2000" });
+    const packets = result.data as Array<{ eventName?: string; status?: number; statusName?: string; name?: string }>;
+    expect(packets[0].eventName).toBe("Command Status");
+    expect(packets[0].statusName).toBe("Success");
+    expect(packets[0].name).toBe("LE Set Scan Parameters");
+  });
+
+  it("refuses a payload that is neither a packet nor a log", async () => {
+    expect(() => inspectBle({ mode: "hci", payload: "aabbcc" })).toThrow(/btsnoop/);
   });
 });

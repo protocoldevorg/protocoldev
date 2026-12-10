@@ -689,6 +689,53 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "ble",
+    opportunity: "OP-28",
+    label: "BLE advertising payload, GATT & HCI snoop viewer",
+    shortLabel: "BLE",
+    description: "Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format btsnoop, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute.",
+    spec: { label: "Bluetooth Core Specification 5.4", url: "https://www.bluetooth.com/specifications/specs/core-specification-5-4/" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "advertising",
+        options: [
+          { value: "advertising", label: "Advertising: the structures of the payload of a broadcaster" },
+          { value: "hci", label: "HCI: a packet of the controller or a log in the format btsnoop" },
+          { value: "gatt", label: "GATT: a trace of the protocol of the attribute" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Payload",
+        kind: "textarea",
+        rows: 8,
+        defaultValue: "0201060aff0d0007065009040b00",
+        placeholder: "0201060aff0d0007065009040b00",
+        hint: "The payload as hexadecimal or as Base64. The HCI mode also accepts a log in the format btsnoop, and the GATT mode a list of the PDUs separated by spaces or a JSON array."
+      },
+      {
+        name: "trace",
+        label: "Trace of the protocol of the attribute",
+        kind: "textarea",
+        rows: 8,
+        placeholder: "02b900 031700 100100ffff0028 110601000500001806000b000d180c000f000f18",
+        hint: "The PDUs of the protocol of the attribute, one after the other. The order of the trace rebuilds the services and the characteristics of the peripheral.",
+        visibleWhen: { field: "mode", equals: ["gatt"] }
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/ble");
+      const mode = values.mode as "advertising" | "hci" | "gatt";
+      return engine.inspectBle({
+        mode,
+        payload: mode === "gatt" ? values.trace || values.payload : values.payload
+      });
+    }
+  },
+  {
     id: "emv",
     opportunity: "OP-35",
     label: "EMV chip card BER-TLV & APDU decoder",
