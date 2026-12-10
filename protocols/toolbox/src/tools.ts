@@ -816,6 +816,42 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "terraform",
+    opportunity: "OP-60",
+    label: "Terraform plan summarizer & secret redactor",
+    shortLabel: "Terraform",
+    description: "Summarizes what a plan changes, with the counts of the command line of Terraform, names the attributes that Terraform marked as sensitive, points at the values that look like a secret and that travel in clear text, and builds a copy of the plan or of the state that may be shared.",
+    spec: { label: "Terraform JSON output format", url: "https://developer.hashicorp.com/terraform/internals/json-format" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "plan",
+        options: [
+          { value: "plan", label: "Plan: what the plan changes, and the secrets that it holds" },
+          { value: "state", label: "State: the resources of the state, and the secrets that it holds" },
+          { value: "redact", label: "Redact: the copy of the document that may be shared" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Payload",
+        kind: "textarea",
+        rows: 14,
+        defaultValue: "{\n  \"format_version\": \"1.2\",\n  \"terraform_version\": \"1.9.8\",\n  \"variables\": {},\n  \"resource_changes\": []\n}",
+        hint: "The output of terraform show -json, either of a plan or of a state."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/terraform");
+      return engine.inspectTerraform({
+        mode: values.mode as "plan" | "state" | "redact",
+        payload: values.payload
+      });
+    }
+  },
+  {
     id: "oci",
     opportunity: "OP-59",
     label: "OCI manifest, config & layer inspector",
