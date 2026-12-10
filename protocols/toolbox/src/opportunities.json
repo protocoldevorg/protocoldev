@@ -147,13 +147,13 @@
       "capabilities": "Extracts JUMBF boxes, active/ingredient manifests, X.509 cert chains, and cryptographic asset hashes locally in browser.",
       "gap": "Official verify tool uploads media or lacks deep JUMBF box inspection.",
       "audience": "Media, AI Platforms, Journalists",
-      "stack": "Rust c2pa-rs compiled to Wasm",
+      "stack": "Pure TypeScript (Zero Upload)",
       "complexity": 4,
       "demand": 5,
       "reach": 4,
       "score": 81.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "available"
     },
     {
       "id": "OP-10",

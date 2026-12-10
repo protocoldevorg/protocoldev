@@ -45,6 +45,7 @@
     "xml-crypto": "^6.4.0"
   },
   "devDependencies": {
+    "@contentauth/c2pa-wasm": "^0.15.3",
     "@openeudi/openid4vp": "^0.21.1",
     "@types/luxon": "^3.7.6",
     "@types/react": "^19.1.6",

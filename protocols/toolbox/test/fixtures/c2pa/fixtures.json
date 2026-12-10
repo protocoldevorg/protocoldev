@@ -1,0 +1,60 @@
+{
+  "fixtures": [
+    {
+      "name": "C.jpg",
+      "file": "C.jpg",
+      "note": "an image with an active manifest",
+      "reference": {
+        "activeLabel": "contentauth:urn:uuid:b2b1f7fa-b119-4de1-9c0d-c97fbea3f2c3",
+        "claimGenerator": "make_test_images/0.33.1 c2pa-rs/0.33.1",
+        "assertions": [
+          "stds.schema-org.CreativeWork",
+          "c2pa.actions.v2"
+        ],
+        "algorithm": "Ps256",
+        "signer": "C2PA Signer",
+        "issuer": "C2PA Test Signing Cert",
+        "signingTime": "2024-08-06T21:53:37+00:00",
+        "validationStatus": [
+          "signingCredential.untrusted"
+        ],
+        "assetDigest": "81664d10e30740d8942df03fb4ee470f66b03b060c037b677d43c0a48afd72c9",
+        "exclusion": {
+          "start": 20,
+          "length": 45884
+        }
+      }
+    },
+    {
+      "name": "CA.jpg",
+      "file": "CA.jpg",
+      "note": "an image with a manifest and an ingredient",
+      "reference": {
+        "activeLabel": "contentauth:urn:uuid:c2677d4b-0a93-4444-876f-ed2f2d40b8cf",
+        "claimGenerator": "make_test_images/0.33.1 c2pa-rs/0.33.1",
+        "assertions": [
+          "stds.schema-org.CreativeWork",
+          "c2pa.actions.v2"
+        ],
+        "algorithm": "Ps256",
+        "signer": "C2PA Signer",
+        "issuer": "C2PA Test Signing Cert",
+        "signingTime": "2024-08-06T21:53:37+00:00",
+        "validationStatus": [
+          "signingCredential.untrusted"
+        ],
+        "assetDigest": "4d9d34b34952a43e2e392b194705c6bebe5d6833847ae677efcbc6e5a1219a2a",
+        "exclusion": {
+          "start": 20,
+          "length": 64012
+        }
+      }
+    },
+    {
+      "name": "manifest-store",
+      "file": "manifest_data.c2pa",
+      "note": "the store of the manifests by itself",
+      "reference": {}
+    }
+  ]
+}

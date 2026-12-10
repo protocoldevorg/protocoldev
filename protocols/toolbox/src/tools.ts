@@ -1129,6 +1129,26 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "c2pa",
+    opportunity: "OP-09",
+    label: "C2PA manifest & JUMBF tree viewer",
+    shortLabel: "C2PA",
+    description: "Reads the manifest of C2PA of an image or of a video: the tree of the boxes of JUMBF, the active manifest, the ingredients, the assertions, the claim, the signature of COSE with the chain of the certificates, and the hash of the content that the manifest declares. The file is read in the browser and never uploaded.",
+    spec: { label: "The specification of C2PA", url: "https://spec.c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html" },
+    fields: [
+      {
+        name: "file",
+        label: "Image, video, or manifest",
+        kind: "file",
+        hint: "Select a JPEG, a PNG, an MP4, or a store of the manifests of C2PA, or paste it as hexadecimal or as Base64. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/c2pa");
+      return engine.inspectC2pa({ mode: "auto", file: values.file });
+    }
+  },
+  {
     id: "cache-cookie",
     opportunity: "OP-69",
     label: "HTTP cache & cookie checker",
