@@ -39,6 +39,7 @@ import { inspectSip } from "../src/engines/sip";
 import { inspectOci } from "../src/engines/oci";
 import { inspectTerraform } from "../src/engines/terraform";
 import { inspectHl7 } from "../src/engines/hl7";
+import { inspectModbus } from "../src/engines/modbus";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -3271,5 +3272,188 @@ describe("HL7 v2 messages and documents of FHIR", () => {
 
   it("refuses a document of FHIR that is not JSON", async () => {
     expect(() => inspectHl7({ mode: "fhir", payload: "not json" })).toThrow(/not JSON/);
+  });
+});
+
+describe("Modbus frames", () => {
+  it("decodes a frame of the serial line with its data and its checksum", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      rtu: Array<{
+        name: string;
+        request: string;
+        response: string;
+        reference: { functionCode: number; expectedChecksum: number; responseChecksum: number };
+      }>;
+    };
+    const entry = fixtures.rtu.find((frame) => frame.name === "read-holding-registers");
+    const result = await inspectModbus({ mode: "frame", payload: `${entry?.request}\n${entry?.response}` });
+    expect(result.summary.transport).toBe("rtu");
+    expect(result.summary.functionCode).toBe(entry?.reference.functionCode);
+    expect(result.summary.functionName).toBe("Read Holding Registers");
+    expect(result.summary.checksumValid).toBe(true);
+    const data = result.data as {
+      frames: Array<{
+        checksum?: { valid: boolean; expected: string; announced: string };
+        data: { kind: string; fields: { registers?: number[] } };
+      }>;
+    };
+    const response = data.frames[1];
+    expect(response?.checksum?.valid).toBe(true);
+    expect(response?.checksum?.expected).toBe((entry?.reference.responseChecksum ?? 0).toString(16).padStart(4, "0"));
+    expect(response?.data.fields.registers).toEqual([0xa12b, 0xffff, 0xb21a]);
+  });
+
+  it("reports a frame whose checksum does not match", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      broken: Array<{ name: string; response: string }>;
+    };
+    const entry = fixtures.broken.find((frame) => frame.name === "bad-checksum");
+    const result = await inspectModbus({ mode: "frame", payload: entry?.response ?? "" });
+    expect(result.summary.checksumValid).toBe(false);
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("CRC-16"))).toBe(true);
+  });
+
+  it("explains the exception of a unit", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      broken: Array<{ name: string; response: string }>;
+    };
+    const entry = fixtures.broken.find((frame) => frame.name === "exception");
+    const result = await inspectModbus({ mode: "frame", payload: entry?.response ?? "" });
+    expect(result.summary.exception).toBe(4);
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("Slave Device Failure"))).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("the unit does not know"))).toBe(false);
+  });
+
+  it("compares a request with its answer", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      broken: Array<{ name: string; request: string; response: string }>;
+    };
+    const wrongUnit = fixtures.broken.find((frame) => frame.name === "wrong-unit");
+    const unitResult = await inspectModbus({ mode: "frame", payload: `${wrongUnit?.request}\n${wrongUnit?.response}` });
+    expect(unitResult.findings.some((item) => item.title.includes("does not carry the number of the unit"))).toBe(true);
+    const shortAnswer = fixtures.broken.find((frame) => frame.name === "short-answer");
+    const shortResult = await inspectModbus({ mode: "frame", payload: `${shortAnswer?.request}\n${shortAnswer?.response}` });
+    expect(shortResult.findings.some((item) => item.title.includes("fewer bytes than it announces"))).toBe(true);
+  });
+
+  it("reads a frame of TCP with its header", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      tcp: Array<{ name: string; frame: string }>;
+    };
+    const entry = fixtures.tcp.find((frame) => frame.name === "read-holding-registers");
+    const result = await inspectModbus({ mode: "frame", payload: entry?.frame ?? "" });
+    expect(result.summary.transport).toBe("tcp");
+    const data = result.data as { frames: Array<{ transactionId?: number; protocolId?: number; announcedLength?: number; unit?: number }> };
+    expect(data.frames[0]?.transactionId).toBe(1);
+    expect(data.frames[0]?.protocolId).toBe(0);
+    expect(data.frames[0]?.announcedLength).toBe(6);
+    expect(data.frames[0]?.unit).toBe(1);
+  });
+
+  it("reads a frame in ASCII and checks its checksum", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      ascii: Array<{ name: string; frame: string; published?: boolean }>;
+    };
+    const entry = fixtures.ascii.find((frame) => frame.published);
+    const result = await inspectModbus({ mode: "frame", payload: entry?.frame ?? "" });
+    expect(result.summary.transport).toBe("ascii");
+    expect(result.summary.functionCode).toBe(3);
+    expect(result.summary.checksumValid).toBe(true);
+  });
+
+  it("builds the same frame as the reference implementations", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      rtu: Array<{ name: string; request: string }>;
+      rtuReference: Array<{ name: string; frame: string }>;
+    };
+    const expected = fixtures.rtu.find((frame) => frame.name === "read-holding-registers")?.request;
+    const other = fixtures.rtuReference.find((frame) => frame.name === "read-holding-registers")?.frame;
+    // The two implementations built the same frame.
+    expect(expected).toBe(other);
+    const result = await inspectModbus({
+      mode: "build",
+      payload: "",
+      transport: "rtu",
+      unit: 1,
+      functionCode: 3,
+      address: 8,
+      quantity: 3
+    });
+    const data = result.data as { hex: string };
+    expect(data.hex).toBe(expected);
+  });
+
+  it("builds a frame of TCP and of ASCII", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      tcp: Array<{ name: string; frame: string }>;
+    };
+    const expected = fixtures.tcp.find((frame) => frame.name === "read-holding-registers")?.frame;
+    const result = await inspectModbus({
+      mode: "build",
+      payload: "",
+      transport: "tcp",
+      unit: 1,
+      functionCode: 3,
+      address: 8,
+      quantity: 3
+    });
+    const data = result.data as { hex: string };
+    // The frame of the reference holds the number of the transaction 1.
+    expect(data.hex).toBe(expected?.replace(/^0001/u, "0001"));
+    const ascii = await inspectModbus({
+      mode: "build",
+      payload: "",
+      transport: "ascii",
+      unit: 0x11,
+      functionCode: 3,
+      address: 0x006b,
+      quantity: 3
+    });
+    const asciiData = ascii.data as { hex: string };
+    expect(asciiData.hex).toBe(":1103006B00037E\r\n");
+  });
+
+  it("reads the registers of a float under the four orders of the bytes", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      floats: Array<{
+        name: string;
+        type: string;
+        order: string;
+        registers: string;
+        value: number;
+        alternatives: Array<{ order: string; value: number }>;
+      }>;
+    };
+    const entry = fixtures.floats.find((value) => value.name === "float32-abcd");
+    const result = await inspectModbus({
+      mode: "float",
+      payload: entry?.registers ?? "",
+      dataType: "float32",
+      order: "ABCD"
+    });
+    expect(result.summary.value).toBe(entry?.value);
+    const data = result.data as { readings: Array<{ order: string; value: number }> };
+    expect(data.readings).toHaveLength(4);
+    for (const alternative of entry?.alternatives ?? []) {
+      expect(data.readings.find((reading) => reading.order === alternative.order)?.value).toBe(alternative.value);
+    }
+  });
+
+  it("reads a float of 64 bits with the order of the words", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("modbus/fixtures.json"), "utf8")) as {
+      floats: Array<{ name: string; type: string; order: string; registers: string; value: number }>;
+    };
+    const entry = fixtures.floats.find((value) => value.name === "float64-ghefcdab");
+    const result = await inspectModbus({
+      mode: "float",
+      payload: entry?.registers ?? "",
+      dataType: "float64",
+      order: "GHEFCDAB"
+    });
+    expect(result.summary.value).toBe(entry?.value);
+  });
+
+  it("refuses a payload that is not hexadecimal", async () => {
+    expect(() => inspectModbus({ mode: "frame", payload: "zz" })).toThrow(/hexadecimal/);
   });
 });
