@@ -58,7 +58,7 @@
     "standard": "Protocol Toolbox",
     "summary": "Inspect protocol messages, schemas, certificates, policies, streams, and schedules with private client-side tools.",
     "area": "Developer tools",
-    "status": "In development",
+    "status": "Ready for release",
     "url": "https://tools.protocoldev.org/",
     "deployment": {
       "provider": "cloudflare",
