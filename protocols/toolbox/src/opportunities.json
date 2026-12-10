@@ -612,7 +612,8 @@
       "reach": 5,
       "score": 83.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "rejected",
+      "note": "No permissively licensed validator of XSD runs in a browser, the schemas of ISO 20022 are not redistributable, and the parsers of FIX that exist are proprietary. A validator of the FIX tag=Value messages alone would keep the promise of the row half."
     },
     {
       "id": "OP-37",
