@@ -1,0 +1,12 @@
+{
+  "messages": 9,
+  "validMessages": 7,
+  "brokenMessages": 2,
+  "sessionMessages": 12,
+  "actions": [
+    "BootNotification",
+    "GetConfiguration",
+    "GetLog",
+    "StopTransaction"
+  ]
+}

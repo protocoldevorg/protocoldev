@@ -1,0 +1,349 @@
+{
+  "messages": [
+    {
+      "name": "ocpp16-call-0",
+      "version": "1.6",
+      "source": "src/ocpp16/call.test.ts",
+      "action": "BootNotification",
+      "kind": "call",
+      "valid": true,
+      "errors": [],
+      "message": [
+        2,
+        "test",
+        "BootNotification",
+        {
+          "chargePointModel": "test",
+          "chargePointVendor": "test"
+        }
+      ],
+      "frame": "AFRbMiwidGVzdCIsIkJvb3ROb3RpZmljYXRpb24iLHsiY2hhcmdlUG9pbnRNb2RlbCI6InRlc3QiLCJjaGFyZ2VQb2ludFZlbmRvciI6InRlc3QifV0="
+    },
+    {
+      "name": "ocpp16-call-1",
+      "version": "1.6",
+      "source": "src/ocpp16/call.test.ts",
+      "action": "BootNotification",
+      "kind": "call",
+      "valid": true,
+      "errors": [],
+      "message": [
+        2,
+        "test",
+        "BootNotification",
+        {
+          "chargePointModel": "test",
+          "chargePointVendor": "55"
+        }
+      ],
+      "frame": "AFJbMiwidGVzdCIsIkJvb3ROb3RpZmljYXRpb24iLHsiY2hhcmdlUG9pbnRNb2RlbCI6InRlc3QiLCJjaGFyZ2VQb2ludFZlbmRvciI6IjU1In1d"
+    },
+    {
+      "name": "ocpp16-call-2",
+      "version": "1.6",
+      "source": "src/ocpp16/call.test.ts",
+      "action": "BootNotification",
+      "kind": "call",
+      "valid": false,
+      "errors": [
+        "Invalid OCPP call:  must have required property 'chargePointModel'"
+      ],
+      "message": [
+        2,
+        "test",
+        "BootNotification",
+        {
+          "chargePointVendor": "55"
+        }
+      ],
+      "frame": "ADhbMiwidGVzdCIsIkJvb3ROb3RpZmljYXRpb24iLHsiY2hhcmdlUG9pbnRWZW5kb3IiOiI1NSJ9XQ=="
+    },
+    {
+      "name": "ocpp16-call-3",
+      "version": "1.6",
+      "source": "src/ocpp16/call.test.ts",
+      "action": "StopTransaction",
+      "kind": "call",
+      "valid": true,
+      "errors": [],
+      "message": [
+        2,
+        "983728ed-5d83-467f-be81-81282b93e8b2",
+        "StopTransaction",
+        {
+          "idTag": "1347738830",
+          "meterStop": 9972365,
+          "reason": "EVDisconnected",
+          "timestamp": "2025-03-17T23:33:29.456Z",
+          "transactionData": [
+            {
+              "sampledValue": [
+                {
+                  "context": "Transaction.End",
+                  "format": "Raw",
+                  "location": "Body",
+                  "measurand": "Temperature",
+                  "unit": "Celsius",
+                  "value": "60"
+                }
+              ],
+              "timestamp": "2025-03-17T23:33:29.456Z"
+            }
+          ],
+          "transactionId": 1705987302
+        }
+      ],
+      "frame": "AYhbMiwiOTgzNzI4ZWQtNWQ4My00NjdmLWJlODEtODEyODJiOTNlOGIyIiwiU3RvcFRyYW5zYWN0aW9uIix7ImlkVGFnIjoiMTM0NzczODgzMCIsIm1ldGVyU3RvcCI6OTk3MjM2NSwicmVhc29uIjoiRVZEaXNjb25uZWN0ZWQiLCJ0aW1lc3RhbXAiOiIyMDI1LTAzLTE3VDIzOjMzOjI5LjQ1NloiLCJ0cmFuc2FjdGlvbkRhdGEiOlt7InNhbXBsZWRWYWx1ZSI6W3siY29udGV4dCI6IlRyYW5zYWN0aW9uLkVuZCIsImZvcm1hdCI6IlJhdyIsImxvY2F0aW9uIjoiQm9keSIsIm1lYXN1cmFuZCI6IlRlbXBlcmF0dXJlIiwidW5pdCI6IkNlbHNpdXMiLCJ2YWx1ZSI6IjYwIn1dLCJ0aW1lc3RhbXAiOiIyMDI1LTAzLTE3VDIzOjMzOjI5LjQ1NloifV0sInRyYW5zYWN0aW9uSWQiOjE3MDU5ODczMDJ9XQ=="
+    },
+    {
+      "name": "ocpp16-call-4",
+      "version": "1.6",
+      "source": "src/ocpp16/call.test.ts",
+      "action": "GetLog",
+      "kind": "call",
+      "valid": true,
+      "errors": [],
+      "message": [
+        2,
+        "983728ed-5d83-467f-be81-81282b93e8b2",
+        "GetLog",
+        {
+          "log": {
+            "remoteLocation": "remote"
+          },
+          "logType": "DiagnosticsLog",
+          "requestId": 0
+        }
+      ],
+      "frame": "AIBbMiwiOTgzNzI4ZWQtNWQ4My00NjdmLWJlODEtODEyODJiOTNlOGIyIiwiR2V0TG9nIix7ImxvZyI6eyJyZW1vdGVMb2NhdGlvbiI6InJlbW90ZSJ9LCJsb2dUeXBlIjoiRGlhZ25vc3RpY3NMb2ciLCJyZXF1ZXN0SWQiOjB9XQ=="
+    },
+    {
+      "name": "ocpp16-result-0",
+      "version": "1.6",
+      "source": "src/ocpp16/callresult.test.ts",
+      "action": "GetConfiguration",
+      "kind": "call",
+      "valid": true,
+      "errors": [],
+      "message": [
+        2,
+        "L1314XFhb1CLKvez",
+        "GetConfiguration",
+        {
+          "key": [
+            "MeterValuesSampledData"
+          ]
+        }
+      ],
+      "frame": "AExbMiwiTDEzMTRYRmhiMUNMS3ZleiIsIkdldENvbmZpZ3VyYXRpb24iLHsia2V5IjpbIk1ldGVyVmFsdWVzU2FtcGxlZERhdGEiXX1d"
+    },
+    {
+      "name": "ocpp20-call-0",
+      "version": "2.0.1",
+      "source": "src/ocpp20/call.test.ts",
+      "action": "BootNotification",
+      "kind": "call",
+      "valid": true,
+      "errors": [],
+      "message": [
+        2,
+        "test",
+        "BootNotification",
+        {
+          "chargingStation": {
+            "model": "test",
+            "vendorName": "test"
+          },
+          "reason": "PowerUp"
+        }
+      ],
+      "frame": "AGlbMiwidGVzdCIsIkJvb3ROb3RpZmljYXRpb24iLHsiY2hhcmdpbmdTdGF0aW9uIjp7Im1vZGVsIjoidGVzdCIsInZlbmRvck5hbWUiOiJ0ZXN0In0sInJlYXNvbiI6IlBvd2VyVXAifV0="
+    },
+    {
+      "name": "ocpp20-call-1",
+      "version": "2.0.1",
+      "source": "src/ocpp20/call.test.ts",
+      "action": "BootNotification",
+      "kind": "call",
+      "valid": true,
+      "errors": [],
+      "message": [
+        2,
+        "test",
+        "BootNotification",
+        {
+          "chargingStation": {
+            "model": "test",
+            "vendorName": "test"
+          },
+          "reason": "PowerUp"
+        }
+      ],
+      "frame": "AGlbMiwidGVzdCIsIkJvb3ROb3RpZmljYXRpb24iLHsiY2hhcmdpbmdTdGF0aW9uIjp7Im1vZGVsIjoidGVzdCIsInZlbmRvck5hbWUiOiJ0ZXN0In0sInJlYXNvbiI6IlBvd2VyVXAifV0="
+    },
+    {
+      "name": "ocpp20-call-2",
+      "version": "2.0.1",
+      "source": "src/ocpp20/call.test.ts",
+      "action": "BootNotification",
+      "kind": "call",
+      "valid": false,
+      "errors": [
+        "Invalid OCPP call: /chargingStation must have required property 'model'"
+      ],
+      "message": [
+        2,
+        "test",
+        "BootNotification",
+        {
+          "chargingStation": {
+            "vendorName": "test"
+          },
+          "reason": "PowerUp"
+        }
+      ],
+      "frame": "AFpbMiwidGVzdCIsIkJvb3ROb3RpZmljYXRpb24iLHsiY2hhcmdpbmdTdGF0aW9uIjp7InZlbmRvck5hbWUiOiJ0ZXN0In0sInJlYXNvbiI6IlBvd2VyVXAifV0="
+    }
+  ],
+  "session": [
+    {
+      "frame": "AFlbMiwic2Vzc2lvbi0xIiwiQm9vdE5vdGlmaWNhdGlvbiIseyJjaGFyZ2VQb2ludFZlbmRvciI6IkFDTUUiLCJjaGFyZ2VQb2ludE1vZGVsIjoiQUNNRSJ9XQ==",
+      "message": [
+        2,
+        "session-1",
+        "BootNotification",
+        {
+          "chargePointVendor": "ACME",
+          "chargePointModel": "ACME"
+        }
+      ]
+    },
+    {
+      "frame": "AF1bMywic2Vzc2lvbi0xIix7InN0YXR1cyI6IkFjY2VwdGVkIiwiY3VycmVudFRpbWUiOiIyMDI2LTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJpbnRlcnZhbCI6MzAwfV0=",
+      "message": [
+        3,
+        "session-1",
+        {
+          "status": "Accepted",
+          "currentTime": "2026-01-01T00:00:00.000Z",
+          "interval": 300
+        }
+      ]
+    },
+    {
+      "frame": "AB5bMiwic2Vzc2lvbi0yIiwiSGVhcnRiZWF0Iix7fV0=",
+      "message": [
+        2,
+        "session-2",
+        "Heartbeat",
+        {}
+      ]
+    },
+    {
+      "frame": "ADpbMywic2Vzc2lvbi0yIix7ImN1cnJlbnRUaW1lIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIn1d",
+      "message": [
+        3,
+        "session-2",
+        {
+          "currentTime": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "frame": "ADJbMiwic2Vzc2lvbi0zIiwiQXV0aG9yaXplIix7ImlkVGFnIjoiREUxMjM0NTY3OCJ9XQ==",
+      "message": [
+        2,
+        "session-3",
+        "Authorize",
+        {
+          "idTag": "DE12345678"
+        }
+      ]
+    },
+    {
+      "frame": "ADNbMywic2Vzc2lvbi0zIix7ImlkVGFnSW5mbyI6eyJzdGF0dXMiOiJBY2NlcHRlZCJ9fV0=",
+      "message": [
+        3,
+        "session-3",
+        {
+          "idTagInfo": {
+            "status": "Accepted"
+          }
+        }
+      ]
+    },
+    {
+      "frame": "AIJbMiwic2Vzc2lvbi00IiwiU3RhcnRUcmFuc2FjdGlvbiIseyJjb25uZWN0b3JJZCI6MSwiaWRUYWciOiJERTEyMzQ1Njc4IiwibWV0ZXJTdGFydCI6MTAwMCwidGltZXN0YW1wIjoiMjAyNi0wMS0wMVQwMDowMDowMC4wMDBaIn1d",
+      "message": [
+        2,
+        "session-4",
+        "StartTransaction",
+        {
+          "connectorId": 1,
+          "idTag": "DE12345678",
+          "meterStart": 1000,
+          "timestamp": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "frame": "AE5bMywic2Vzc2lvbi00Iix7ImlkVGFnSW5mbyI6eyJzdGF0dXMiOiJBY2NlcHRlZCJ9LCJ0cmFuc2FjdGlvbklkIjoxNzA1OTg3MzAyfV0=",
+      "message": [
+        3,
+        "session-4",
+        {
+          "idTagInfo": {
+            "status": "Accepted"
+          },
+          "transactionId": 1705987302
+        }
+      ]
+    },
+    {
+      "frame": "AHlbMiwic2Vzc2lvbi01IiwiTWV0ZXJWYWx1ZXMiLHsiY29ubmVjdG9ySWQiOjEsIm1ldGVyVmFsdWUiOlt7InRpbWVzdGFtcCI6IjIwMjYtMDEtMDFUMDA6MDA6MDAuMDAwWiIsInNhbXBsZWRWYWx1ZSI6W119XX1d",
+      "message": [
+        2,
+        "session-5",
+        "MeterValues",
+        {
+          "connectorId": 1,
+          "meterValue": [
+            {
+              "timestamp": "2026-01-01T00:00:00.000Z",
+              "sampledValue": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": "ABJbMywic2Vzc2lvbi01Iix7fV0=",
+      "message": [
+        3,
+        "session-5",
+        {}
+      ]
+    },
+    {
+      "frame": "AHZbMiwic2Vzc2lvbi02IiwiU3RvcFRyYW5zYWN0aW9uIix7InRyYW5zYWN0aW9uSWQiOjE3MDU5ODczMDIsInRpbWVzdGFtcCI6IjIwMjYtMDEtMDFUMDA6MDA6MDAuMDAwWiIsIm1ldGVyU3RvcCI6MTAwMH1d",
+      "message": [
+        2,
+        "session-6",
+        "StopTransaction",
+        {
+          "transactionId": 1705987302,
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "meterStop": 1000
+        }
+      ]
+    },
+    {
+      "frame": "ABJbMywic2Vzc2lvbi02Iix7fV0=",
+      "message": [
+        3,
+        "session-6",
+        {}
+      ]
+    }
+  ]
+}

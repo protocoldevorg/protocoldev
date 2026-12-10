@@ -43,6 +43,7 @@ import { inspectModbus } from "../src/engines/modbus";
 import { inspectExecutable } from "../src/engines/executable";
 import { inspectC2pa } from "../src/engines/c2pa";
 import { inspectIsoBmff } from "../src/engines/isobmff";
+import { inspectOcpp } from "../src/engines/ocpp";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -3710,5 +3711,79 @@ describe("the files of ISO base media", () => {
 
   it("refuses a file that is not a box of ISO base media", async () => {
     expect(() => inspectIsoBmff({ mode: "auto", file: "aGVsbG8gd29ybGQ=" })).toThrow(/box/);
+  });
+});
+
+describe("the messages of the Open Charge Point Protocol", () => {
+  const load = async (): Promise<{
+    messages: Array<{
+      name: string;
+      version: string;
+      action: string;
+      valid: boolean;
+      errors: string[];
+      frame: string;
+      message: unknown[];
+    }>;
+    session: Array<{ frame: string; message: unknown[] }>;
+  }> => JSON.parse(await readFile(fixture("ocpp/fixtures.json"), "utf8"));
+
+  it("reads a valid message of 1.6J like the reference implementation", async () => {
+    const fixtures = await load();
+    const entry = fixtures.messages.find((message) => message.name === "ocpp16-call-0");
+    const result = await inspectOcpp({ mode: "message", version: "1.6", payload: entry?.frame ?? "" });
+    expect(result.summary.version).toBe("1.6");
+    expect(result.summary.messages).toBe(1);
+    expect(result.findings.some((item) => item.title.includes("follows the schema"))).toBe(true);
+    const data = result.data as { messages: Array<{ action: string; direction: string; uniqueId: string }> };
+    expect(data.messages[0]?.action).toBe(entry?.action);
+    expect(data.messages[0]?.direction).toContain("charge point");
+  });
+
+  it("reports a broken message of 1.6J with the words of the reference implementation", async () => {
+    const fixtures = await load();
+    const entry = fixtures.messages.find((message) => message.name === "ocpp16-call-2");
+    const result = await inspectOcpp({ mode: "message", version: "1.6", payload: entry?.frame ?? "" });
+    const failure = result.findings.find((item) => item.severity === "error");
+    expect(failure?.detail).toBe(entry?.errors.join(" "));
+  });
+
+  it("reads a message of 2.0.1", async () => {
+    const fixtures = await load();
+    const entry = fixtures.messages.find((message) => message.name === "ocpp20-call-0");
+    const result = await inspectOcpp({ mode: "message", version: "2.0.1", payload: entry?.frame ?? "" });
+    expect(result.findings.some((item) => item.title.includes("follows the schema"))).toBe(true);
+    const data = result.data as { messages: Array<{ payload: Record<string, unknown> }> };
+    expect(data.messages[0]?.payload.chargingStation).toBeDefined();
+  });
+
+  it("reads the measures of the end of a transaction", async () => {
+    const fixtures = await load();
+    const entry = fixtures.messages.find((message) => message.name === "ocpp16-call-3");
+    const result = await inspectOcpp({ mode: "message", version: "1.6", payload: entry?.frame ?? "" });
+    const data = result.data as { messages: Array<{ measures?: Array<{ value: number; unit: string; context: string }> }> };
+    const measures = data.messages[0]?.measures ?? [];
+    expect(measures.length).toBeGreaterThan(0);
+    expect(measures[0]?.value).toBe(60);
+    expect(measures[0]?.unit).toBe("Celsius");
+    expect(result.findings.some((item) => item.title.includes("EVDisconnected"))).toBe(true);
+  });
+
+  it("follows the order of the messages of a session", async () => {
+    const fixtures = await load();
+    const payload = fixtures.session.map((entry) => entry.frame).join("\n");
+    const result = await inspectOcpp({ mode: "session", version: "1.6", payload });
+    expect(result.summary.messages).toBe(fixtures.session.length);
+    expect(result.findings.some((item) => item.title.includes("follows the order"))).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("never gets an answer"))).toBe(false);
+    const data = result.data as { timeline: Array<{ action: string }>; transactions: number[] };
+    expect(data.timeline[0]?.action).toBe("BootNotification");
+    expect(data.transactions.length).toBeGreaterThan(0);
+  });
+
+  it("refuses a frame whose length lies", async () => {
+    await expect(
+      inspectOcpp({ mode: "message", version: "1.6", payload: "0012deadbeef" })
+    ).rejects.toThrow(/length/);
   });
 });
