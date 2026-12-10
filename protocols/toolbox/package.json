@@ -49,7 +49,7 @@
     "@types/luxon": "^3.7.6",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
-    "@vitejs/plugin-react": "^4.5.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "ble-central-advertisements": "^1.1.0",
     "elfy": "^1.0.0",
     "fhir": "^4.12.0",
