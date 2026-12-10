@@ -470,6 +470,14 @@
   line-height: 1.55;
 }
 
+/* The findings of the panels hold digests, hashes, and addresses, which
+   never break on their own. */
+.pd-panel li p,
+.pd-panel li code,
+.pd-panel li strong {
+  overflow-wrap: anywhere;
+}
+
 /* Buttons -------------------------------------------------------------- */
 .pd-button {
   display: inline-flex;

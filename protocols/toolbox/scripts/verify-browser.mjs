@@ -464,10 +464,49 @@ try {
   assert.match(sipRtpResult ?? "", /"payloadType": 8/u);
   assert.match(sipRtpResult ?? "", /"payloadTypeName": "PCMA"/u);
 
+  console.log("Checking the OCI image inspector…");
+  const ociFixtures = JSON.parse(
+    await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/oci/fixtures.json"), "utf8")
+  );
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("oci");
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("index");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(ociFixtures.index.text);
+  await page.getByLabel("Digest of the registry (optional)").fill(ociFixtures.index.digest);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const ociIndexResult = await page.locator("pre.pd-json").textContent();
+  assert.match(ociIndexResult ?? "", /"platforms": 8/u);
+  assert.match(ociIndexResult ?? "", /linux\/amd64/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("manifest");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(ociFixtures.manifest.text);
+  await page.getByLabel("Digest of the registry (optional)").fill(ociFixtures.manifest.digest);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const ociManifestResult = await page.locator("pre.pd-json").textContent();
+  assert.match(ociManifestResult ?? "", /"layers": 7/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("config");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(ociFixtures.config.text);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const ociConfigResult = await page.locator("pre.pd-json").textContent();
+  assert.match(ociConfigResult ?? "", /6379\/tcp/u);
+  assert.match(ociConfigResult ?? "", /"diffIds": 7/u);
+
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("layer");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(ociFixtures.layers[ociFixtures.layers.length - 1].base64);
+  await page.getByLabel("Identifier of difference of the layer (optional)").fill(ociFixtures.layers[ociFixtures.layers.length - 1].diffId);
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const ociLayerResult = await page.locator("pre.pd-json").textContent();
+  assert.match(ociLayerResult ?? "", /docker-entrypoint\.sh/u);
+  assert.match(ociLayerResult ?? "", /"compressed": true/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

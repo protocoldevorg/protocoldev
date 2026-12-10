@@ -38,6 +38,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `sdp-transform` | MIT | The independent parser of the session descriptions that checks the fixtures of the SIP inspector. |
 | `rtp-parser` | MIT | The independent parser of the packets of RTP, and the source of the test vectors of the SIP inspector. |
 | `werift-rtp` | MIT | The media stack that builds the reports of RTCP and reads them again to check the fixtures of the SIP inspector. |
+| `tar-stream` | MIT | The independent reader of the archives of the layers that checks the fixtures of the inspector of the images of OCI. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -79,6 +80,14 @@ protocol of the attribute that the server of the attributes of BTstack
 generator of the fixture is stored next to the capture as
 `test/fixtures/ble/gen_ble.mjs`, and the program that asks BTstack as
 `test/fixtures/ble/gen_gatt.c`.
+
+The fixtures of the inspector of the images of OCI under `test/fixtures/oci/`
+hold the index, the manifest, the configuration, and the small layers of the
+image `docker.io/library/redis:latest`, as the registry of Docker Hub served
+them. The digest of every document was computed with the library of hashes of
+Node, and the archives of the layers were read again with the package
+`tar-stream` (MIT, <https://github.com/isaacs/tar-stream>). The generator
+script is stored next to the fixtures as `test/fixtures/oci/gen_oci.mjs`.
 
 The fixtures of the SIP inspector under `test/fixtures/sip/` hold the examples
 of the messages of RFC 3261, the examples of the session descriptions of RFC
