@@ -70,6 +70,16 @@
       "area": "Identity & credentials",
       "status": "Live",
       "url": "https://openid4vci.protocoldev.org/"
+    },
+    {
+      "id": "toolbox",
+      "title": "Protocol Toolbox",
+      "protocol": "Browser-based protocol inspection tools",
+      "standard": "Protocol Toolbox",
+      "summary": "Inspect protocol messages, schemas, certificates, policies, streams, and schedules with private client-side tools.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://tools.protocoldev.org/"
     }
   ]
 }
