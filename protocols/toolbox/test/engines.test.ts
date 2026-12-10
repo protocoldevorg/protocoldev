@@ -37,6 +37,7 @@ import { inspectVc } from "../src/engines/vc";
 import { inspectBle } from "../src/engines/ble";
 import { inspectSip } from "../src/engines/sip";
 import { inspectOci } from "../src/engines/oci";
+import { inspectTerraform } from "../src/engines/terraform";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -2993,5 +2994,102 @@ describe("OCI image manifests, configurations, and layers", () => {
 
   it("refuses a payload that is neither JSON nor an archive", async () => {
     expect(() => inspectOci({ mode: "config", payload: "not json" })).toThrow();
+  });
+});
+
+describe("Terraform plans and states", () => {
+  it("summarizes the plan with the counts of the command line of Terraform", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("terraform/fixtures.json"), "utf8")) as {
+      planText: string;
+      reference: {
+        summary: string;
+        actions: Record<string, number>;
+        resources: Array<{ address: string; actions: string[] }>;
+      };
+    };
+    const result = await inspectTerraform({ mode: "plan", payload: fixtures.planText });
+    expect(result.summary.resources).toBe(fixtures.reference.resources.length);
+    expect(result.summary.create).toBe(fixtures.reference.actions.create ?? 0);
+    expect(result.summary.update).toBe(fixtures.reference.actions.update ?? 0);
+    expect(result.summary.replace).toBe(fixtures.reference.actions["delete,create"] ?? 0);
+    expect(result.summary.delete).toBe(fixtures.reference.actions.delete ?? 0);
+    // The command line of Terraform counts the replacements twice, once as an
+    // addition and once as a destruction.
+    const summary = fixtures.reference.summary;
+    const added = Number(summary.match(/(\d+) to add/u)?.[1]);
+    const changed = Number(summary.match(/(\d+) to change/u)?.[1]);
+    const destroyed = Number(summary.match(/(\d+) to destroy/u)?.[1]);
+    expect((result.summary.create as number) + (result.summary.replace as number)).toBe(added);
+    expect(result.summary.update).toBe(changed);
+    expect((result.summary.delete as number) + (result.summary.replace as number)).toBe(destroyed);
+    const data = result.data as { resources: Array<{ address: string; action: string; actions: string[] }> };
+    expect(data.resources.map((resource) => resource.address).sort()).toEqual(fixtures.reference.resources.map((resource) => resource.address).sort());
+    const replaced = data.resources.find((resource) => resource.address === "local_file.replaced");
+    expect(replaced?.action).toBe("Replace");
+    const updated = data.resources.find((resource) => resource.address === "terraform_data.settings");
+    expect(updated?.action).toBe("Update in place");
+    expect(updated?.actions).toEqual(["update"]);
+  });
+
+  it("names the attributes that Terraform marked as sensitive", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("terraform/fixtures.json"), "utf8")) as { planText: string };
+    const result = await inspectTerraform({ mode: "plan", payload: fixtures.planText });
+    expect((result.summary.sensitiveAttributes as number) > 0).toBe(true);
+    const data = result.data as { sensitiveAttributes: string[] };
+    expect(data.sensitiveAttributes.some((path) => path.includes("private_key_pem"))).toBe(true);
+    expect(data.sensitiveAttributes.some((path) => path.includes("local_sensitive_file.secret.content"))).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("The plan holds sensitive attributes"))).toBe(true);
+  });
+
+  it("points at the values that look like a secret and that are not marked", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("terraform/fixtures.json"), "utf8")) as { planText: string };
+    const result = await inspectTerraform({ mode: "plan", payload: fixtures.planText });
+    const data = result.data as { unmaskedSecrets: Array<{ address: string; path: string; value: string }> };
+    expect(result.summary.unmaskedSecrets).toBeGreaterThan(0);
+    expect(data.unmaskedSecrets.some((item) => item.address === "local_file.unmasked" && item.path === "content")).toBe(true);
+    expect(result.findings.some((item) => item.severity === "error" && item.title.includes("not marked as sensitive"))).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("the values of the sensitive variables"))).toBe(true);
+  });
+
+  it("builds a copy of the plan that may be shared", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("terraform/fixtures.json"), "utf8")) as { planText: string };
+    const result = await inspectTerraform({ mode: "redact", payload: fixtures.planText });
+    const data = result.data as { redacted: string };
+    expect(data.redacted).not.toContain("s3cr3t-admin-password");
+    expect(data.redacted).not.toContain("ghp_EXAMPLEplainToken1234567890");
+    expect(data.redacted).not.toContain("PRIVATE KEY");
+    expect(result.findings.some((item) => item.severity === "error")).toBe(false);
+    const redacted = JSON.parse(data.redacted) as {
+      resource_changes: Array<{ address: string; change: { before: Record<string, unknown>; after: Record<string, unknown> } }>;
+    };
+    const unmasked = redacted.resource_changes.find((change) => change.address === "local_file.unmasked");
+    expect(unmasked?.change.after.content).toBe("[redacted]");
+    const created = redacted.resource_changes.find((change) => change.address === "local_file.created");
+    expect(created?.change.after.filename).toBe("./out/created.txt");
+  });
+
+  it("reads the state with its resources and its sensitive attributes", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("terraform/fixtures.json"), "utf8")) as {
+      stateText: string;
+      reference: { stateResources: number };
+    };
+    const result = await inspectTerraform({ mode: "state", payload: fixtures.stateText });
+    expect(result.summary.resources).toBe(fixtures.reference.stateResources);
+    expect((result.summary.sensitiveAttributes as number) > 0).toBe(true);
+    const data = result.data as { resources: Array<{ address: string; sensitiveAttributes: string[] }> };
+    expect(data.resources.some((resource) => resource.address === "local_sensitive_file.secret")).toBe(true);
+    expect(result.findings.some((item) => item.title.includes("The state holds sensitive attributes"))).toBe(true);
+  });
+
+  it("builds a copy of the state that may be shared", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("terraform/fixtures.json"), "utf8")) as { stateText: string };
+    const result = await inspectTerraform({ mode: "redact", payload: fixtures.stateText });
+    const data = result.data as { redacted: string };
+    expect(data.redacted).not.toContain("s3cr3t-admin-password");
+    expect(data.redacted).not.toContain("ghp_EXAMPLEplainToken1234567890");
+  });
+
+  it("refuses a payload that is not JSON", async () => {
+    expect(() => inspectTerraform({ mode: "plan", payload: "not json" })).toThrow(/valid JSON/);
   });
 });

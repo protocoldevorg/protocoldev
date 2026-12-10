@@ -1,0 +1,22 @@
+{
+  "terraformVersion": "1.9.8",
+  "formatVersion": "1.2",
+  "resources": 11,
+  "actions": {
+    "create": 1,
+    "no-op": 4,
+    "delete": 1,
+    "delete,create": 4,
+    "update": 1
+  },
+  "summary": "Plan: 5 to add, 1 to change, 5 to destroy.",
+  "sensitiveAttributes": [
+    "content",
+    "content_base64",
+    "private_key_pem"
+  ],
+  "unmaskedSecrets": [
+    "admin_password",
+    "plain_token"
+  ]
+}

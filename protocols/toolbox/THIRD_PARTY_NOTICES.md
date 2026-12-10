@@ -81,6 +81,16 @@ generator of the fixture is stored next to the capture as
 `test/fixtures/ble/gen_ble.mjs`, and the program that asks BTstack as
 `test/fixtures/ble/gen_gatt.c`.
 
+The fixtures of the inspector of the plans of Terraform under
+`test/fixtures/terraform/` were written by the command line of Terraform
+itself (MPL-2.0, <https://github.com/hashicorp/terraform>), which produced
+the plan and the state of a real configuration with the providers `local`,
+`tls`, and `random` of HashiCorp. The script that builds the configuration,
+applies it, and reads the plan is stored next to the fixtures as
+`test/fixtures/terraform/gen_terraform.mjs`. The Terraform binary is not
+distributed with the repository; the script reads its path from the
+environment variable `TF_BIN`.
+
 The fixtures of the inspector of the images of OCI under `test/fixtures/oci/`
 hold the index, the manifest, the configuration, and the small layers of the
 image `docker.io/library/redis:latest`, as the registry of Docker Hub served
