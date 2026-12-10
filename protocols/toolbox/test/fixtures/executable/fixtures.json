@@ -1,0 +1,378 @@
+{
+  "elf": [
+    {
+      "name": "sample-exe64",
+      "file": "sample-exe64.elf",
+      "note": "a program of 64 bits",
+      "reference": {
+        "class": "64",
+        "endian": "lsb",
+        "type": "exec",
+        "machine": "amd64",
+        "entry": 4195328,
+        "sections": 42,
+        "sectionNames": [
+          ".interp",
+          ".note.ABI-tag",
+          ".note.SuSE",
+          ".note.gnu.build-id",
+          ".hash",
+          ".gnu.hash",
+          ".dynsym",
+          ".dynstr",
+          ".gnu.version",
+          ".gnu.version_r",
+          ".rela.dyn",
+          ".rela.plt",
+          ".init",
+          ".plt",
+          ".text",
+          ".fini",
+          ".rodata",
+          ".eh_frame_hdr",
+          ".eh_frame",
+          ".ctors",
+          ".dtors",
+          ".jcr",
+          ".dynamic",
+          ".got",
+          ".got.plt",
+          ".data",
+          ".bss",
+          ".comment.SUSE.OPTs",
+          ".comment",
+          ".debug_aranges",
+          ".debug_pubnames",
+          ".debug_info",
+          ".debug_abbrev",
+          ".debug_line",
+          ".debug_frame",
+          ".debug_str",
+          ".debug_loc",
+          ".debug_ranges",
+          ".shstrtab",
+          ".symtab",
+          ".strtab"
+        ],
+        "programs": 9
+      }
+    },
+    {
+      "name": "library-versioned64",
+      "file": "library-versioned64.elf",
+      "note": "a shared library with versioned symbols",
+      "reference": {
+        "class": "64",
+        "endian": "lsb",
+        "type": "dyn",
+        "machine": "amd64",
+        "entry": 2192,
+        "sections": 29,
+        "sectionNames": [
+          ".note.gnu.build-id",
+          ".gnu.hash",
+          ".dynsym",
+          ".dynstr",
+          ".gnu.version",
+          ".gnu.version_d",
+          ".gnu.version_r",
+          ".rela.dyn",
+          ".rela.plt",
+          ".init",
+          ".plt",
+          ".text",
+          ".fini",
+          ".rodata",
+          ".eh_frame_hdr",
+          ".eh_frame",
+          ".init_array",
+          ".fini_array",
+          ".jcr",
+          ".dynamic",
+          ".got",
+          ".got.plt",
+          ".data",
+          ".bss",
+          ".comment",
+          ".shstrtab",
+          ".symtab",
+          ".strtab"
+        ],
+        "programs": 7
+      }
+    },
+    {
+      "name": "aarch64-big-endian",
+      "file": "aarch64-big-endian.elf",
+      "note": "a library of AArch64 that stores its numbers in the other order",
+      "reference": {
+        "class": "64",
+        "endian": "msb",
+        "type": "dyn",
+        "machine": "AArch64",
+        "entry": 1232,
+        "sections": 32,
+        "sectionNames": [
+          ".hash",
+          ".gnu.hash",
+          ".dynsym",
+          ".dynstr",
+          ".gnu.version",
+          ".gnu.version_r",
+          ".rela.dyn",
+          ".rela.plt",
+          ".init",
+          ".plt",
+          ".text",
+          ".fini",
+          ".eh_frame_hdr",
+          ".eh_frame",
+          ".init_array",
+          ".fini_array",
+          ".dynamic",
+          ".got",
+          ".got.plt",
+          ".data",
+          ".bss",
+          ".comment",
+          ".debug_aranges",
+          ".debug_info",
+          ".debug_abbrev",
+          ".debug_line",
+          ".debug_str",
+          ".debug_ranges",
+          ".symtab",
+          ".strtab",
+          ".shstrtab"
+        ],
+        "programs": 6
+      }
+    },
+    {
+      "name": "mips32",
+      "file": "mips32.elf",
+      "note": "a program of MIPS",
+      "reference": {
+        "class": "32",
+        "endian": "msb",
+        "type": "rel",
+        "machine": "mips",
+        "entry": 0,
+        "sections": 25,
+        "sectionNames": [
+          ".text",
+          ".rel.text",
+          ".data",
+          ".bss",
+          ".reginfo",
+          ".pdr",
+          ".rel.pdr",
+          ".mdebug.abi32",
+          ".debug_frame",
+          ".rel.debug_frame",
+          ".debug_info",
+          ".rel.debug_info",
+          ".debug_abbrev",
+          ".debug_aranges",
+          ".rel.debug_aranges",
+          ".debug_line",
+          ".rel.debug_line",
+          ".debug_str",
+          ".comment",
+          ".note.GNU-stack",
+          ".gnu.attributes",
+          ".shstrtab",
+          ".symtab",
+          ".strtab"
+        ],
+        "programs": 0
+      }
+    }
+  ],
+  "pe": [
+    {
+      "name": "imports",
+      "file": "imports.exe",
+      "note": "a program that imports a function of the kernel",
+      "reference": {
+        "machine": 34404,
+        "numberOfSections": 6,
+        "timestamp": 1730198889,
+        "characteristics": 34,
+        "entryPoint": 4112,
+        "imageBase": 5368709120,
+        "subsystem": 3,
+        "dllCharacteristics": 33120,
+        "sections": [
+          {
+            "name": ".text",
+            "sizeOfRawData": 512,
+            "virtualAddress": 4096,
+            "virtualSize": 23,
+            "characteristics": 1610612768
+          },
+          {
+            "name": ".rdata",
+            "sizeOfRawData": 512,
+            "virtualAddress": 8192,
+            "virtualSize": 470,
+            "characteristics": 1073741888
+          },
+          {
+            "name": ".data",
+            "sizeOfRawData": 0,
+            "virtualAddress": 12288,
+            "virtualSize": 4,
+            "characteristics": 3221225536
+          },
+          {
+            "name": ".CRT",
+            "sizeOfRawData": 512,
+            "virtualAddress": 16384,
+            "virtualSize": 40,
+            "characteristics": 3221225536
+          },
+          {
+            "name": ".CRT",
+            "sizeOfRawData": 512,
+            "virtualAddress": 20480,
+            "virtualSize": 8,
+            "characteristics": 1073741888
+          },
+          {
+            "name": ".reloc",
+            "sizeOfRawData": 512,
+            "virtualAddress": 24576,
+            "virtualSize": 28,
+            "characteristics": 1107296320
+          }
+        ],
+        "imports": {
+          "KERNEL32.dll": [
+            "GetLastError"
+          ]
+        },
+        "exports": [],
+        "pdb": null,
+        "isDll": false
+      }
+    },
+    {
+      "name": "resources",
+      "file": "resources.exe",
+      "note": "a program that carries resources and a manifest",
+      "reference": {
+        "machine": 34404,
+        "numberOfSections": 4,
+        "timestamp": 1730375211,
+        "characteristics": 35,
+        "entryPoint": 4096,
+        "imageBase": 5368709120,
+        "subsystem": 3,
+        "dllCharacteristics": 33056,
+        "sections": [
+          {
+            "name": ".text",
+            "sizeOfRawData": 512,
+            "virtualAddress": 4096,
+            "virtualSize": 4096,
+            "characteristics": 1610612768
+          },
+          {
+            "name": ".rdata",
+            "sizeOfRawData": 512,
+            "virtualAddress": 8192,
+            "virtualSize": 4096,
+            "characteristics": 1073741888
+          },
+          {
+            "name": ".data",
+            "sizeOfRawData": 512,
+            "virtualAddress": 12288,
+            "virtualSize": 8192,
+            "characteristics": 3221225536
+          },
+          {
+            "name": ".rsrc",
+            "sizeOfRawData": 2048,
+            "virtualAddress": 20480,
+            "virtualSize": 1952,
+            "characteristics": 1073741888
+          }
+        ],
+        "imports": {},
+        "exports": [],
+        "pdb": null,
+        "isDll": false
+      }
+    },
+    {
+      "name": "debug-directory",
+      "file": "debug-directory.exe",
+      "note": "a program that carries the directory of the debugging",
+      "reference": {
+        "machine": 34404,
+        "numberOfSections": 2,
+        "timestamp": 2158786145,
+        "characteristics": 34,
+        "entryPoint": 4096,
+        "imageBase": 5368709120,
+        "subsystem": 3,
+        "dllCharacteristics": 33120,
+        "sections": [
+          {
+            "name": ".text",
+            "sizeOfRawData": 512,
+            "virtualAddress": 4096,
+            "virtualSize": 3,
+            "characteristics": 1610612768
+          },
+          {
+            "name": ".rdata",
+            "sizeOfRawData": 512,
+            "virtualAddress": 8192,
+            "virtualSize": 396,
+            "characteristics": 1073741888
+          }
+        ],
+        "imports": {},
+        "exports": [],
+        "pdb": "THIS-IS-BINARY-FOR-GOBLIN-TESTS",
+        "isDll": false
+      }
+    }
+  ],
+  "macho": [
+    {
+      "name": "program",
+      "file": "program.macho",
+      "note": "a program that the script built with the compiler of the system",
+      "reference": {
+        "bits": 64,
+        "cpu": "arm64",
+        "filetype": "execute",
+        "commands": [
+          "segment_64",
+          "segment_64",
+          "segment_64",
+          "segment_64",
+          "dyld_chained_fixups",
+          "dyld_exports_trie",
+          "symtab",
+          "dysymtab",
+          "load_dylinker",
+          "uuid",
+          "source_version",
+          "main",
+          "load_dylib",
+          "function_starts",
+          "data_in_code",
+          "code_signature"
+        ],
+        "libraries": [
+          "/usr/lib/libSystem.B.dylib"
+        ]
+      }
+    }
+  ]
+}

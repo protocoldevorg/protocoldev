@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 33 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 35 task-specific tools:
+The workspace currently covers 34 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 36 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ The workspace currently covers 33 opportunities from `Online_Protocol_Tool_Oppor
 | OP-37 | Modbus frame builder, checksum & float order viewer | Reads a frame of the serial line, of TCP, or of the serial line in ASCII, tells what the function code means, verifies the checksum, explains the exceptions, compares a request with its answer, builds a frame, and reads the registers of a float under the four orders of the bytes. |
 | OP-64 | HL7 v2 segment decoder & PHI redactor | Names every segment, field, and component of a message of HL7 v2 with the names and the codes of the standard, checks the structure of the message, and builds a copy of the message or of a document of FHIR with the identifiers of the patients replaced. |
 | OP-59 | OCI manifest, config & layer inspector | Reads the index of an image with its platforms and its attestations, the manifest with the configuration and the layers, the configuration with the ports, the environment, and the history of the build, and the archives of the layers with their files, their permissions, and the whiteout files. |
+| OP-47 | ELF, PE & Mach-O executable header inspector | Reads the headers of a program of Linux, of Windows, or of macOS: the architecture, the sections, the segments, the libraries that it links to, the imports and the exports, the entry point, the build identifier, the symbols, and the signature. |
 | OP-41 | SIP ladder diagram & response code debugger | Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, verifies the digest authentication, and parses the session descriptions and the packets of RTP and of RTCP. |
 | OP-28 | BLE advertising payload, GATT & HCI snoop viewer | Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format `btsnoop`, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute. |
 | OP-51 | OTLP trace, metric & log payload viewer | Decodes the protobuf and the JSON encoding of the OTLP export requests and shows the span tree with the duration, the status, and the attributes. |
