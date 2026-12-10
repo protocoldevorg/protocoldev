@@ -42,6 +42,7 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `elfy` | MIT | The independent reader of the files of ELF that checks the fixtures of the inspector of the executables. |
 | `macho` | MIT | The independent reader of the files of Mach-O that checks the fixtures of the inspector of the executables. |
 | `pe-library` | MIT | The independent reader of the headers of the files of PE that checks the fixtures of the inspector of the executables. |
+| `@contentauth/c2pa-wasm` | MIT | The WebAssembly build of the reference implementation of C2PA, which reads the fixtures of the inspector of the manifests a second time. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -153,3 +154,14 @@ read the files of ELF, the package `pefile` (MIT, <https://github.com/erocarrera
 read the files of PE, and the package `macho` (MIT, <https://github.com/indutny/macho>)
 read the file of Mach-O. The generator script is stored next to the fixtures
 as `test/fixtures/executable/gen_executable.mjs`.
+
+The fixtures of the inspector of the manifests of C2PA under
+`test/fixtures/c2pa/` hold the files of the test data of the project
+`c2pa-rs` (Apache-2.0, <https://github.com/contentauth/c2pa-rs>), the
+reference implementation of the standard, with a real signature: an image of
+JPEG with an active manifest, an image with an ingredient, and the store of the
+manifests by itself. Every file was read a second time by the WebAssembly
+build of that implementation, the package `@contentauth/c2pa-wasm` (MIT), and
+the hash of the content was computed once more with the library of hashes of
+Node. The generator script is stored next to the fixtures as
+`test/fixtures/c2pa/gen_c2pa.mjs`.

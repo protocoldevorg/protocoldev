@@ -41,6 +41,7 @@ import { inspectTerraform } from "../src/engines/terraform";
 import { inspectHl7 } from "../src/engines/hl7";
 import { inspectModbus } from "../src/engines/modbus";
 import { inspectExecutable } from "../src/engines/executable";
+import { inspectC2pa } from "../src/engines/c2pa";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -3589,5 +3590,74 @@ describe("executables of ELF, of PE, and of Mach-O", () => {
     };
     const payload = await load(fixtures.elf[0]?.file ?? "");
     expect(() => inspectExecutable({ mode: "pe", file: payload })).toThrow(/not of PE/);
+  });
+});
+
+describe("the manifests of C2PA", () => {
+  const load = async (name: string): Promise<string> =>
+    (await readFile(fixture(`c2pa/${name}`))).toString("base64");
+
+  it("reads the manifest of an image like the reference implementation", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("c2pa/fixtures.json"), "utf8")) as {
+      fixtures: Array<{
+        name: string;
+        file: string;
+        reference: {
+          activeLabel: string;
+          claimGenerator: string;
+          assertions: string[];
+          algorithm: string;
+          signer: string;
+          assetDigest: string;
+          exclusion: { start: number; length: number };
+        };
+      }>;
+    };
+    const entry = fixtures.fixtures.find((file) => file.name === "C.jpg");
+    const reference = entry?.reference;
+    const result = inspectC2pa({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.format).toBe("JPEG");
+    expect(result.summary.activeManifest).toBe(reference?.activeLabel);
+    expect(result.summary.claimGenerator).toBe(reference?.claimGenerator);
+    expect(result.summary.signatureAlgorithm).toBe("PS256");
+    expect(result.summary.certificates).toBe(2);
+    expect(result.summary.assetHashVerified).toBe(true);
+    const data = result.data as {
+      hash: { digest: string; exclusions: Array<{ start: number; length: number }> };
+      signature: { certificates: Array<{ subject: string; issuer: string }> };
+    };
+    expect(data.hash.digest).toBe(reference?.assetDigest);
+    expect(data.hash.exclusions).toEqual([reference?.exclusion]);
+    expect(data.signature.certificates.some((certificate) => certificate.subject.includes("C2PA Signer"))).toBe(true);
+    expect(data.signature.certificates.some((certificate) => certificate.issuer.includes("Intermediate CA"))).toBe(true);
+  });
+
+  it("reads the ingredient of an image", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("c2pa/fixtures.json"), "utf8")) as {
+      fixtures: Array<{ name: string; file: string; reference: { activeLabel: string } }>;
+    };
+    const entry = fixtures.fixtures.find((file) => file.name === "CA.jpg");
+    const result = inspectC2pa({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.activeManifest).toBe(entry?.reference.activeLabel);
+    expect(Number(result.summary.ingredients)).toBeGreaterThan(0);
+    expect(Number(result.summary.assertions)).toBeGreaterThanOrEqual(6);
+    expect(result.summary.assetHashVerified).toBe(true);
+  });
+
+  it("reads the store of the manifests by itself", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("c2pa/fixtures.json"), "utf8")) as {
+      fixtures: Array<{ name: string; file: string }>;
+    };
+    const entry = fixtures.fixtures.find((file) => file.name === "manifest-store");
+    const result = inspectC2pa({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.manifests).toBe(1);
+    expect(Number(result.summary.assertions)).toBeGreaterThanOrEqual(3);
+    const data = result.data as { tree: Array<{ type: string; label: string; children: unknown[] }> };
+    expect(data.tree[0]?.type).toBe("c2pa");
+    expect(data.tree[0]?.label).toBe("c2pa");
+  });
+
+  it("refuses a file that carries no manifest", async () => {
+    expect(() => inspectC2pa({ mode: "auto", file: "aGVsbG8gd29ybGQ=" })).toThrow(/no manifest of C2PA/);
   });
 });
