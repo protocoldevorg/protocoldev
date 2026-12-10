@@ -794,13 +794,13 @@
       "capabilities": "Parses DOS/PE headers, Authenticode signatures, ELF program headers, Mach-O load commands, and imported DLLs/symbols.",
       "gap": "Requires local CFF Explorer, readelf, or otool; uploading binaries is risky.",
       "audience": "Security Researchers, Systems Devs",
-      "stack": "Rust goblin -> Wasm (Zero Upload)",
+      "stack": "Pure TypeScript (Zero Upload)",
       "complexity": 3,
       "demand": 5,
       "reach": 3,
       "score": 78.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "available"
     },
     {
       "id": "OP-48",

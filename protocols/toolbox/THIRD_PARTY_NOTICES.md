@@ -39,6 +39,9 @@ Protocol Toolbox uses the following permissively licensed packages. The list cov
 | `rtp-parser` | MIT | The independent parser of the packets of RTP, and the source of the test vectors of the SIP inspector. |
 | `werift-rtp` | MIT | The media stack that builds the reports of RTCP and reads them again to check the fixtures of the SIP inspector. |
 | `tar-stream` | MIT | The independent reader of the archives of the layers that checks the fixtures of the inspector of the images of OCI. |
+| `elfy` | MIT | The independent reader of the files of ELF that checks the fixtures of the inspector of the executables. |
+| `macho` | MIT | The independent reader of the files of Mach-O that checks the fixtures of the inspector of the executables. |
+| `pe-library` | MIT | The independent reader of the headers of the files of PE that checks the fixtures of the inspector of the executables. |
 
 The Apache License 2.0 text is included at [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). `src/engines/tls.ts` is a modified browser adaptation of the Apache-2.0 `read-tls-client-hello` approach and identifies the modification in its source header.
 
@@ -137,3 +140,16 @@ written with the library of buffers of Node, so that the engine of the
 inspector is checked against an implementation of IEEE 754 that it does not
 share any code with. The generator script is stored next to the fixtures as
 `test/fixtures/modbus/gen_modbus.mjs`.
+
+The fixtures of the inspector of the executables under
+`test/fixtures/executable/` hold the files of ELF of the test data of the
+project `pyelftools` (public domain,
+<https://github.com/eliben/pyelftools>), and the files of PE of the test data
+of the project `goblin` (MIT, <https://github.com/m4b/goblin>). The file of
+Mach-O was built by the generator script with the compiler of the system, from
+a source that the script itself writes. Every file was read a second time by
+another implementation: the package `elfy` (MIT, <https://github.com/indutny/elfy>)
+read the files of ELF, the package `pefile` (MIT, <https://github.com/erocarrera/pefile>)
+read the files of PE, and the package `macho` (MIT, <https://github.com/indutny/macho>)
+read the file of Mach-O. The generator script is stored next to the fixtures
+as `test/fixtures/executable/gen_executable.mjs`.

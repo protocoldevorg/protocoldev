@@ -40,6 +40,7 @@ import { inspectOci } from "../src/engines/oci";
 import { inspectTerraform } from "../src/engines/terraform";
 import { inspectHl7 } from "../src/engines/hl7";
 import { inspectModbus } from "../src/engines/modbus";
+import { inspectExecutable } from "../src/engines/executable";
 import opportunityCatalog from "../src/opportunities.json";
 import { tools } from "../src/tools";
 
@@ -3455,5 +3456,138 @@ describe("Modbus frames", () => {
 
   it("refuses a payload that is not hexadecimal", async () => {
     expect(() => inspectModbus({ mode: "frame", payload: "zz" })).toThrow(/hexadecimal/);
+  });
+});
+
+describe("executables of ELF, of PE, and of Mach-O", () => {
+  const load = async (name: string): Promise<string> =>
+    (await readFile(fixture(`executable/${name}`))).toString("base64");
+
+  it("reads a file of ELF like the reference implementation", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("executable/fixtures.json"), "utf8")) as {
+      elf: Array<{
+        name: string;
+        file: string;
+        reference: { class: string; endian: string; type: string; machine: string; entry: number; sections: number; sectionNames: string[] };
+      }>;
+    };
+    const entry = fixtures.elf.find((file) => file.name === "sample-exe64");
+    const result = await inspectExecutable({ mode: "auto", file: await load(entry?.file ?? "") });
+    const reference = entry?.reference;
+    expect(result.summary.format).toBe("ELF");
+    expect(result.summary.bits).toBe(Number(reference?.class));
+    expect(result.summary.endian).toBe(reference?.endian === "lsb" ? "little" : "big");
+    expect(result.summary.machine).toBe("x86-64");
+    expect(result.summary.entry).toBe(reference?.entry);
+    expect(result.summary.sections).toBe(reference?.sections);
+    const data = result.data as { sections: Array<{ name: string }> };
+    expect(data.sections.map((section) => section.name).filter((name) => name)).toEqual(reference?.sectionNames);
+  });
+
+  it("reads a file of ELF that stores its numbers in the other order", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("executable/fixtures.json"), "utf8")) as {
+      elf: Array<{ name: string; file: string; reference: { machine: string; sections: number } }>;
+    };
+    const entry = fixtures.elf.find((file) => file.name === "aarch64-big-endian");
+    const result = await inspectExecutable({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.endian).toBe("big");
+    expect(result.summary.machine).toBe("AArch64");
+    expect(result.summary.sections).toBe(entry?.reference.sections);
+  });
+
+  it("reads the libraries that a file of ELF needs", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("executable/fixtures.json"), "utf8")) as {
+      elf: Array<{ name: string; file: string }>;
+    };
+    const entry = fixtures.elf.find((file) => file.name === "library-versioned64");
+    const result = await inspectExecutable({ mode: "auto", file: await load(entry?.file ?? "") });
+    const data = result.data as { libraries: string[]; soname: string | null };
+    expect(data.libraries.length).toBeGreaterThan(0);
+    expect(data.libraries.some((library) => library.includes("libc"))).toBe(true);
+    expect(data.soname).toBeTruthy();
+  });
+
+  it("reads a file of PE like the reference implementation", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("executable/fixtures.json"), "utf8")) as {
+      pe: Array<{
+        name: string;
+        file: string;
+        reference: {
+          machine: number;
+          numberOfSections: number;
+          entryPoint: number;
+          imageBase: number;
+          subsystem: number;
+          sections: Array<{ name: string; sizeOfRawData: number; virtualAddress: number }>;
+          imports: Record<string, string[]>;
+        };
+      }>;
+    };
+    const entry = fixtures.pe.find((file) => file.name === "imports");
+    const reference = entry?.reference;
+    const result = await inspectExecutable({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.format).toBe("PE");
+    expect(result.summary.sections).toBe(reference?.numberOfSections);
+    expect(result.summary.entryPoint).toBe(reference?.entryPoint);
+    expect(result.summary.imageBase).toBe(reference?.imageBase);
+    const data = result.data as {
+      sections: Array<{ name: string; rawSize: number; virtualAddress: number }>;
+      imports: Array<{ library: string; symbols: string[] }>;
+    };
+    expect(data.sections.map((section) => section.name)).toEqual(reference?.sections.map((section) => section.name));
+    expect(data.sections.map((section) => section.rawSize)).toEqual(reference?.sections.map((section) => section.sizeOfRawData));
+    const libraries = Object.keys(reference?.imports ?? {});
+    expect(data.imports.map((item) => item.library)).toEqual(libraries);
+    expect(data.imports[0]?.symbols).toEqual(reference?.imports[libraries[0] ?? ""]);
+  });
+
+  it("reads the path of the symbols of a file of PE", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("executable/fixtures.json"), "utf8")) as {
+      pe: Array<{ name: string; file: string; reference: { pdb: string | null } }>;
+    };
+    const entry = fixtures.pe.find((file) => file.name === "debug-directory");
+    const result = await inspectExecutable({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.pdbPath).toBe(entry?.reference.pdb);
+  });
+
+  it("reads a file of Mach-O like the reference implementation", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("executable/fixtures.json"), "utf8")) as {
+      macho: Array<{
+        name: string;
+        file: string;
+        reference: { bits: number; cpu: string; filetype: string; commands: string[]; libraries: string[] };
+      }>;
+    };
+    const entry = fixtures.macho[0];
+    const reference = entry?.reference;
+    const result = await inspectExecutable({ mode: "auto", file: await load(entry?.file ?? "") });
+    expect(result.summary.format).toBe("Mach-O");
+    expect(result.summary.bits).toBe(reference?.bits);
+    expect(result.summary.machine).toBe("ARM64");
+    expect(result.summary.type).toBe("executable");
+    const data = result.data as { commands: Array<{ type: string }>; libraries: string[] };
+    // The reference names the commands that it knows, and the inspector names
+    // a few more, such as the version of the kit that built the file.
+    const names = data.commands.map((command) => command.type.replace(/^LC_/u, "").toLowerCase());
+    for (const command of reference?.commands ?? []) {
+      expect(names).toContain(command.toLowerCase());
+    }
+    expect(names.filter((name) => name === "segment_64").length).toBe(
+      (reference?.commands ?? []).filter((command) => command.toLowerCase() === "segment_64").length
+    );
+    expect(names).toContain("build_version");
+    expect(data.libraries).toEqual(reference?.libraries);
+  });
+
+  it("refuses a file that is not an executable", async () => {
+    expect(() => inspectExecutable({ mode: "auto", file: "aGVsbG8gd29ybGQ=" })).toThrow(/neither an executable/);
+  });
+
+  it("refuses a file whose format does not match the chosen one", async () => {
+    const fixtures = JSON.parse(await readFile(fixture("executable/fixtures.json"), "utf8")) as {
+      elf: Array<{ file: string }>;
+    };
+    const payload = await load(fixtures.elf[0]?.file ?? "");
+    expect(() => inspectExecutable({ mode: "pe", file: payload })).toThrow(/not of PE/);
   });
 });

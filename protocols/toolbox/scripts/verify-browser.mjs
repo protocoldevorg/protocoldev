@@ -23,6 +23,7 @@ const qrEpcFixture = (await readFile(resolve(fileURLToPath(new URL("../", import
 const otlpFixture = (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/otlp/trace-request.hex"), "utf8")).trim();
 const dnsFixture = async (name) => (await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/dns/${name}`))).toString("hex");
 const parquetFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/parquet/${name}`);
+const executableFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/executable/${name}`);
 const a2aFixtures = JSON.parse(
   await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/a2a/fixtures.json"), "utf8")
 );
@@ -580,10 +581,37 @@ try {
   const modbusFloatResult = await page.locator("pre.pd-json").textContent();
   assert.match(modbusFloatResult ?? "", /1234\.5677/u);
 
+  console.log("Checking the inspector of the executables…");
+  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("executable");
+  await page.getByLabel("Program or library").setInputFiles(executableFixture("sample-exe64.elf"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const executableElfResult = await page.locator("pre.pd-json").textContent();
+  assert.match(executableElfResult ?? "", /"format": "ELF"/u);
+  assert.match(executableElfResult ?? "", /"machine": "x86-64"/u);
+  assert.match(executableElfResult ?? "", /"sections": 42/u);
+
+  await page.getByLabel("Program or library").setInputFiles(executableFixture("imports.exe"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const executablePeResult = await page.locator("pre.pd-json").textContent();
+  assert.match(executablePeResult ?? "", /"format": "PE"/u);
+  assert.match(executablePeResult ?? "", /"library": "KERNEL32\.dll"/u);
+
+  await page.getByLabel("Program or library").setInputFiles(executableFixture("program.macho"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const executableMachoResult = await page.locator("pre.pd-json").textContent();
+  assert.match(executableMachoResult ?? "", /"format": "Mach-O"/u);
+  assert.match(executableMachoResult ?? "", /"machine": "ARM64"/u);
+
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, the inspector of the executables with a program of ELF, a program of PE, and a program of Mach-O, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

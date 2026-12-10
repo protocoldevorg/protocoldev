@@ -959,6 +959,41 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "executable",
+    opportunity: "OP-47",
+    label: "ELF, PE & Mach-O executable header inspector",
+    shortLabel: "Executables",
+    description: "Reads the headers of a program of Linux, of Windows, or of macOS: the architecture, the sections, the segments, the libraries that it links to, the imports and the exports, the entry point, the build identifier, the symbols, and the signature. The file is read in the browser and never uploaded.",
+    spec: { label: "The ELF, PE, and Mach-O formats", url: "https://man7.org/linux/man-pages/man5/elf.5.html" },
+    fields: [
+      {
+        name: "mode",
+        label: "Format",
+        kind: "select",
+        defaultValue: "auto",
+        options: [
+          { value: "auto", label: "Recognise the format by the first bytes" },
+          { value: "elf", label: "ELF: the programs and the libraries of Linux" },
+          { value: "pe", label: "PE: the programs and the libraries of Windows" },
+          { value: "macho", label: "Mach-O: the programs and the libraries of macOS" }
+        ]
+      },
+      {
+        name: "file",
+        label: "Program or library",
+        kind: "file",
+        hint: "Select a program of Linux, of Windows, or of macOS, or paste it as hexadecimal or as Base64. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/executable");
+      return engine.inspectExecutable({
+        mode: (values.mode as "auto" | "elf" | "pe" | "macho") ?? "auto",
+        file: values.file
+      });
+    }
+  },
+  {
     id: "hl7",
     opportunity: "OP-64",
     label: "HL7 v2 segment decoder & PHI redactor",
