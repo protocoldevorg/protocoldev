@@ -10,6 +10,7 @@ custom_domain = true
 
 [[routes]]
 pattern = "protocoldev.org/tools/*"
+zone_name = "protocoldev.org"
 
 [assets]
 directory = "./dist"
