@@ -2265,14 +2265,35 @@ describe("OpenID4VCI and OpenID4VP simulator", () => {
     const captured = await vcFixtures();
     const { verifySdJwt } = await import("../src/engines/vc");
     const { importJWK } = await import("jose");
+    // The trace was made at the moment that the fixture holds. The
+    // verification reads the lifetime of the credential against that moment
+    // and not against the clock of the machine, so the test never rots.
     const result = await verifySdJwt(captured.presentation.token, {
       key: (await importJWK(captured.sdJwt.issuerJwk as never, "ES256")) as CryptoKey,
       nonce: captured.presentation.nonce,
-      audience: captured.presentation.audience
+      audience: captured.presentation.audience,
+      now: captured.expectations.dpopIssuedAt
     });
     expect(result.valid).toBe(true);
     expect(result.disclosed.sort()).toEqual(captured.presentation.disclosed.sort());
     expect(captured.expectations.sdJwtAcceptedByReferenceParser).toBe(true);
+  });
+
+  it("reports an expired credential apart from a bad signature", async () => {
+    const captured = await vcFixtures();
+    const { verifySdJwt } = await import("../src/engines/vc");
+    const { importJWK } = await import("jose");
+    const key = (await importJWK(captured.sdJwt.issuerJwk as never, "ES256")) as CryptoKey;
+    const expired = await verifySdJwt(captured.presentation.token, {
+      key,
+      nonce: captured.presentation.nonce,
+      audience: captured.presentation.audience,
+      now: captured.expectations.dpopIssuedAt + 10 * 86_400
+    });
+    expect(expired.valid).toBe(false);
+    const titles = expired.findings.map((item) => item.title);
+    expect(titles).toContain("The credential has expired");
+    expect(titles).not.toContain("The signature of the credential is not valid");
   });
 
   it("accepts a fresh SD-JWT with the reference implementation", async () => {
@@ -2340,7 +2361,9 @@ describe("OpenID4VCI and OpenID4VP simulator", () => {
         jwks: JSON.stringify({ keys: [captured.sdJwt.issuerJwk] }),
         holder_jwk: JSON.stringify(captured.sdJwt.holderPrivateJwk)
       }),
-      disclosure: "given_name degree"
+      disclosure: "given_name degree",
+      // The trace was made at the moment that the fixture holds.
+      clock: String(captured.expectations.dpopIssuedAt)
     });
     expect(result.summary.errors).toBe(0);
     expect(result.summary.presentationValid).toBe(true);

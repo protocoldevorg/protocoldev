@@ -731,6 +731,25 @@ export interface SdJwtVerification {
   findings: Finding[];
 }
 
+/** Tells whether the failure of a verification is the end of the lifetime of the token. */
+function isExpired(cause: unknown): boolean {
+  return cause instanceof jose.errors.JWTExpired;
+}
+
+/** Tells whether the failure of a verification is a token of the future. */
+function isNotYetValid(cause: unknown): boolean {
+  return (
+    cause instanceof jose.errors.JWTClaimValidationFailed &&
+    cause.claim === "nbf"
+  );
+}
+
+/** Writes a moment of the epoch as a readable date. */
+function formatMoment(value: unknown): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "an unknown moment";
+  return new Date(value * 1000).toISOString().replace(".000Z", "Z");
+}
+
 /** Verifies an SD-JWT: the signature, the digests of the disclosures, and the binding of the key. */
 export async function verifySdJwt(
   token: string,
@@ -738,6 +757,12 @@ export async function verifySdJwt(
 ): Promise<SdJwtVerification> {
   const findings: Finding[] = [];
   const parts = splitSdJwt(token);
+  // The moment of the verification. A developer that reads an old trace sets
+  // the moment of the trace, so that the lifetime of the credential is read
+  // against the moment that the trace was made and not against the clock of
+  // the machine.
+  const now = options.now ?? Math.floor(Date.now() / 1000);
+  const currentDate = new Date(now * 1000);
   let payload: Record<string, unknown>;
   try {
     payload = jose.decodeJwt(parts.jwt) as Record<string, unknown>;
@@ -748,12 +773,34 @@ export async function verifySdJwt(
     return { valid: false, claims: {}, disclosed: [], findings };
   }
   try {
-    await jose.jwtVerify(parts.jwt, options.key);
+    await jose.jwtVerify(parts.jwt, options.key, { currentDate });
     findings.push(finding("ok", "The signature of the credential is valid", "The issuer signed the payload of the credential.", "credential"));
   } catch (cause) {
-    findings.push(
-      finding("error", "The signature of the credential is not valid", cause instanceof Error ? cause.message : "The verification failed.", "credential")
-    );
+    // A credential that outlived its moment is not a credential with a bad
+    // signature. The two faults have different causes and different fixes.
+    if (isExpired(cause)) {
+      findings.push(
+        finding(
+          "error",
+          "The credential has expired",
+          `The credential expired at ${formatMoment(payload.exp)} and the moment of the verification is ${formatMoment(now)}.`,
+          "credential.exp"
+        )
+      );
+    } else if (isNotYetValid(cause)) {
+      findings.push(
+        finding(
+          "error",
+          "The credential is not valid yet",
+          `The credential becomes valid at ${formatMoment(payload.nbf)} and the moment of the verification is ${formatMoment(now)}.`,
+          "credential.nbf"
+        )
+      );
+    } else {
+      findings.push(
+        finding("error", "The signature of the credential is not valid", cause instanceof Error ? cause.message : "The verification failed.", "credential")
+      );
+    }
   }
 
   // The digests of the disclosures must match the digests of the payload.
@@ -823,7 +870,7 @@ export async function verifySdJwt(
       const holder = confirmation?.jwk ? asRecord(confirmation.jwk) : undefined;
       if (!holder) throw new Error("The credential holds no public key of the holder.");
       const holderKey = (await jose.importJWK(holder as jose.JWK, "ES256")) as CryptoKey;
-      const keyBinding = await jose.jwtVerify(parts.keyBinding, holderKey, { typ: "kb+jwt" });
+      const keyBinding = await jose.jwtVerify(parts.keyBinding, holderKey, { typ: "kb+jwt", currentDate });
       const claims = keyBinding.payload as Record<string, unknown>;
       if (claims.sd_hash !== expectedHash) {
         findings.push(
@@ -859,9 +906,29 @@ export async function verifySdJwt(
         );
       }
     } catch (cause) {
-      findings.push(
-        finding("error", "The key binding token is not valid", cause instanceof Error ? cause.message : "The verification failed.", "credential.keyBinding")
-      );
+      if (isExpired(cause)) {
+        findings.push(
+          finding(
+            "error",
+            "The key binding token has expired",
+            `The token of the binding of the key expired and the moment of the verification is ${formatMoment(now)}.`,
+            "credential.keyBinding.exp"
+          )
+        );
+      } else if (isNotYetValid(cause)) {
+        findings.push(
+          finding(
+            "error",
+            "The key binding token is not valid yet",
+            `The token of the binding of the key becomes valid after the moment of the verification, which is ${formatMoment(now)}.`,
+            "credential.keyBinding.nbf"
+          )
+        );
+      } else {
+        findings.push(
+          finding("error", "The key binding token is not valid", cause instanceof Error ? cause.message : "The verification failed.", "credential.keyBinding")
+        );
+      }
     }
   }
 
@@ -1117,6 +1184,7 @@ export async function inspectVc(input: VcInput): Promise<InspectionResult> {
   }
 
   // The presentation mode.
+  const presentationClock = readClock(input.clock);
   const verifierConfig = parseJsonObject(input.verifier, "configuration of the verifier");
   const clientId = typeof verifierConfig.client_id === "string" ? verifierConfig.client_id : "https://verifier.example";
   const responseUri = typeof verifierConfig.response_uri === "string" ? verifierConfig.response_uri : "https://verifier.example/response";
@@ -1164,7 +1232,7 @@ export async function inspectVc(input: VcInput): Promise<InspectionResult> {
       const disclosurePart = presented.disclosures.length ? `${presented.disclosures.join("~")}~` : "";
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${presented.jwt}~${disclosurePart}`));
       keyBinding = await new jose.SignJWT({
-        iat: Math.floor(Date.now() / 1000),
+        iat: presentationClock ?? Math.floor(Date.now() / 1000),
         nonce,
         sd_hash: base64UrlEncode(new Uint8Array(digest)),
         aud: clientId
@@ -1197,7 +1265,8 @@ export async function inspectVc(input: VcInput): Promise<InspectionResult> {
         ? await verifySdJwt(presentation, {
             key: (await jose.importJWK(first, "ES256")) as CryptoKey,
             nonce,
-            audience: clientId
+            audience: clientId,
+            ...(presentationClock !== undefined ? { now: presentationClock } : {})
           })
         : undefined;
       if (result) {
