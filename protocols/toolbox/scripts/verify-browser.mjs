@@ -326,6 +326,9 @@ try {
     holder_jwk: vcFixtures.sdJwt.holderPrivateJwk
   }));
   await page.getByLabel("Claims to disclose").fill("given_name degree");
+  // The credential of the trace has a lifetime, so the moment of the
+  // simulation is the moment of the trace and not the moment of the check.
+  await page.getByLabel("Moment of the simulation (Unix seconds)").fill(String(vcFixtures.expectations.dpopIssuedAt));
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
   const vcPresentationResult = await page.locator("pre.pd-json").textContent();
