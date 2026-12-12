@@ -539,7 +539,7 @@ export const tools: ToolDefinition[] = [
         visibleWhen: { field: "mode", equals: ["issuer"] }
       },
       { name: "nonce", label: "Expected nonce", kind: "text", placeholder: "The DPoP nonce of the server", hint: "The nonce that the issuer issued. The proof must hold this value.", visibleWhen: { field: "mode", equals: ["issuer"] } },
-      { name: "clock", label: "Moment of the simulation (Unix seconds)", kind: "text", placeholder: "The current time", hint: "Leave the field empty to use the current time. Set the value to the moment of a recorded trace to check the freshness of its proof.", visibleWhen: { field: "mode", equals: ["issuer"] } },
+      { name: "clock", label: "Moment of the simulation (Unix seconds)", kind: "text", placeholder: "The current time", hint: "Leave the field empty to use the current time. Set the value to the moment of a recorded trace to check the freshness of its proof and the lifetime of the credential.", visibleWhen: { field: "mode", equals: ["issuer", "presentation"] } },
       {
         name: "credential",
         label: "Credential (JWT or SD-JWT)",
