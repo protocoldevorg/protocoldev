@@ -54,6 +54,20 @@ function parseLiveUrl(value) {
 const entries = await readdir(protocolsDirectory, { withFileTypes: true });
 const protocols = [];
 
+/**
+ * Every Toolbox tool is listed on its own in the site catalog so it can be
+ * found from the site-wide search and opened from the landing page.
+ */
+async function readToolboxTools() {
+  try {
+    const raw = await readFile(resolve(protocolsDirectory, "toolbox/tools.json"), "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed.tools) ? parsed.tools : [];
+  } catch {
+    return [];
+  }
+}
+
 for (const entry of entries) {
   if (!entry.isDirectory()) continue;
   const workspaceDirectory = resolve(protocolsDirectory, entry.name);
@@ -94,9 +108,23 @@ for (const entry of entries) {
 }
 
 protocols.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+
+const toolboxTools = await readToolboxTools();
+const toolEntries = toolboxTools.map((tool) => ({
+  id: `toolbox-${tool.id}`,
+  title: tool.label,
+  protocol: tool.shortLabel || tool.label,
+  standard: "Protocol Toolbox",
+  summary: tool.description,
+  area: "Developer tools",
+  status: "Live",
+  url: `https://protocoldev.org/tools/${tool.id}/`,
+  order: 10
+}));
+
 const catalog = {
   generated_from: "protocols/*/package.json",
-  protocols: protocols.map(({ order, ...protocol }) => protocol)
+  protocols: [...protocols, ...toolEntries].map(({ order, ...protocol }) => protocol)
 };
 await writeFile(outputPath, JSON.stringify(catalog, null, 2) + "\n");
-process.stdout.write("Wrote " + protocols.length + " standard(s) to site/protocols.json\n");
+process.stdout.write(`Wrote ${protocols.length} standard(s) and ${toolEntries.length} tool(s) to site/protocols.json\n`);

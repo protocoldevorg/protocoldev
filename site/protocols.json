@@ -79,7 +79,397 @@
       "summary": "Inspect protocol messages, schemas, certificates, policies, streams, and schedules with private client-side tools.",
       "area": "Developer tools",
       "status": "Live",
-      "url": "https://tools.protocoldev.org/"
+      "url": "https://protocoldev.org/tools/"
+    },
+    {
+      "id": "toolbox-mcp",
+      "title": "MCP schema & endpoint linter",
+      "protocol": "MCP",
+      "standard": "Protocol Toolbox",
+      "summary": "Lint MCP tool definitions and their JSON Schemas, or connect to an explicit Streamable HTTP endpoint and inspect the advertised tools.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/mcp/"
+    },
+    {
+      "id": "toolbox-mcp-wire",
+      "title": "MCP JSON-RPC & SSE frames",
+      "protocol": "MCP frames",
+      "standard": "Protocol Toolbox",
+      "summary": "Inspect MCP JSON-RPC requests, responses, notifications, and Server-Sent Events frames.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/mcp-wire/"
+    },
+    {
+      "id": "toolbox-llm-stream",
+      "title": "LLM stream & tool-call analyzer",
+      "protocol": "LLM streams",
+      "standard": "Protocol Toolbox",
+      "summary": "Parse OpenAI, Anthropic, SSE, and NDJSON streams; inspect malformed JSON, timing markers, usage, and accumulated tool calls.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/llm-stream/"
+    },
+    {
+      "id": "toolbox-protobuf",
+      "title": "Protobuf wire & schema inspector",
+      "protocol": "Protobuf",
+      "standard": "Protocol Toolbox",
+      "summary": "Decode raw protobuf fields and varints, or apply an inline .proto schema to resolve field names and types.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/protobuf/"
+    },
+    {
+      "id": "toolbox-ctap2",
+      "title": "CTAP2 CBOR inspector",
+      "protocol": "CTAP2",
+      "standard": "Protocol Toolbox",
+      "summary": "Decode CTAP2 commands, integer-keyed parameters, COSE keys, and status errors without uploading the payload.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/ctap2/"
+    },
+    {
+      "id": "toolbox-x509",
+      "title": "X.509 & PKCS#10 inspector",
+      "protocol": "X.509",
+      "standard": "Protocol Toolbox",
+      "summary": "Inspect certificates, certificate chains, and PKCS#10 requests, including SANs, validity, algorithms, fingerprints, and extensions.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/x509/"
+    },
+    {
+      "id": "toolbox-csp",
+      "title": "CSP & browser policy evaluator",
+      "protocol": "CSP",
+      "standard": "Protocol Toolbox",
+      "summary": "Evaluate Content Security Policy, Permissions-Policy, and Trusted Types together using Google's CSP evaluator.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/csp/"
+    },
+    {
+      "id": "toolbox-cron",
+      "title": "Cron & DST schedule simulator",
+      "protocol": "Cron",
+      "standard": "Protocol Toolbox",
+      "summary": "Expand cron expressions in two IANA time zones and identify daylight-saving shifts or repeated wall-clock times.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/cron/"
+    },
+    {
+      "id": "toolbox-binary-json",
+      "title": "Binary JSON-family inspector",
+      "protocol": "Binary JSON",
+      "standard": "Protocol Toolbox",
+      "summary": "Detect and decode MessagePack, BSON, and CBOR, with a normalized JSON view. Select a format when auto-detection is ambiguous.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/binary-json/"
+    },
+    {
+      "id": "toolbox-token-exchange",
+      "title": "OAuth token exchange builder",
+      "protocol": "Token exchange",
+      "standard": "Protocol Toolbox",
+      "summary": "Build an RFC 8693 token-exchange request and inspect the subject, actor, and nested act delegation chain.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/token-exchange/"
+    },
+    {
+      "id": "toolbox-dpop",
+      "title": "DPoP proof inspector",
+      "protocol": "DPoP",
+      "standard": "Protocol Toolbox",
+      "summary": "Generate an ephemeral browser DPoP proof or verify a proof's signature, method, target, freshness, and access-token binding.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/dpop/"
+    },
+    {
+      "id": "toolbox-tls",
+      "title": "TLS ClientHello & fingerprint inspector",
+      "protocol": "TLS ClientHello",
+      "standard": "Protocol Toolbox",
+      "summary": "Decode a TLS 1.2/1.3 ClientHello, enumerate cipher suites and extensions, and calculate JA3 and JA4 fingerprints without opening a network connection.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/tls/"
+    },
+    {
+      "id": "toolbox-pqc",
+      "title": "Post-quantum key & signature simulator",
+      "protocol": "PQC",
+      "standard": "Protocol Toolbox",
+      "summary": "Generate ML-KEM and ML-DSA keys, encapsulate or decapsulate shared secrets, and create or verify detached signatures locally in your browser.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/pqc/"
+    },
+    {
+      "id": "toolbox-kerberos",
+      "title": "Kerberos ticket & PAC decoder",
+      "protocol": "Kerberos",
+      "standard": "Protocol Toolbox",
+      "summary": "Decode Kerberos v5 messages and Windows PAC blobs: principals, ticket flags, encryption types, KDC errors, and PAC group SIDs.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/kerberos/"
+    },
+    {
+      "id": "toolbox-ntlm",
+      "title": "NTLM challenge-response inspector",
+      "protocol": "NTLM",
+      "standard": "Protocol Toolbox",
+      "summary": "Decode NTLM Type 1/2/3 messages: negotiate flags, server challenge, target info AV pairs, NTLMv2 responses and the MIC.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/ntlm/"
+    },
+    {
+      "id": "toolbox-ssh",
+      "title": "SSH packet, key & certificate inspector",
+      "protocol": "SSH",
+      "standard": "Protocol Toolbox",
+      "summary": "Decode OpenSSH public keys and certificates (principals, extensions, validity) and SSH binary packets including the KEXINIT algorithm negotiation.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/ssh/"
+    },
+    {
+      "id": "toolbox-saml",
+      "title": "SAML message & XML-DSig debugger",
+      "protocol": "SAML",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes SAML messages from the HTTP-POST and HTTP-Redirect bindings, verifies the XML-DSig signatures of the response and the assertion, and checks the audience, issuer, recipient, and validity window.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/saml/"
+    },
+    {
+      "id": "toolbox-email-auth",
+      "title": "Email header auth chain & ARC verifier",
+      "protocol": "Email auth",
+      "standard": "Protocol Toolbox",
+      "summary": "Verify DKIM body and header hashes, check the ARC chain and seals, and evaluate DMARC alignment for a raw message. Signatures are checked locally when the DKIM public key is supplied.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/email-auth/"
+    },
+    {
+      "id": "toolbox-otlp",
+      "title": "OTLP trace, metric & log payload viewer",
+      "protocol": "OTLP",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes the OpenTelemetry payloads that the exporters send to a collector: the protobuf and the JSON encoding of the trace, metric, and log export requests with the span tree and the attributes.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/otlp/"
+    },
+    {
+      "id": "toolbox-qr-payload",
+      "title": "QR & barcode payload decoder",
+      "protocol": "QR payloads",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes the structured content of QR codes and barcodes: Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/qr-payload/"
+    },
+    {
+      "id": "toolbox-dns-wire",
+      "title": "DNS wire packet & DNSSEC chain inspector",
+      "protocol": "DNS",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes a DNS message from the wire format with its header flags, the questions, the resource records, and the EDNS0 options, verifies the RRSIG signatures with the DNSKEY records, and rebuilds the chain of trust from the DS records.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/dns-wire/"
+    },
+    {
+      "id": "toolbox-parquet",
+      "title": "Parquet footer, row-group & column inspector",
+      "protocol": "Parquet",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the footer of a Parquet file and shows the schema, the row groups, the column chunks with their encodings and compression, and the column statistics. The file is read in the browser and never uploaded.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/parquet/"
+    },
+    {
+      "id": "toolbox-vc-simulator",
+      "title": "OpenID4VCI & OpenID4VP credential issuer and wallet simulator",
+      "protocol": "VC simulator",
+      "standard": "Protocol Toolbox",
+      "summary": "Builds the metadata of a credential issuer, a credential offer, and the response of a token endpoint that issues a credential, then builds the requests of a wallet and of a verifier with a real DPoP proof and a selective disclosure.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/vc-simulator/"
+    },
+    {
+      "id": "toolbox-passkey-session",
+      "title": "Passkey-to-session ceremony workbench",
+      "protocol": "Passkey",
+      "standard": "Protocol Toolbox",
+      "summary": "Runs a real passkey ceremony in the browser, verifies the authenticator data and the assertion signature with WebCrypto, opens a session that is bound to the passkey and to a device key, and checks an OIDC ID token against the ceremony.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/passkey-session/"
+    },
+    {
+      "id": "toolbox-a2a",
+      "title": "A2A Agent Card validator & task lifecycle simulator",
+      "protocol": "A2A",
+      "standard": "Protocol Toolbox",
+      "summary": "Validates an Agent Card against the v1.0 data model, verifies the JSON Web Signature of the card with the JCS canonicalization of the specification, and replays a trace of task states through the state machine of the protocol.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/a2a/"
+    },
+    {
+      "id": "toolbox-ble",
+      "title": "BLE advertising payload, GATT & HCI snoop viewer",
+      "protocol": "BLE",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format btsnoop, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/ble/"
+    },
+    {
+      "id": "toolbox-emv",
+      "title": "EMV chip card BER-TLV & APDU decoder",
+      "protocol": "EMV",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes an ISO 7816-4 command or response, explains the status word, and parses the BER-TLV data objects of the EMV application layer with their names and values. The cardholder number and the track data are masked in the findings.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/emv/"
+    },
+    {
+      "id": "toolbox-regex",
+      "title": "Regex step-through & ReDoS analyzer",
+      "protocol": "Regex",
+      "standard": "Protocol Toolbox",
+      "summary": "Parses a regular expression, reports the structural risks of a catastrophic backtracking, and simulates the search of the engine with a step budget so that the behaviour on untrusted input becomes visible.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/regex/"
+    },
+    {
+      "id": "toolbox-webrtc",
+      "title": "WebRTC SDP diff & STUN packet inspector",
+      "protocol": "WebRTC",
+      "standard": "Protocol Toolbox",
+      "summary": "Parses SDP session descriptions with codecs, ICE candidates, and DTLS details, compares an offer with an answer, and decodes STUN and TURN packets.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/webrtc/"
+    },
+    {
+      "id": "toolbox-terraform",
+      "title": "Terraform plan summarizer & secret redactor",
+      "protocol": "Terraform",
+      "standard": "Protocol Toolbox",
+      "summary": "Summarizes what a plan changes, with the counts of the command line of Terraform, names the attributes that Terraform marked as sensitive, points at the values that look like a secret and that travel in clear text, and builds a copy of the plan or of the state that may be shared.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/terraform/"
+    },
+    {
+      "id": "toolbox-ocpp",
+      "title": "OCPP 1.6J & 2.0.1 message inspector",
+      "protocol": "OCPP messages",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes the frames of the Open Charge Point Protocol, in the versions 1.6J and 2.0.1, checks the payload of every message against the schema of the version, decodes the measures with their multiplier, explains the error of the protocol, and follows the order of the messages of a session. The frames stay in the browser.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/ocpp/"
+    },
+    {
+      "id": "toolbox-modbus",
+      "title": "Modbus frame builder, checksum & float order viewer",
+      "protocol": "Modbus",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads a frame of the serial line, of TCP, or of the serial line in ASCII, tells what the function code means, verifies the checksum, explains the exceptions, compares a request with its answer, builds a frame, and reads the registers of a float under the four orders of the bytes.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/modbus/"
+    },
+    {
+      "id": "toolbox-executable",
+      "title": "ELF, PE & Mach-O executable header inspector",
+      "protocol": "Executables",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the headers of a program of Linux, of Windows, or of macOS: the architecture, the sections, the segments, the libraries that it links to, the imports and the exports, the entry point, the build identifier, the symbols, and the signature. The file is read in the browser and never uploaded.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/executable/"
+    },
+    {
+      "id": "toolbox-hl7",
+      "title": "HL7 v2 segment decoder & PHI redactor",
+      "protocol": "HL7 v2 & FHIR",
+      "standard": "Protocol Toolbox",
+      "summary": "Names every segment, field, and component of a message of HL7 v2, reads the codes of the tables of the standard, checks the structure of the message, and builds a copy of the message or of the document of FHIR with the identifiers of the patients replaced.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/hl7/"
+    },
+    {
+      "id": "toolbox-oci",
+      "title": "OCI manifest, config & layer inspector",
+      "protocol": "OCI images",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the index of an image with its platforms and its attestations, the manifest with the configuration and the layers, the configuration with the ports, the environment, and the history of the build, and the archives of the layers with their files, their permissions, and the whiteout files.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/oci/"
+    },
+    {
+      "id": "toolbox-sip",
+      "title": "SIP ladder diagram & response code debugger",
+      "protocol": "SIP",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, and parses the session descriptions and the packets of RTP and of RTCP.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/sip/"
+    },
+    {
+      "id": "toolbox-c2pa",
+      "title": "C2PA manifest & JUMBF tree viewer",
+      "protocol": "C2PA",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the manifest of C2PA of an image or of a video: the tree of the boxes of JUMBF, the active manifest, the ingredients, the assertions, the claim, the signature of COSE with the chain of the certificates, and the hash of the content that the manifest declares. The file is read in the browser and never uploaded.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/c2pa/"
+    },
+    {
+      "id": "toolbox-isobmff",
+      "title": "ISOBMFF / MP4 / CMAF box tree & track inspector",
+      "protocol": "MP4 boxes",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the tree of the boxes of a file of MP4, of CMAF, or of a segment of DASH: the brands of the file, the tracks with their codecs and their durations, the fragments with their sequence numbers, the header of the protection of the system, and the box that carries a manifest of C2PA. The file is read in the browser and never uploaded.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/isobmff/"
+    },
+    {
+      "id": "toolbox-cache-cookie",
+      "title": "HTTP cache & cookie checker",
+      "protocol": "Cache & cookies",
+      "standard": "Protocol Toolbox",
+      "summary": "Simulate Cache-Control freshness and check Set-Cookie security, scope, SameSite, and host-prefix rules.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/cache-cookie/"
     }
   ]
 }
