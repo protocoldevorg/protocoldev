@@ -34,8 +34,11 @@ for protocol in "$@"; do
   [ -n "$origin" ] && origin="https://$origin"
   if [ -n "$origin" ]; then
     echo "==> Verifying $origin"
-    status=$(curl -s -o /tmp/operator-deploy-$protocol.html -m 30 -w '%{http_code}' "$origin")
-    echo "    $origin -> $status"
+    # Follow redirects: a legacy host now answers with a 301 to the canonical
+    # path, and the shell is checked on the page that is actually served.
+    status=$(curl -sL -o /tmp/operator-deploy-$protocol.html -m 30 -w '%{http_code}' "$origin")
+    final=$(curl -sL -o /dev/null -m 30 -w '%{url_effective}' "$origin")
+    echo "    $origin -> $status ($final)"
     if grep -q 'pd-global-search' /tmp/operator-deploy-$protocol.html; then
       echo "    shared shell present"
     else
