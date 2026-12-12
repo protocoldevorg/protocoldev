@@ -16,3 +16,6 @@ zone_name = "protocoldev.org"
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+# The Worker script has to run before the assets are served, otherwise the
+# asset lookup answers the legacy subdomain before the redirect can.
+run_worker_first = true

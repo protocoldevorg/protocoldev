@@ -10,7 +10,13 @@ export default {
     // kept as a permanent redirect so existing links keep working.
     if (url.hostname === LEGACY_HOST) {
       const target = new URL(`${MOUNT}/`, CANONICAL_ORIGIN);
-      return Response.redirect(target.toString(), 301);
+      return new Response(null, {
+        status: 301,
+        headers: {
+          location: target.toString(),
+          "cache-control": "no-store"
+        }
+      });
     }
 
     const target = new URL(url);
