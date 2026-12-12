@@ -44,7 +44,20 @@ const contentTypes = {
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
-    const pathname = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+    let pathname = decodeURIComponent(url.pathname);
+    // The production bundle is mounted at `/tools/`, so the test server
+    // mirrors the Worker: assets live at the root of the bundle and every
+    // tool has its own page under `tools/<id>/`.
+    if (pathname === "/tools") {
+      response.writeHead(301, { location: "/tools/" }).end();
+      return;
+    }
+    if (pathname.startsWith("/tools/assets/") || pathname.startsWith("/tools/brand/")) {
+      pathname = pathname.slice("/tools".length);
+    } else if (pathname.startsWith("/tools/")) {
+      pathname = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
+    }
+    if (pathname === "/") pathname = "/index.html";
     const file = resolve(root, `.${pathname}`);
     if (file !== root && !file.startsWith(`${root}${sep}`)) {
       response.writeHead(403).end();
@@ -62,6 +75,19 @@ const server = createServer(async (request, response) => {
 });
 
 let browser;
+
+/**
+ * Switch to another tool through the search box at the top of the page.
+ */
+async function switchTool(page, id) {
+  const search = page.locator('.pd-tool-search input[type="search"]');
+  await search.fill(id);
+  const result = page.locator(`.pd-tool-list a[href$="/${id}/"]`).first();
+  await result.waitFor();
+  await result.click();
+  await page.waitForURL(new RegExp(`/tools/${id}/$`, "u"));
+}
+
 try {
   // The virtual authenticator of Chrome rejects an address as the relying
   // party, so the page is served under the name localhost.
@@ -91,11 +117,27 @@ try {
     if (url.origin !== origin) externalRequests.push(request.url());
   });
 
-  console.log(`Opening ${origin}…`);
-  const response = await page.goto(origin);
+  console.log(`Opening ${origin}/tools/…`);
+  const response = await page.goto(`${origin}/tools/`);
   assert.equal(response?.status(), 200);
   await page.getByRole("heading", { name: "Protocol Toolbox" }).waitFor();
   await page.locator('canvas[data-pd-silk="workbench"][data-silk-state]').waitFor({ state: "attached" });
+
+  console.log("Checking the tool index…");
+  const toolLinks = page.locator("ul.pd-tool-grid a.pd-tool-card");
+  assert.equal(await toolLinks.count(), 39, "the tool index must list every tool");
+  assert.match(await page.title(), /Protocol Toolbox · ProtocolDev/u);
+
+  console.log("Opening a tool page…");
+  await page.locator('a.pd-tool-card[href$="/mcp/"]').click();
+  await page.getByRole("heading", { name: "MCP schema & endpoint linter" }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/tools/mcp/", "the tool page must have its own URL");
+  assert.match(await page.title(), /MCP schema & endpoint linter · Protocol Toolbox · ProtocolDev/u);
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute("href"),
+    `${origin}/tools/mcp/`,
+    "the tool page must point at its own canonical URL"
+  );
 
   console.log("Checking MCP lint…");
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -104,7 +146,9 @@ try {
   console.log("MCP lint passed.");
 
   console.log("Checking Protobuf…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("protobuf");
+  await switchTool(page, "protobuf");
+  await page.getByRole("heading", { name: "Protobuf wire & schema inspector" }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/tools/protobuf/", "switching tools must update the URL");
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
   const protobufResult = await page.locator("pre.pd-json").textContent();
@@ -112,20 +156,20 @@ try {
   assert.match(protobufResult ?? "", /"count": 3/u);
 
   console.log("Checking DPoP…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("dpop");
+  await switchTool(page, "dpop");
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
   assert.match(await page.locator("pre.pd-json").textContent() ?? "", /"proof": "eyJ/u);
 
   console.log("Checking X.509…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("x509");
+  await switchTool(page, "x509");
   await page.getByLabel("PEM or DER certificate / CSR").fill(fixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
   assert.match(await page.locator("pre.pd-json").textContent() ?? "", /api\.protocoldev\.test/u);
 
   console.log("Checking post-quantum key generation…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("pqc");
+  await switchTool(page, "pqc");
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
   const pqcResult = await page.locator("pre.pd-json").textContent();
@@ -133,7 +177,7 @@ try {
   assert.match(pqcResult ?? "", /"publicKeyBytes": 1184/u);
 
   console.log("Checking TLS ClientHello fingerprints…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("tls");
+  await switchTool(page, "tls");
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText("Inspection complete: 0 error(s), 0 warning(s).").waitFor();
   const tlsResult = await page.locator("pre.pd-json").textContent();
@@ -141,7 +185,7 @@ try {
   assert.match(tlsResult ?? "", /"ja4": "t13d0306h2_55b375c5d22e_ae33b6706940"/u);
 
   console.log("Checking Kerberos decoding…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("kerberos");
+  await switchTool(page, "kerberos");
   await page.getByLabel("Kerberos message or PAC (hex or Base64)").fill(kerberosFixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -150,7 +194,7 @@ try {
   assert.match(kerberosResult ?? "", /"principal": "krbtgt\/EXAMPLE\.COM"/u);
 
   console.log("Checking NTLM decoding…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ntlm");
+  await switchTool(page, "ntlm");
   await page.getByLabel("NTLM token (hex, Base64 or an Authorization header)").fill(ntlmFixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -159,7 +203,7 @@ try {
   assert.match(ntlmResult ?? "", /"user": "alice"/u);
 
   console.log("Checking SSH certificate decoding…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ssh");
+  await switchTool(page, "ssh");
   await page.getByLabel("OpenSSH key, certificate or packet bytes").fill(sshFixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -169,7 +213,7 @@ try {
   assert.match(sshResult ?? "", /SHA256:vDnmmTdSTOV\/QxvyT6PCKPDsQ\/Rg\/iOp2Ltu8Wm\+Jz8/u);
 
   console.log("Checking DKIM and ARC verification…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("email-auth");
+  await switchTool(page, "email-auth");
   await page.getByLabel("Raw message (.eml) or header block").fill(emailFixture);
   await page.getByLabel("DKIM public key record (optional)").fill(emailKeyFixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -181,7 +225,7 @@ try {
   assert.match(emailResult ?? "", /"arcInstances": 1/u);
 
   console.log("Checking SAML signature verification…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("saml");
+  await switchTool(page, "saml");
   await page.getByLabel("SAML message, Base64 blob, or Redirect binding URL").fill(samlFixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -191,7 +235,7 @@ try {
   assert.match(samlResult ?? "", /"nameId": "alice@example\.com"/u);
 
   console.log("Checking the WebRTC SDP comparison…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("webrtc");
+  await switchTool(page, "webrtc");
   await page.getByLabel("Input type").selectOption("compare");
   await page.getByLabel("SDP or hexadecimal STUN packet").fill(webrtcOfferFixture);
   await page.getByLabel("Answer session description (for the comparison)").fill(webrtcAnswerFixture);
@@ -215,7 +259,7 @@ try {
   assert.match(stunResult ?? "", /"messageIntegrityValid": true/u);
 
   console.log("Checking the QR payload decoder…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("qr-payload");
+  await switchTool(page, "qr-payload");
   await page.getByLabel("Decoded barcode content").fill(qrWifiFixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -231,7 +275,7 @@ try {
   assert.match(epcResult ?? "", /"value": "12\.34"/u);
 
   console.log("Checking the OTLP payload viewer…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("otlp");
+  await switchTool(page, "otlp");
   await page.getByLabel("OTLP payload (hex, Base64, or JSON)").fill(otlpFixture);
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -241,7 +285,7 @@ try {
   assert.match(otlpResult ?? "", /"service": "protocoldev-api"/u);
 
   console.log("Checking the DNS wire packet inspector…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("dns-wire");
+  await switchTool(page, "dns-wire");
   await page.getByLabel("DNS message (hexadecimal or Base64)").fill(await dnsFixture("response-a-dnssec.bin"));
   await page.getByLabel("DNSKEY and DS messages of the chain (optional)").fill(
     [
@@ -261,7 +305,7 @@ try {
   assert.match(dnsResult ?? "", /"zone": "cloudflare\.com\."/u);
 
   console.log("Checking the Parquet inspector…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("parquet");
+  await switchTool(page, "parquet");
   await page.getByLabel("Parquet file").setInputFiles(parquetFixture("row-groups.parquet"));
   await page.getByText(/Base64 characters loaded/u).waitFor();
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -273,7 +317,7 @@ try {
   assert.match(parquetResult ?? "", /"createdBy": "parquet-cpp-arrow version 21\.0\.0"/u);
 
   console.log("Checking the regular expression analyzer…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("regex");
+  await switchTool(page, "regex");
   await page.getByLabel("Pattern").fill("^(a+)+$");
   await page.getByLabel("Test string").fill(`${"a".repeat(24)}!`);
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -295,7 +339,7 @@ try {
   const vcFixtures = JSON.parse(
     await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/vc/fixtures.json"), "utf8")
   );
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("vc-simulator");
+  await switchTool(page, "vc-simulator");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("issuer");
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -339,7 +383,7 @@ try {
   const bleFixtures = JSON.parse(
     await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ble/fixtures.json"), "utf8")
   );
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ble");
+  await switchTool(page, "ble");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("advertising");
   await page.locator("section[aria-labelledby='input-title'] textarea").first().fill("0201060aff0d0007065009040b00");
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -381,7 +425,7 @@ try {
       automaticPresenceSimulation: true
     }
   });
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("passkey-session");
+  await switchTool(page, "passkey-session");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("register");
   await page.getByLabel("User name").fill("developer");
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -400,7 +444,7 @@ try {
   assert.match(authenticationResult ?? "", /"cnfJkt": "/u);
 
   console.log("Checking the A2A agent card validator…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("a2a");
+  await switchTool(page, "a2a");
   await page.getByLabel("Input type").selectOption("card");
   await page.getByLabel("Agent Card or trace (JSON)").fill(JSON.stringify(a2aFixtures["signed-card"].card));
   await page.getByLabel("Public key of the signature (JWK, optional)").fill(JSON.stringify(a2aFixtures["signed-card"].publicKey));
@@ -419,7 +463,7 @@ try {
   assert.match(a2aTraceResult ?? "", /"terminal": true/u);
 
   console.log("Checking the EMV chip card decoder…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("emv");
+  await switchTool(page, "emv");
   await page.getByLabel("APDU or data objects (hexadecimal)").fill("77269f2608a1b2c3d4e5f607189f2701809f10081234567890abcdef9f3602002a950500000000009000");
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
@@ -439,7 +483,7 @@ try {
   const sipFixtures = JSON.parse(
     await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/sip/fixtures.json"), "utf8")
   );
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("sip");
+  await switchTool(page, "sip");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("message");
   await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(sipFixtures.messages[2].text);
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -478,7 +522,7 @@ try {
   const ociFixtures = JSON.parse(
     await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/oci/fixtures.json"), "utf8")
   );
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("oci");
+  await switchTool(page, "oci");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("index");
   await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(ociFixtures.index.text);
   await page.getByLabel("Digest of the registry (optional)").fill(ociFixtures.index.digest);
@@ -517,7 +561,7 @@ try {
   const terraformFixtures = JSON.parse(
     await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/terraform/fixtures.json"), "utf8")
   );
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("terraform");
+  await switchTool(page, "terraform");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("plan");
   await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(terraformFixtures.planText);
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -537,7 +581,7 @@ try {
   const hl7Fixtures = JSON.parse(
     await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/hl7/fixtures.json"), "utf8")
   );
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("hl7");
+  await switchTool(page, "hl7");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("v2");
   await page
     .locator("section[aria-labelledby='input-title'] textarea")
@@ -566,7 +610,7 @@ try {
   const modbusFixtures = JSON.parse(
     await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/modbus/fixtures.json"), "utf8")
   );
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("modbus");
+  await switchTool(page, "modbus");
   await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("frame");
   await page
     .locator("section[aria-labelledby='input-title'] textarea")
@@ -591,7 +635,7 @@ try {
   assert.match(modbusFloatResult ?? "", /1234\.5677/u);
 
   console.log("Checking the inspector of the executables…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("executable");
+  await switchTool(page, "executable");
   await page.getByLabel("Program or library").setInputFiles(executableFixture("sample-exe64.elf"));
   await page.getByText(/Base64 characters loaded/u).waitFor();
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -618,7 +662,7 @@ try {
   assert.match(executableMachoResult ?? "", /"machine": "ARM64"/u);
 
   console.log("Checking the inspector of the manifests of C2PA…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("c2pa");
+  await switchTool(page, "c2pa");
   await page.getByLabel("Image, video, or manifest").setInputFiles(c2paFixture("C.jpg"));
   await page.getByText(/Base64 characters loaded/u).waitFor();
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -630,7 +674,7 @@ try {
   assert.match(c2paResult ?? "", /C2PA Signer/u);
 
   console.log("Checking the inspector of the files of ISO base media…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("isobmff");
+  await switchTool(page, "isobmff");
   await page.getByLabel("File or segment").setInputFiles(isobmffFixture("dashinit.mp4"));
   await page.getByText(/Base64 characters loaded/u).waitFor();
   await page.getByRole("button", { name: "Run inspection" }).click();
@@ -641,7 +685,7 @@ try {
   assert.match(isobmffResult ?? "", /"c2pa": true/u);
 
   console.log("Checking the inspector of the messages of OCPP…");
-  await page.locator("section[aria-labelledby='tool-picker-title'] select").selectOption("ocpp");
+  await switchTool(page, "ocpp");
   await page.getByRole("button", { name: "Run inspection" }).click();
   await page.getByText(/Inspection complete:/u).waitFor();
   const ocppMessage = await page.locator("pre.pd-json").textContent();
@@ -658,6 +702,11 @@ try {
   const ocppTrace = await page.locator("pre.pd-json").textContent();
   assert.match(ocppTrace ?? "", /"messages": 12/u);
   assert.match(ocppTrace ?? "", /follows the order of the protocol/u);
+
+  console.log("Checking a direct tool link…");
+  await page.goto(`${origin}/tools/ble/`);
+  await page.getByRole("heading", { name: "BLE advertising payload, GATT & HCI snoop viewer" }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/tools/ble/", "a tool page must load directly");
 
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");

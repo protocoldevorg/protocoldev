@@ -1,5 +1,9 @@
 @import "./tokens.css";
 
+/* Every workbench shares the same base as the site: no browser margin, so the
+   sticky header sits flush against the top of the viewport. */
+body { margin: 0; }
+
 .pd-global-header {
   position: sticky;
   top: 0;
@@ -611,6 +615,106 @@
 
 .pd-pill-ok { border-color: #c9d9cd; background: var(--pd-success-soft); color: var(--pd-success); }
 .pd-pill-bad { border-color: #e7c7c2; background: var(--pd-danger-soft); color: var(--pd-danger); }
+
+/* Toolbox tool index --------------------------------------------------- */
+.pd-tool-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.pd-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  background: var(--pd-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.pd-tool-card:hover,
+.pd-tool-card:focus-visible {
+  border-color: var(--pd-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(27, 36, 31, 0.08);
+}
+
+.pd-tool-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pd-tool-card-head strong { font-size: 15.5px; line-height: 1.35; }
+
+.pd-tool-card-copy {
+  color: var(--pd-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.pd-tool-card-spec {
+  margin-top: auto;
+  color: var(--pd-accent);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.pd-tool-back { margin: 10px 0 0; font-size: 14px; }
+.pd-tool-back a { color: var(--pd-accent); font-weight: 650; text-decoration: none; }
+.pd-tool-back a:hover { text-decoration: underline; }
+
+/* Toolbox search ------------------------------------------------------- */
+.pd-tool-search .pd-field { max-width: 520px; }
+
+.pd-tool-search .pd-input {
+  font-size: 15px;
+  padding: 11px 14px;
+}
+
+.pd-tool-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.pd-tool-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 13px;
+  border: 1px solid var(--pd-border);
+  border-radius: 10px;
+  background: var(--pd-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.pd-tool-link:hover,
+.pd-tool-link:focus-visible {
+  border-color: var(--pd-accent);
+  background: var(--pd-silk-pearl, var(--pd-surface));
+}
+
+.pd-tool-link strong { font-size: 14.5px; line-height: 1.35; }
+.pd-tool-link span { color: var(--pd-muted); font-size: 13px; line-height: 1.45; }
+
+.pd-tool-link[aria-current="page"] {
+  border-color: var(--pd-accent);
+  box-shadow: inset 3px 0 0 var(--pd-accent);
+}
 
 /* Narrow screens ------------------------------------------------------- */
 @media (max-width: 720px) {

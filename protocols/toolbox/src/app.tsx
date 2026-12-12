@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { errorMessage, stableJson, type InspectionResult } from "./engines/common";
+import { basePath, indexPath, toolIdFromLocation, toolPath } from "./router";
 import { toolById, tools, type ToolDefinition, type ToolField } from "./tools";
 
 function initialValues(tool: ToolDefinition): Record<string, string> {
@@ -101,25 +102,156 @@ function Result({ result }: { result: InspectionResult }) {
   </>;
 }
 
+function setMeta(name: string, content: string) {
+  let tag = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.setAttribute("name", name);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute("content", content);
+}
+
+function setCanonical(href: string) {
+  let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement("link");
+    link.setAttribute("rel", "canonical");
+    document.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+}
+
+function matchesQuery(tool: ToolDefinition, query: string): boolean {
+  if (!query) return true;
+  const haystack = `${tool.label} ${tool.shortLabel} ${tool.id} ${tool.description} ${tool.spec.label}`.toLowerCase();
+  return query.split(/\s+/u).filter(Boolean).every((term) => haystack.includes(term));
+}
+
+/**
+ * The search box at the top of every Toolbox page. It filters all the tools
+ * and links to the page of each tool.
+ */
+function ToolSearch({ currentId, limit, onNavigate }: { currentId?: string | null; limit?: number; onNavigate: (id: string) => void }) {
+  const base = basePath();
+  const [query, setQuery] = useState("");
+  const normalized = query.trim().toLowerCase();
+  const matches = useMemo(() => tools.filter((tool) => matchesQuery(tool, normalized)), [normalized]);
+  const visible = limit ? matches.slice(0, limit) : matches;
+
+  return <section className="pd-panel pd-tool-search" aria-labelledby="tool-search-title">
+    <h2 id="tool-search-title" className="pd-panel-title">Search the tools</h2>
+    <label className="pd-field">
+      <span className="pd-field-label">Find a tool</span>
+      <input className="pd-input" type="search" value={query} spellCheck={false} autoComplete="off"
+        placeholder="Search all tools, for example protobuf, SAML, or JA3"
+        onChange={(event) => setQuery(event.target.value)} />
+    </label>
+    <p className="pd-panel-copy" role="status">
+      {normalized
+        ? `${matches.length} of ${tools.length} tools match “${query.trim()}”.`
+        : `Type to filter the ${tools.length} tools. Every tool has its own page.`}
+    </p>
+    {visible.length > 0 && <ul className="pd-tool-list">
+      {visible.map((item) => <li key={item.id}>
+        <a className="pd-tool-link" href={toolPath(item.id, base)} aria-current={item.id === currentId ? "page" : undefined} onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+          event.preventDefault();
+          onNavigate(item.id);
+        }}>
+          <strong>{item.label}</strong>
+          <span>{item.description}</span>
+        </a>
+      </li>)}
+    </ul>}
+    {limit && matches.length > visible.length && <p className="pd-panel-copy">
+      <a href={indexPath(base)}>Show all {matches.length} matching tools →</a>
+    </p>}
+  </section>;
+}
+
+function ToolIndex({ onNavigate }: { onNavigate: (id: string) => void }) {
+  const base = basePath();
+  return <main className="pd-page" style={{ width: "min(1080px, calc(100% - 30px))", margin: "0 auto" }}>
+    <header className="pd-page-head">
+      <div className="pd-page-head-text">
+        <p className="pd-eyebrow">CLIENT-SIDE PROTOCOL INSPECTION</p>
+        <h1 className="pd-page-title">Protocol Toolbox</h1>
+        <p className="pd-page-lede">Every tool has its own page. Inspect protocol messages, schemas, certificates, policies, streams, and schedules without uploading anything.</p>
+      </div>
+      <nav className="pd-spec-links pd-spec-links-top" aria-label="Specification">
+        <span className="pd-spec-links-label">Tools</span>
+        <span className="pd-pill">{tools.length}</span>
+      </nav>
+    </header>
+
+    <div className="pd-notice"><strong>Private by default.</strong> Every tool runs locally in this page. Nothing is logged or saved. The MCP endpoint tool is the only exception and sends requests only after you enter an endpoint and run the inspection.</div>
+
+    <ToolSearch onNavigate={onNavigate} />
+
+    <section className="pd-panel" aria-labelledby="tool-list-title">
+      <h2 id="tool-list-title" className="pd-panel-title">All tools</h2>
+      <ul className="pd-tool-grid">
+        {tools.map((item) => <li key={item.id}>
+          <a className="pd-tool-card" href={toolPath(item.id, base)} onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+            event.preventDefault();
+            onNavigate(item.id);
+          }}>
+            <span className="pd-tool-card-head">
+              <strong>{item.label}</strong>
+            </span>
+            <span className="pd-tool-card-copy">{item.description}</span>
+            <span className="pd-tool-card-spec">{item.spec.label} ↗</span>
+          </a>
+        </li>)}
+      </ul>
+    </section>
+  </main>;
+}
+
 export function App() {
-  const initialId = window.location.hash.slice(1);
-  const [toolId, setToolId] = useState(toolById.has(initialId) ? initialId : tools[0].id);
-  const tool = toolById.get(toolId) ?? tools[0];
-  const [values, setValues] = useState<Record<string, string>>(() => initialValues(tool));
+  const [toolId, setToolId] = useState<string | null>(() => toolIdFromLocation());
+  const tool = toolId ? toolById.get(toolId) ?? null : null;
+  // The inputs are kept per tool so switching tools never clears the values of
+  // the tool that is open.
+  const [valuesByTool, setValuesByTool] = useState<Record<string, Record<string, string>>>({});
+  const values = tool ? valuesByTool[tool.id] ?? initialValues(tool) : {};
   const [result, setResult] = useState<InspectionResult | null>(null);
   const [status, setStatus] = useState<{ kind: "info" | "success" | "error"; text: string } | null>(null);
   const [running, setRunning] = useState(false);
 
+  const base = useMemo(() => basePath(), []);
+
   useEffect(() => {
-    setValues(initialValues(tool));
+    const onPopState = () => setToolId(toolIdFromLocation());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!tool) {
+      document.title = "Protocol Toolbox · ProtocolDev";
+      setMeta("description", "Private, browser-based protocol inspection tools from ProtocolDev.");
+      setCanonical(`${window.location.origin}${indexPath(base)}`);
+      return;
+    }
+    document.title = `${tool.label} · Protocol Toolbox · ProtocolDev`;
+    setMeta("description", tool.description);
+    setCanonical(`${window.location.origin}${toolPath(tool.id, base)}`);
     setResult(null);
     setStatus(null);
-    window.history.replaceState(null, "", `#${tool.id}`);
-  }, [tool]);
+  }, [tool, base]);
 
-  const opportunityCount = useMemo(() => new Set(tools.map((item) => item.opportunity)).size, []);
+  function navigate(id: string | null) {
+    const target = id ? toolPath(id, base) : indexPath(base);
+    window.history.pushState({ tool: id }, "", target);
+    setToolId(id);
+    window.scrollTo({ top: 0 });
+  }
 
   async function run() {
+    if (!tool) return;
     setRunning(true);
     setStatus(null);
     try {
@@ -136,12 +268,19 @@ export function App() {
     }
   }
 
+  if (!tool) return <ToolIndex onNavigate={(id) => navigate(id)} />;
+
   return <main className="pd-page" style={{ width: "min(1080px, calc(100% - 30px))", margin: "0 auto" }}>
     <header className="pd-page-head">
       <div className="pd-page-head-text">
-        <p className="pd-eyebrow">CLIENT-SIDE PROTOCOL INSPECTION</p>
-        <h1 className="pd-page-title">Protocol Toolbox</h1>
-        <p className="pd-page-lede">Inspect protocol messages, schemas, certificates, policies, streams, and schedules. Sensitive inputs stay in your browser unless you explicitly request a remote MCP inspection.</p>
+        <p className="pd-eyebrow">PROTOCOL TOOLBOX</p>
+        <h1 className="pd-page-title">{tool.label}</h1>
+        <p className="pd-page-lede">{tool.description}</p>
+        <p className="pd-tool-back"><a href={indexPath(base)} onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+          event.preventDefault();
+          navigate(null);
+        }}>← All toolbox tools</a></p>
       </div>
       <nav className="pd-spec-links pd-spec-links-top" aria-label="Specification">
         <span className="pd-spec-links-label">Spec</span>
@@ -149,23 +288,17 @@ export function App() {
       </nav>
     </header>
 
-    <div className="pd-notice"><strong>Private by default.</strong> The {opportunityCount} implemented tools run locally in this page. Nothing is logged or saved. The MCP endpoint tool is the only exception and sends requests only after you enter an endpoint and run the inspection. The passkey workbench keeps a registered credential in the memory of the tab and forgets it when the tab is closed.</div>
+    <ToolSearch currentId={tool.id} limit={8} onNavigate={(id) => navigate(id)} />
 
-    <section className="pd-panel" aria-labelledby="tool-picker-title">
-      <h2 id="tool-picker-title" className="pd-panel-title">Choose a tool</h2>
-      <label className="pd-field">
-        <span className="pd-field-label">Tool</span>
-        <select className="pd-select" value={tool.id} onChange={(event) => setToolId(event.target.value)}>
-          {tools.map((item) => <option value={item.id} key={item.id}>{item.label} · {item.opportunity}</option>)}
-        </select>
-      </label>
-      <p className="pd-panel-copy">{tool.description}</p>
-    </section>
+    <div className="pd-notice"><strong>Private by default.</strong> This tool runs locally in your browser. Nothing is logged or saved. All {tools.length} toolbox tools run locally in this page; only the MCP endpoint tool reaches the network, and only after you ask it to.</div>
 
     <section className="pd-panel" aria-labelledby="input-title">
       <h2 id="input-title" className="pd-panel-title">Input</h2>
-      {tool.fields.map((field) => <Field key={field.name} field={field} value={values[field.name] ?? ""} values={values} onChange={(value) => setValues((current) => ({ ...current, [field.name]: value }))} />)}
-      <button className="pd-button pd-button-primary" type="button" onClick={run} disabled={running}>{running ? "Inspecting…" : tool.id === "mcp" && values.endpoint.trim() ? "Inspect endpoint" : "Run inspection"}</button>
+      {tool.fields.map((field) => <Field key={field.name} field={field} value={values[field.name] ?? ""} values={values} onChange={(value) => setValuesByTool((current) => ({
+        ...current,
+        [tool.id]: { ...(current[tool.id] ?? initialValues(tool)), [field.name]: value }
+      }))} />)}
+      <button className="pd-button pd-button-primary" type="button" onClick={run} disabled={running}>{running ? "Inspecting…" : tool.id === "mcp" && (values.endpoint ?? "").trim() ? "Inspect endpoint" : "Run inspection"}</button>
     </section>
 
     {status && <div className="pd-notice" role={status.kind === "error" ? "alert" : "status"}>{status.text}</div>}

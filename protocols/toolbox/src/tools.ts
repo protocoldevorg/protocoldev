@@ -26,7 +26,6 @@ export interface ToolField {
 
 export interface ToolDefinition {
   id: string;
-  opportunity: string;
   label: string;
   shortLabel: string;
   description: string;
@@ -56,7 +55,6 @@ function resultFromEndpoint(endpoint: McpEndpointResult): InspectionResult {
 export const tools: ToolDefinition[] = [
   {
     id: "mcp",
-    opportunity: "OP-12",
     label: "MCP schema & endpoint linter",
     shortLabel: "MCP",
     description: "Lint MCP tool definitions and their JSON Schemas, or connect to an explicit Streamable HTTP endpoint and inspect the advertised tools.",
@@ -74,7 +72,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "mcp-wire",
-    opportunity: "OP-12",
     label: "MCP JSON-RPC & SSE frames",
     shortLabel: "MCP frames",
     description: "Inspect MCP JSON-RPC requests, responses, notifications, and Server-Sent Events frames.",
@@ -90,7 +87,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "llm-stream",
-    opportunity: "OP-15",
     label: "LLM stream & tool-call analyzer",
     shortLabel: "LLM streams",
     description: "Parse OpenAI, Anthropic, SSE, and NDJSON streams; inspect malformed JSON, timing markers, usage, and accumulated tool calls.",
@@ -106,7 +102,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "protobuf",
-    opportunity: "OP-32",
     label: "Protobuf wire & schema inspector",
     shortLabel: "Protobuf",
     description: "Decode raw protobuf fields and varints, or apply an inline .proto schema to resolve field names and types.",
@@ -124,7 +119,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "ctap2",
-    opportunity: "OP-01",
     label: "CTAP2 CBOR inspector",
     shortLabel: "CTAP2",
     description: "Decode CTAP2 commands, integer-keyed parameters, COSE keys, and status errors without uploading the payload.",
@@ -139,7 +133,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "x509",
-    opportunity: "OP-54",
     label: "X.509 & PKCS#10 inspector",
     shortLabel: "X.509",
     description: "Inspect certificates, certificate chains, and PKCS#10 requests, including SANs, validity, algorithms, fingerprints, and extensions.",
@@ -154,7 +147,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "csp",
-    opportunity: "OP-68",
     label: "CSP & browser policy evaluator",
     shortLabel: "CSP",
     description: "Evaluate Content Security Policy, Permissions-Policy, and Trusted Types together using Google's CSP evaluator.",
@@ -171,7 +163,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "cron",
-    opportunity: "OP-56",
     label: "Cron & DST schedule simulator",
     shortLabel: "Cron",
     description: "Expand cron expressions in two IANA time zones and identify daylight-saving shifts or repeated wall-clock times.",
@@ -190,7 +181,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "binary-json",
-    opportunity: "OP-33",
     label: "Binary JSON-family inspector",
     shortLabel: "Binary JSON",
     description: "Detect and decode MessagePack, BSON, and CBOR, with a normalized JSON view. Select a format when auto-detection is ambiguous.",
@@ -206,7 +196,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "token-exchange",
-    opportunity: "OP-04",
     label: "OAuth token exchange builder",
     shortLabel: "Token exchange",
     description: "Build an RFC 8693 token-exchange request and inspect the subject, actor, and nested act delegation chain.",
@@ -228,7 +217,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "dpop",
-    opportunity: "OP-04",
     label: "DPoP proof inspector",
     shortLabel: "DPoP",
     description: "Generate an ephemeral browser DPoP proof or verify a proof's signature, method, target, freshness, and access-token binding.",
@@ -248,7 +236,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "tls",
-    opportunity: "OP-16",
     label: "TLS ClientHello & fingerprint inspector",
     shortLabel: "TLS ClientHello",
     description: "Decode a TLS 1.2/1.3 ClientHello, enumerate cipher suites and extensions, and calculate JA3 and JA4 fingerprints without opening a network connection.",
@@ -263,7 +250,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "pqc",
-    opportunity: "OP-71",
     label: "Post-quantum key & signature simulator",
     shortLabel: "PQC",
     description: "Generate ML-KEM and ML-DSA keys, encapsulate or decapsulate shared secrets, and create or verify detached signatures locally in your browser.",
@@ -297,7 +283,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "kerberos",
-    opportunity: "OP-05",
     label: "Kerberos ticket & PAC decoder",
     shortLabel: "Kerberos",
     description: "Decode Kerberos v5 messages and Windows PAC blobs: principals, ticket flags, encryption types, KDC errors, and PAC group SIDs.",
@@ -317,7 +302,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "ntlm",
-    opportunity: "OP-06",
     label: "NTLM challenge-response inspector",
     shortLabel: "NTLM",
     description: "Decode NTLM Type 1/2/3 messages: negotiate flags, server challenge, target info AV pairs, NTLMv2 responses and the MIC.",
@@ -332,7 +316,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "ssh",
-    opportunity: "OP-08",
     label: "SSH packet, key & certificate inspector",
     shortLabel: "SSH",
     description: "Decode OpenSSH public keys and certificates (principals, extensions, validity) and SSH binary packets including the KEXINIT algorithm negotiation.",
@@ -352,7 +335,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "saml",
-    opportunity: "OP-10",
     label: "SAML message & XML-DSig debugger",
     shortLabel: "SAML",
     description: "Decodes SAML messages from the HTTP-POST and HTTP-Redirect bindings, verifies the XML-DSig signatures of the response and the assertion, and checks the audience, issuer, recipient, and validity window.",
@@ -379,7 +361,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "email-auth",
-    opportunity: "OP-22",
     label: "Email header auth chain & ARC verifier",
     shortLabel: "Email auth",
     description: "Verify DKIM body and header hashes, check the ARC chain and seals, and evaluate DMARC alignment for a raw message. Signatures are checked locally when the DKIM public key is supplied.",
@@ -402,7 +383,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "otlp",
-    opportunity: "OP-51",
     label: "OTLP trace, metric & log payload viewer",
     shortLabel: "OTLP",
     description: "Decodes the OpenTelemetry payloads that the exporters send to a collector: the protobuf and the JSON encoding of the trace, metric, and log export requests with the span tree and the attributes.",
@@ -417,7 +397,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "qr-payload",
-    opportunity: "OP-73",
     label: "QR & barcode payload decoder",
     shortLabel: "QR payloads",
     description: "Decodes the structured content of QR codes and barcodes: Wi-Fi credentials, vCards, vCalendars, EMV merchant codes, EPC and SEPA payment codes, GS1 element strings, and the URI schemes of authenticator and wallet apps.",
@@ -432,7 +411,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "dns-wire",
-    opportunity: "OP-18",
     label: "DNS wire packet & DNSSEC chain inspector",
     shortLabel: "DNS",
     description: "Decodes a DNS message from the wire format with its header flags, the questions, the resource records, and the EDNS0 options, verifies the RRSIG signatures with the DNSKEY records, and rebuilds the chain of trust from the DS records.",
@@ -462,7 +440,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "parquet",
-    opportunity: "OP-61",
     label: "Parquet footer, row-group & column inspector",
     shortLabel: "Parquet",
     description: "Reads the footer of a Parquet file and shows the schema, the row groups, the column chunks with their encodings and compression, and the column statistics. The file is read in the browser and never uploaded.",
@@ -482,7 +459,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "vc-simulator",
-    opportunity: "OP-03",
     label: "OpenID4VCI & OpenID4VP credential issuer and wallet simulator",
     shortLabel: "VC simulator",
     description: "Builds the metadata of a credential issuer, a credential offer, and the response of a token endpoint that issues a credential, then builds the requests of a wallet and of a verifier with a real DPoP proof and a selective disclosure.",
@@ -581,7 +557,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "passkey-session",
-    opportunity: "OP-02",
     label: "Passkey-to-session ceremony workbench",
     shortLabel: "Passkey",
     description: "Runs a real passkey ceremony in the browser, verifies the authenticator data and the assertion signature with WebCrypto, opens a session that is bound to the passkey and to a device key, and checks an OIDC ID token against the ceremony.",
@@ -648,7 +623,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "a2a",
-    opportunity: "OP-13",
     label: "A2A Agent Card validator & task lifecycle simulator",
     shortLabel: "A2A",
     description: "Validates an Agent Card against the v1.0 data model, verifies the JSON Web Signature of the card with the JCS canonicalization of the specification, and replays a trace of task states through the state machine of the protocol.",
@@ -690,7 +664,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "ble",
-    opportunity: "OP-28",
     label: "BLE advertising payload, GATT & HCI snoop viewer",
     shortLabel: "BLE",
     description: "Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format btsnoop, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute.",
@@ -737,7 +710,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "emv",
-    opportunity: "OP-35",
     label: "EMV chip card BER-TLV & APDU decoder",
     shortLabel: "EMV",
     description: "Decodes an ISO 7816-4 command or response, explains the status word, and parses the BER-TLV data objects of the EMV application layer with their names and values. The cardholder number and the track data are masked in the findings.",
@@ -760,7 +732,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "regex",
-    opportunity: "OP-57",
     label: "Regex step-through & ReDoS analyzer",
     shortLabel: "Regex",
     description: "Parses a regular expression, reports the structural risks of a catastrophic backtracking, and simulates the search of the engine with a step budget so that the behaviour on untrusted input becomes visible.",
@@ -783,7 +754,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "webrtc",
-    opportunity: "OP-21",
     label: "WebRTC SDP diff & STUN packet inspector",
     shortLabel: "WebRTC",
     description: "Parses SDP session descriptions with codecs, ICE candidates, and DTLS details, compares an offer with an answer, and decodes STUN and TURN packets.",
@@ -817,7 +787,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "terraform",
-    opportunity: "OP-60",
     label: "Terraform plan summarizer & secret redactor",
     shortLabel: "Terraform",
     description: "Summarizes what a plan changes, with the counts of the command line of Terraform, names the attributes that Terraform marked as sensitive, points at the values that look like a secret and that travel in clear text, and builds a copy of the plan or of the state that may be shared.",
@@ -853,7 +822,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "ocpp",
-    opportunity: "OP-39",
     label: "OCPP 1.6J & 2.0.1 message inspector",
     shortLabel: "OCPP messages",
     description: "Decodes the frames of the Open Charge Point Protocol, in the versions 1.6J and 2.0.1, checks the payload of every message against the schema of the version, decodes the measures with their multiplier, explains the error of the protocol, and follows the order of the messages of a session. The frames stay in the browser.",
@@ -899,7 +867,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "modbus",
-    opportunity: "OP-37",
     label: "Modbus frame builder, checksum & float order viewer",
     shortLabel: "Modbus",
     description: "Reads a frame of the serial line, of TCP, or of the serial line in ASCII, tells what the function code means, verifies the checksum, explains the exceptions, compares a request with its answer, builds a frame, and reads the registers of a float under the four orders of the bytes.",
@@ -1006,7 +973,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "executable",
-    opportunity: "OP-47",
     label: "ELF, PE & Mach-O executable header inspector",
     shortLabel: "Executables",
     description: "Reads the headers of a program of Linux, of Windows, or of macOS: the architecture, the sections, the segments, the libraries that it links to, the imports and the exports, the entry point, the build identifier, the symbols, and the signature. The file is read in the browser and never uploaded.",
@@ -1041,7 +1007,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "hl7",
-    opportunity: "OP-64",
     label: "HL7 v2 segment decoder & PHI redactor",
     shortLabel: "HL7 v2 & FHIR",
     description: "Names every segment, field, and component of a message of HL7 v2, reads the codes of the tables of the standard, checks the structure of the message, and builds a copy of the message or of the document of FHIR with the identifiers of the patients replaced.",
@@ -1076,7 +1041,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "oci",
-    opportunity: "OP-59",
     label: "OCI manifest, config & layer inspector",
     shortLabel: "OCI images",
     description: "Reads the index of an image with its platforms and its attestations, the manifest with the configuration and the layers, the configuration with the ports, the environment, and the history of the build, and the archives of the layers with their files, their permissions, and the whiteout files.",
@@ -1130,7 +1094,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "sip",
-    opportunity: "OP-41",
     label: "SIP ladder diagram & response code debugger",
     shortLabel: "SIP",
     description: "Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, and parses the session descriptions and the packets of RTP and of RTCP.",
@@ -1176,7 +1139,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "c2pa",
-    opportunity: "OP-09",
     label: "C2PA manifest & JUMBF tree viewer",
     shortLabel: "C2PA",
     description: "Reads the manifest of C2PA of an image or of a video: the tree of the boxes of JUMBF, the active manifest, the ingredients, the assertions, the claim, the signature of COSE with the chain of the certificates, and the hash of the content that the manifest declares. The file is read in the browser and never uploaded.",
@@ -1196,7 +1158,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "isobmff",
-    opportunity: "OP-46",
     label: "ISOBMFF / MP4 / CMAF box tree & track inspector",
     shortLabel: "MP4 boxes",
     description: "Reads the tree of the boxes of a file of MP4, of CMAF, or of a segment of DASH: the brands of the file, the tracks with their codecs and their durations, the fragments with their sequence numbers, the header of the protection of the system, and the box that carries a manifest of C2PA. The file is read in the browser and never uploaded.",
@@ -1216,7 +1177,6 @@ export const tools: ToolDefinition[] = [
   },
   {
     id: "cache-cookie",
-    opportunity: "OP-69",
     label: "HTTP cache & cookie checker",
     shortLabel: "Cache & cookies",
     description: "Simulate Cache-Control freshness and check Set-Cookie security, scope, SameSite, and host-prefix rules.",

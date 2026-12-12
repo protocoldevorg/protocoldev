@@ -8,6 +8,9 @@ preview_urls = false
 pattern = "tools.protocoldev.org"
 custom_domain = true
 
+[[routes]]
+pattern = "protocoldev.org/tools/*"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"

@@ -45,6 +45,7 @@ import { inspectC2pa } from "../src/engines/c2pa";
 import { inspectIsoBmff } from "../src/engines/isobmff";
 import { inspectOcpp } from "../src/engines/ocpp";
 import opportunityCatalog from "../src/opportunities.json";
+import roadmap from "../src/roadmap.json";
 import { tools } from "../src/tools";
 
 const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
@@ -61,7 +62,27 @@ describe("opportunity coverage", () => {
       .filter((item) => item.implementation === "available")
       .map((item) => item.id)
       .sort();
-    expect(implemented).toEqual([...new Set(tools.map((tool) => tool.opportunity))].sort());
+    // The roadmap ids stay internal: they are tracked in `src/roadmap.json`
+    // and never rendered in the public Toolbox. A few roadmap rows cover more
+    // than one tool, so the comparison uses the distinct set of ids.
+    expect(implemented).toEqual([...new Set(Object.values(roadmap))].sort());
+    expect(Object.keys(roadmap).sort()).toEqual(tools.map((tool) => tool.id).sort());
+  });
+});
+
+describe("public tool metadata", () => {
+  it("keeps the public tool list in sync with the tool definitions", async () => {
+    const published = JSON.parse(
+      await readFile(fileURLToPath(new URL("../tools.json", import.meta.url)), "utf8")
+    );
+    expect(published.tools.map((tool: { id: string }) => tool.id)).toEqual(tools.map((tool) => tool.id));
+    for (const tool of published.tools) {
+      const definition = tools.find((entry) => entry.id === tool.id);
+      expect(tool.label).toBe(definition?.label);
+      expect(tool.description).toBe(definition?.description);
+      expect(tool.spec).toEqual(definition?.spec);
+      expect(JSON.stringify(tool)).not.toMatch(/OP-\d+/u);
+    }
   });
 });
 
