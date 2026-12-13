@@ -740,7 +740,7 @@ try {
   assert.match(canUds ?? "", /the number of identification of the vehicle/u);
 
   console.log("Checking the inspector of the tables of Iceberg and of Delta Lake…");
-  await switchTool(page, "lake");
+  await switchTool(page, origin, "lake");
   await page.locator("section[aria-labelledby='input-title'] input[type='file']").setInputFiles(lakeFixture("iceberg-metadata.json"));
   await page.getByText(/Base64 characters loaded/u).waitFor();
   await page.getByRole("button", { name: "Run inspection" }).click();
