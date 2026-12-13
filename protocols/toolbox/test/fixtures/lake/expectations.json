@@ -1,0 +1,391 @@
+{
+ "iceberg": {
+  "tableUuid": "a1aeb1ef-7fda-4944-a0a7-28b6c3aaa2ec",
+  "currentSnapshotId": "2778665533277163450",
+  "currentSchemaId": 1,
+  "snapshots": [
+   {
+    "id": "5601715595085435886",
+    "parentId": null,
+    "sequenceNumber": 1,
+    "operation": "append",
+    "addedFiles": 2,
+    "totalFiles": 2,
+    "totalRecords": 3,
+    "schemaId": 0
+   },
+   {
+    "id": "5180757353720584424",
+    "parentId": "5601715595085435886",
+    "sequenceNumber": 2,
+    "operation": "append",
+    "addedFiles": 1,
+    "totalFiles": 3,
+    "totalRecords": 5,
+    "schemaId": 0
+   },
+   {
+    "id": "29304191083354811",
+    "parentId": "5180757353720584424",
+    "sequenceNumber": 3,
+    "operation": "append",
+    "addedFiles": 1,
+    "totalFiles": 4,
+    "totalRecords": 6,
+    "schemaId": 1
+   },
+   {
+    "id": "5440949355549648492",
+    "parentId": "29304191083354811",
+    "sequenceNumber": 4,
+    "operation": "delete",
+    "addedFiles": 0,
+    "totalFiles": 3,
+    "totalRecords": 5,
+    "schemaId": 1
+   },
+   {
+    "id": "2778665533277163450",
+    "parentId": "5440949355549648492",
+    "sequenceNumber": 5,
+    "operation": "append",
+    "addedFiles": 1,
+    "totalFiles": 4,
+    "totalRecords": 6,
+    "schemaId": 1
+   }
+  ],
+  "schemas": [
+   {
+    "id": 0,
+    "fields": [
+     {
+      "id": 1,
+      "name": "event_id",
+      "type": "long",
+      "required": true
+     },
+     {
+      "id": 2,
+      "name": "country",
+      "type": "string",
+      "required": true
+     },
+     {
+      "id": 3,
+      "name": "amount",
+      "type": "double",
+      "required": true
+     },
+     {
+      "id": 4,
+      "name": "occurred_at",
+      "type": "timestamp",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": 1,
+    "fields": [
+     {
+      "id": 1,
+      "name": "event_id",
+      "type": "long",
+      "required": true
+     },
+     {
+      "id": 2,
+      "name": "country",
+      "type": "string",
+      "required": true
+     },
+     {
+      "id": 3,
+      "name": "amount",
+      "type": "double",
+      "required": true
+     },
+     {
+      "id": 4,
+      "name": "occurred_at",
+      "type": "timestamp",
+      "required": false
+     },
+     {
+      "id": 5,
+      "name": "session_id",
+      "type": "string",
+      "required": false
+     }
+    ]
+   }
+  ],
+  "manifests": [
+   {
+    "file": "29c8a883-9b1e-4176-aa61-ca97226628a5-m0.avro",
+    "length": 4673,
+    "specId": 0,
+    "content": 0,
+    "sequenceNumber": 5,
+    "minSequenceNumber": 5,
+    "addedSnapshotId": "2778665533277163450",
+    "addedFiles": 1,
+    "existingFiles": 0,
+    "deletedFiles": 0,
+    "addedRows": 1,
+    "partitions": [
+     {
+      "containsNull": false,
+      "lowerBound": "fr",
+      "upperBound": "fr"
+     }
+    ]
+   },
+   {
+    "file": "9be4aa78-bd0f-42cf-9781-a2f2aad4da3a-m0.avro",
+    "length": 4675,
+    "specId": 0,
+    "content": 0,
+    "sequenceNumber": 3,
+    "minSequenceNumber": 3,
+    "addedSnapshotId": "29304191083354811",
+    "addedFiles": 1,
+    "existingFiles": 0,
+    "deletedFiles": 0,
+    "addedRows": 1,
+    "partitions": [
+     {
+      "containsNull": false,
+      "lowerBound": "de",
+      "upperBound": "de"
+     }
+    ]
+   },
+   {
+    "file": "9b770dfd-548c-4b03-ac3e-efd9bc49431e-m0.avro",
+    "length": 4616,
+    "specId": 0,
+    "content": 0,
+    "sequenceNumber": 2,
+    "minSequenceNumber": 2,
+    "addedSnapshotId": "5180757353720584424",
+    "addedFiles": 1,
+    "existingFiles": 0,
+    "deletedFiles": 0,
+    "addedRows": 2,
+    "partitions": [
+     {
+      "containsNull": false,
+      "lowerBound": "us",
+      "upperBound": "us"
+     }
+    ]
+   },
+   {
+    "file": "7e275f9a-a1c1-4575-a166-6bf005536f27-m0.avro",
+    "length": 4678,
+    "specId": 0,
+    "content": 0,
+    "sequenceNumber": 4,
+    "minSequenceNumber": 1,
+    "addedSnapshotId": "5440949355549648492",
+    "addedFiles": 0,
+    "existingFiles": 1,
+    "deletedFiles": 0,
+    "addedRows": 0,
+    "partitions": [
+     {
+      "containsNull": false,
+      "lowerBound": "de",
+      "upperBound": "de"
+     }
+    ]
+   }
+  ],
+  "entries": [
+   {
+    "status": 1,
+    "snapshotId": "2778665533277163450",
+    "file": "00000-0-29c8a883-9b1e-4176-aa61-ca97226628a5.parquet",
+    "format": "PARQUET",
+    "content": 0,
+    "partition": {
+     "country": "fr"
+    },
+    "recordCount": 1,
+    "fileSize": 1986,
+    "lowerBounds": {
+     "1": "0700000000000000",
+     "2": "6672",
+     "3": "0000000000805140",
+     "4": "0086e13b240a0600"
+    }
+   }
+  ],
+  "deletes": []
+ },
+ "delta": {
+  "version": 2,
+  "history": [
+   {
+    "version": 0,
+    "operation": "WRITE",
+    "timestamp": 1797183533707,
+    "added": 2,
+    "removed": 0,
+    "rows": 3
+   },
+   {
+    "version": 1,
+    "operation": "WRITE",
+    "timestamp": 1797183533710,
+    "added": 1,
+    "removed": 0,
+    "rows": 2
+   },
+   {
+    "version": 2,
+    "operation": "WRITE",
+    "timestamp": 1797183533713,
+    "added": 1,
+    "removed": 3,
+    "rows": 1
+   }
+  ],
+  "commits": [
+   {
+    "file": "delta-00000000000000000000.json",
+    "actions": [
+     {
+      "kind": "protocol",
+      "minReaderVersion": 1,
+      "minWriterVersion": 2
+     },
+     {
+      "kind": "metadata",
+      "name": "clicks",
+      "partitionColumns": [
+       "country"
+      ],
+      "fields": [
+       "event_id",
+       "country",
+       "amount"
+      ]
+     },
+     {
+      "kind": "add",
+      "path": "country=fr/part-00000-94d5e6ee-5eb3-4da2-b44d-e9ddbc2b41d2-c000.snappy.parquet",
+      "size": 802,
+      "partitionValues": {
+       "country": "fr"
+      },
+      "records": 1
+     },
+     {
+      "kind": "add",
+      "path": "country=de/part-00000-78a7eb4f-eb51-4560-9c18-f18e000385c7-c000.snappy.parquet",
+      "size": 820,
+      "partitionValues": {
+       "country": "de"
+      },
+      "records": 2
+     },
+     {
+      "kind": "commitInfo",
+      "operation": "WRITE",
+      "engine": "delta-rs:py-1.2.1",
+      "added": 2,
+      "removed": 0
+     }
+    ]
+   },
+   {
+    "file": "delta-00000000000000000001.json",
+    "actions": [
+     {
+      "kind": "add",
+      "path": "country=us/part-00000-9440bddc-b798-44ba-b6d8-1f4785089f69-c000.snappy.parquet",
+      "size": 820,
+      "partitionValues": {
+       "country": "us"
+      },
+      "records": 2
+     },
+     {
+      "kind": "commitInfo",
+      "operation": "WRITE",
+      "engine": "delta-rs:py-1.2.1",
+      "added": 1,
+      "removed": 0
+     }
+    ]
+   },
+   {
+    "file": "delta-00000000000000000002.json",
+    "actions": [
+     {
+      "kind": "metadata",
+      "name": null,
+      "partitionColumns": [
+       "country"
+      ],
+      "fields": [
+       "event_id",
+       "country",
+       "amount",
+       "session_id"
+      ]
+     },
+     {
+      "kind": "remove",
+      "path": "country=us/part-00000-9440bddc-b798-44ba-b6d8-1f4785089f69-c000.snappy.parquet",
+      "size": 820,
+      "partitionValues": {
+       "country": "us"
+      }
+     },
+     {
+      "kind": "remove",
+      "path": "country=fr/part-00000-94d5e6ee-5eb3-4da2-b44d-e9ddbc2b41d2-c000.snappy.parquet",
+      "size": 802,
+      "partitionValues": {
+       "country": "fr"
+      }
+     },
+     {
+      "kind": "remove",
+      "path": "country=de/part-00000-78a7eb4f-eb51-4560-9c18-f18e000385c7-c000.snappy.parquet",
+      "size": 820,
+      "partitionValues": {
+       "country": "de"
+      }
+     },
+     {
+      "kind": "add",
+      "path": "country=de/part-00000-67507549-91cd-401f-878c-2848ce15e02a-c000.snappy.parquet",
+      "size": 1114,
+      "partitionValues": {
+       "country": "de"
+      },
+      "records": 1
+     },
+     {
+      "kind": "commitInfo",
+      "operation": "WRITE",
+      "engine": "delta-rs:py-1.2.1",
+      "added": 1,
+      "removed": 3
+     }
+    ]
+   }
+  ],
+  "schemaFields": [
+   "event_id",
+   "country",
+   "amount",
+   "session_id"
+  ]
+ }
+}

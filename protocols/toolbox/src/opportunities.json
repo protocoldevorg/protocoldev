@@ -1049,13 +1049,13 @@
       "capabilities": "Traces snapshot history, partition bounds, added/deleted data files, and schema evolution across table commits.",
       "gap": "Hard to inspect raw transaction log entries without Spark/Trino/DuckDB.",
       "audience": "Data Lakehouse & Platform Engineers",
-      "stack": "TypeScript Log Inspector",
+      "stack": "Pure TypeScript (Zero Upload)",
       "complexity": 3,
       "demand": 4,
       "reach": 4,
       "score": 76.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "available"
     },
     {
       "id": "OP-63",

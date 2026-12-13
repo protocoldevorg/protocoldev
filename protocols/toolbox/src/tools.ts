@@ -1240,6 +1240,40 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "lake",
+    label: "Iceberg manifest & Delta log commit inspector",
+    shortLabel: "Iceberg & Delta",
+    description: "Reads the metadata of a table of Apache Iceberg, the list of the manifests of a snapshot, and the entries of a manifest with the bounds of the partitions; it reads the commits of the log of Delta Lake with the files that every commit added and removed. The files stay in the browser.",
+    spec: { label: "Apache Iceberg and Delta Lake", url: "https://iceberg.apache.org/spec/" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "auto",
+        options: [
+          { value: "auto", label: "Automatic: tell the metadata of Iceberg and the log of Delta Lake apart" },
+          { value: "iceberg-metadata", label: "Iceberg: read the metadata of the table" },
+          { value: "iceberg-manifest", label: "Iceberg: read a manifest in Avro" },
+          { value: "delta", label: "Delta Lake: read the commits of the log" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Metadata, manifest, or commit",
+        kind: "file",
+        hint: "Select the metadata of the table, a manifest in Avro, or a commit of the log of Delta Lake; or paste the JSON, or the hexadecimal or the Base64 of the manifest. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/lake");
+      return engine.inspectLake({
+        mode: values.mode as "auto" | "iceberg-metadata" | "iceberg-manifest" | "delta",
+        payload: values.payload
+      });
+    }
+  },
+  {
     id: "cache-cookie",
     label: "HTTP cache & cookie checker",
     shortLabel: "Cache & cookies",

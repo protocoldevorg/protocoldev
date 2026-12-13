@@ -27,6 +27,7 @@ const executableFixture = (name) => resolve(fileURLToPath(new URL("../", import.
 const c2paFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/c2pa/${name}`);
 const isobmffFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/isobmff/${name}`);
 const canFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/can/${name}`);
+const lakeFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/lake/${name}`);
 const ocppSession = async () => {
   const fixtures = JSON.parse(await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ocpp/fixtures.json"), "utf8"));
   return fixtures.session.map((entry) => entry.frame).join("\n");
@@ -126,7 +127,7 @@ try {
 
   console.log("Checking the tool index…");
   const toolLinks = page.locator("ul.pd-tool-grid a.pd-tool-card");
-  assert.equal(await toolLinks.count(), 40, "the tool index must list every tool");
+  assert.equal(await toolLinks.count(), 41, "the tool index must list every tool");
   assert.match(await page.title(), /Protocol Toolbox · ProtocolDev/u);
 
   console.log("Opening a tool page…");
@@ -732,6 +733,31 @@ try {
   assert.match(canUds ?? "", /ReadDataByIdentifier/u);
   assert.match(canUds ?? "", /the number of identification of the vehicle/u);
 
+  console.log("Checking the inspector of the tables of Iceberg and of Delta Lake…");
+  await switchTool(page, "lake");
+  await page.locator("section[aria-labelledby='input-title'] input[type='file']").setInputFiles(lakeFixture("iceberg-metadata.json"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const lakeMetadata = await page.locator("pre.pd-json").textContent();
+  assert.match(lakeMetadata ?? "", /"format": "Apache Iceberg"/u);
+  assert.match(lakeMetadata ?? "", /"snapshots": 5/u);
+  assert.match(lakeMetadata ?? "", /"currentSchemaId": 1/u);
+  await page.locator("section[aria-labelledby='input-title'] input[type='file']").setInputFiles(lakeFixture("iceberg-manifest-list.avro"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const lakeManifest = await page.locator("pre.pd-json").textContent();
+  assert.match(lakeManifest ?? "", /the list of the manifests of a snapshot/u);
+  assert.match(lakeManifest ?? "", /"manifests": 4/u);
+  await page.locator("section[aria-labelledby='input-title'] input[type='file']").setInputFiles(lakeFixture("delta-00000000000000000000.json"));
+  await page.getByText(/Base64 characters loaded/u).waitFor();
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const lakeDelta = await page.locator("pre.pd-json").textContent();
+  assert.match(lakeDelta ?? "", /"format": "Delta Lake"/u);
+  assert.match(lakeDelta ?? "", /"partitionColumns"/u);
+
   console.log("Checking a direct tool link…");
   await page.goto(`${origin}/tools/ble/`);
   await page.getByRole("heading", { name: "BLE advertising payload, GATT & HCI snoop viewer" }).waitFor();
@@ -740,7 +766,7 @@ try {
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, the inspector of the executables with a program of ELF, a program of PE, and a program of Mach-O, the inspector of the manifests of C2PA with the verification of the hash of the content, the inspector of the files of ISO base media with the brands and the tracks of a segment of DASH, the inspector of the messages of OCPP with a frame and a session of charging, the inspector of CAN with a frame of J1939, a database of a network, a reading of OBD-II, and a message of UDS, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, the inspector of the executables with a program of ELF, a program of PE, and a program of Mach-O, the inspector of the manifests of C2PA with the verification of the hash of the content, the inspector of the files of ISO base media with the brands and the tracks of a segment of DASH, the inspector of the messages of OCPP with a frame and a session of charging, the inspector of CAN with a frame of J1939, a database of a network, a reading of OBD-II, and a message of UDS, the inspector of the tables of Iceberg and of Delta Lake with the metadata of a table, the list of the manifests of a snapshot, and a commit of the log, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {
