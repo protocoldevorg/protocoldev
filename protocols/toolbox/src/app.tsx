@@ -122,62 +122,17 @@ function setCanonical(href: string) {
   link.setAttribute("href", href);
 }
 
-function matchesQuery(tool: ToolDefinition, query: string): boolean {
-  if (!query) return true;
-  const haystack = `${tool.label} ${tool.shortLabel} ${tool.id} ${tool.description} ${tool.spec.label}`.toLowerCase();
-  return query.split(/\s+/u).filter(Boolean).every((term) => haystack.includes(term));
-}
-
 /**
- * The search box at the top of every Toolbox page. It filters all the tools
- * and links to the page of each tool.
+ * The Toolbox landing page. The tools themselves are found with the search
+ * box in the shared header, so this page only explains what the Toolbox is.
  */
-function ToolSearch({ currentId, limit, onNavigate }: { currentId?: string | null; limit?: number; onNavigate: (id: string) => void }) {
-  const base = basePath();
-  const [query, setQuery] = useState("");
-  const normalized = query.trim().toLowerCase();
-  const matches = useMemo(() => tools.filter((tool) => matchesQuery(tool, normalized)), [normalized]);
-  const visible = limit ? matches.slice(0, limit) : matches;
-
-  return <section className="pd-panel pd-tool-search" aria-labelledby="tool-search-title">
-    <h2 id="tool-search-title" className="pd-panel-title">Search the tools</h2>
-    <label className="pd-field">
-      <span className="pd-field-label">Find a tool</span>
-      <input className="pd-input" type="search" value={query} spellCheck={false} autoComplete="off"
-        placeholder="Search all tools, for example protobuf, SAML, or JA3"
-        onChange={(event) => setQuery(event.target.value)} />
-    </label>
-    <p className="pd-panel-copy" role="status">
-      {normalized
-        ? `${matches.length} of ${tools.length} tools match “${query.trim()}”.`
-        : `Type to filter the ${tools.length} tools. Every tool has its own page.`}
-    </p>
-    {visible.length > 0 && <ul className="pd-tool-list">
-      {visible.map((item) => <li key={item.id}>
-        <a className="pd-tool-link" href={toolPath(item.id, base)} aria-current={item.id === currentId ? "page" : undefined} onClick={(event) => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-          event.preventDefault();
-          onNavigate(item.id);
-        }}>
-          <strong>{item.label}</strong>
-          <span>{item.description}</span>
-        </a>
-      </li>)}
-    </ul>}
-    {limit && matches.length > visible.length && <p className="pd-panel-copy">
-      <a href={indexPath(base)}>Show all {matches.length} matching tools →</a>
-    </p>}
-  </section>;
-}
-
-function ToolIndex({ onNavigate }: { onNavigate: (id: string) => void }) {
-  const base = basePath();
+function ToolIndex() {
   return <main className="pd-page" style={{ width: "min(1080px, calc(100% - 30px))", margin: "0 auto" }}>
     <header className="pd-page-head">
       <div className="pd-page-head-text">
         <p className="pd-eyebrow">CLIENT-SIDE PROTOCOL INSPECTION</p>
         <h1 className="pd-page-title">Protocol Toolbox</h1>
-        <p className="pd-page-lede">Every tool has its own page. Inspect protocol messages, schemas, certificates, policies, streams, and schedules without uploading anything.</p>
+        <p className="pd-page-lede">{tools.length} private, browser-based tools for inspecting protocol messages, schemas, certificates, policies, streams, and schedules. Every tool has its own page and nothing is ever uploaded.</p>
       </div>
       <nav className="pd-spec-links pd-spec-links-top" aria-label="Specification">
         <span className="pd-spec-links-label">Tools</span>
@@ -185,28 +140,7 @@ function ToolIndex({ onNavigate }: { onNavigate: (id: string) => void }) {
       </nav>
     </header>
 
-    <div className="pd-notice"><strong>Private by default.</strong> Every tool runs locally in this page. Nothing is logged or saved. The MCP endpoint tool is the only exception and sends requests only after you enter an endpoint and run the inspection.</div>
-
-    <ToolSearch onNavigate={onNavigate} />
-
-    <section className="pd-panel" aria-labelledby="tool-list-title">
-      <h2 id="tool-list-title" className="pd-panel-title">All tools</h2>
-      <ul className="pd-tool-grid">
-        {tools.map((item) => <li key={item.id}>
-          <a className="pd-tool-card" href={toolPath(item.id, base)} onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-            event.preventDefault();
-            onNavigate(item.id);
-          }}>
-            <span className="pd-tool-card-head">
-              <strong>{item.label}</strong>
-            </span>
-            <span className="pd-tool-card-copy">{item.description}</span>
-            <span className="pd-tool-card-spec">{item.spec.label} ↗</span>
-          </a>
-        </li>)}
-      </ul>
-    </section>
+    <div className="pd-notice"><strong>Find a tool with the search box in the header.</strong> Search for a protocol, a file type, or a message name and the matching tool opens on its own page. The MCP endpoint tool is the only tool that reaches the network, and only after you ask it to.</div>
   </main>;
 }
 
@@ -268,7 +202,7 @@ export function App() {
     }
   }
 
-  if (!tool) return <ToolIndex onNavigate={(id) => navigate(id)} />;
+  if (!tool) return <ToolIndex />;
 
   return <main className="pd-page" style={{ width: "min(1080px, calc(100% - 30px))", margin: "0 auto" }}>
     <header className="pd-page-head">
@@ -280,15 +214,13 @@ export function App() {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
           event.preventDefault();
           navigate(null);
-        }}>← All toolbox tools</a></p>
+        }}>← Protocol Toolbox</a></p>
       </div>
       <nav className="pd-spec-links pd-spec-links-top" aria-label="Specification">
         <span className="pd-spec-links-label">Spec</span>
         <a href={tool.spec.url} target="_blank" rel="noreferrer">{tool.spec.label} <span className="pd-spec-links-arrow" aria-hidden="true">↗</span></a>
       </nav>
     </header>
-
-    <ToolSearch currentId={tool.id} limit={8} onNavigate={(id) => navigate(id)} />
 
     <div className="pd-notice"><strong>Private by default.</strong> This tool runs locally in your browser. Nothing is logged or saved. All {tools.length} toolbox tools run locally in this page; only the MCP endpoint tool reaches the network, and only after you ask it to.</div>
 
