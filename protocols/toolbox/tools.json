@@ -381,6 +381,16 @@
         "url": "https://www.iso.org/standard/83102.html"
       }
     },
+{
+      "id": "can",
+      "label": "CAN frame, DBC, J1939, OBD-II & UDS inspector",
+      "shortLabel": "CAN",
+      "description": "Decodes the frames of a CAN network with the database of the network (the DBC file): the order of the bits, the scaling, the offset, the multiplexed signals, the group and the addresses of J1939, and the transport of ISO 15765-2. It also reads the readings of OBD-II and the requests and the answers of UDS.",
+      "spec": {
+        "label": "ISO 11898, SAE J1939, SAE J1979, and ISO 14229",
+        "url": "https://www.iso.org/standard/72439.html"
+      }
+    },
     {
       "id": "cache-cookie",
       "label": "HTTP cache & cookie checker",

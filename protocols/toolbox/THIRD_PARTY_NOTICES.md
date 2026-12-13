@@ -186,3 +186,34 @@ the parser of TypeScript. The suite is under the MIT license
 comes with the fixtures is built from the schemas of the protocol and is then
 checked by the same reference implementation, so that every message of the
 session is one that a charge point may send.
+
+The inspector of CAN, of J1939, of OBD-II, and of UDS is written in
+TypeScript and reaches no network. The table of the groups and of the signals
+of J1939 that the inspector holds, in the file `src/engines/can-j1939.ts`,
+comes from three sources under permissive licenses: the crate `sae-j1939-rs`
+(MIT or Apache-2.0, <https://crates.io/crates/sae-j1939-rs>), which holds the
+constants of the groups and the comments that name them; the crate
+`voltage_j1939` (MIT or Apache-2.0,
+<https://crates.io/crates/voltage_j1939>), which holds the scaling, the offset,
+and the unit of the signals of the common groups; and the database of J1939
+that the package `canmatrix` holds (BSD-2-Clause,
+<https://github.com/ebroecker/canmatrix>), which holds the layout of the bits
+of the signals and the names of the groups. When the sources do not agree on
+the bits that a signal occupies, the inspector leaves the signal out instead
+of guessing.
+
+The fixtures of the inspector under `test/fixtures/can/` hold five databases
+of networks: the example of the repository `CSS-Electronics/api-examples`
+(MIT, <https://github.com/CSS-Electronics/api-examples>), which is a database
+of J1939 with the group EEC1 and the group CCVS1, and four databases of the
+test data of the repository `cantools` (MIT,
+<https://github.com/cantools/cantools>), among them the messages whose bits
+travel in the order of Motorola and the message whose signals are
+multiplexed twice. Every database was read a second time by `cantools`, and
+every signal that the inspector decodes is compared with the reading of
+`cantools` in the test suite. The readings of OBD-II come from the simulator
+`obd2-simulator` (MIT, <https://www.npmjs.com/package/obd2-simulator>), which
+is a development dependency of the workspace, and the requests, the answers,
+and the codes of the negative answers of UDS come from the package `udsoncan`
+(MIT, <https://github.com/pylessard/python-udsoncan>). The generator script
+is stored next to the fixtures as `test/fixtures/can/gen_can.mjs`.

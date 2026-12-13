@@ -1,0 +1,87 @@
+{
+  "databases": {
+    "demo": {
+      "file": "CSS-Electronics-SAE-J1939-DEMO.dbc"
+    },
+    "vehicle": {
+      "file": "vehicle.dbc"
+    },
+    "motohawk": {
+      "file": "motohawk.dbc"
+    },
+    "motorola": {
+      "file": "comments_hex_and_motorola_converted_from_sym.dbc"
+    },
+    "multiplexed": {
+      "file": "issue_184_extended_mux_cascaded.dbc"
+    }
+  },
+  "frames": [
+    {
+      "id": "18F004FE",
+      "data": "0CF00400F401FE00",
+      "note": "EEC1 of a J1939 network: the speed of the engine is 7808 rpm."
+    },
+    {
+      "id": "18FEF1FE",
+      "data": "0000640000000000",
+      "note": "CCVS1 of the same network: the speed of the vehicle is 100 km/h."
+    },
+    {
+      "id": "0CF004FE",
+      "data": "0CF00400F401FE00",
+      "note": "The same group with the priority that the database holds."
+    },
+    {
+      "id": "18ECFF24",
+      "data": "1014010203040506",
+      "note": "A transport of ISO 15765-2: the first frame of a message of 20 bytes."
+    },
+    {
+      "id": "123",
+      "data": "0102030405060708",
+      "note": "A frame of eleven bits of identifier."
+    }
+  ],
+  "obd": {
+    "commands": [
+      "0104",
+      "0105",
+      "010C",
+      "010D",
+      "0110",
+      "0111",
+      "012F",
+      "0143"
+    ],
+    "responses": [
+      "410421",
+      "41053E",
+      "410C0CA8",
+      "410D00",
+      "4110013F",
+      "41111A",
+      "412F9E",
+      "41430012"
+    ]
+  },
+  "uds": {
+    "requests": {
+      "session": "1003",
+      "reset": "1101",
+      "dtc": "190232",
+      "readDid": "22F190",
+      "routine": "31010203",
+      "security": "2701",
+      "tester": "3E00",
+      "clear": "14FFFFFF"
+    },
+    "refusals": {
+      "generalReject": "7F2210",
+      "serviceNotSupported": "7F2211",
+      "conditionsNotCorrect": "7F3122",
+      "requestOutOfRange": "7F2231",
+      "responsePending": "7F3178"
+    }
+  }
+}

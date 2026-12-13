@@ -11,6 +11,7 @@ protocols/ucp/public/brand/
 protocols/poppy/public/pap/brand/
 protocols/oauth-oidc/hosted/public/brand/
 protocols/toolbox/public/brand/
+protocols/toolbox/test/fixtures/can/canmatrix-j1939.dbc
 protocols/ucp/src/generated/
 site/assets/brand/
 /.impeccable/

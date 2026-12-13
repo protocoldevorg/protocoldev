@@ -1176,6 +1176,70 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "can",
+    label: "CAN frame, DBC, J1939, OBD-II & UDS inspector",
+    shortLabel: "CAN",
+    description: "Decodes the frames of a CAN network with the database of the network (the DBC file): the order of the bits, the scaling, the offset, the multiplexed signals, the group and the addresses of J1939, and the transport of ISO 15765-2. It also reads the readings of OBD-II and the requests and the answers of UDS.",
+    spec: { label: "ISO 11898, SAE J1939, SAE J1979, and ISO 14229", url: "https://www.iso.org/standard/72439.html" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "frame",
+        options: [
+          { value: "frame", label: "Frame: read the frames of a trace with the database of the network" },
+          { value: "dbc", label: "Database: read the messages and the signals of a DBC file" },
+          { value: "obd", label: "OBD-II: read the readings of the car" },
+          { value: "uds", label: "UDS: read the requests and the answers of the diagnostics" }
+        ]
+      },
+      {
+        name: "frames",
+        label: "Frames of the trace",
+        kind: "textarea",
+        rows: 6,
+        defaultValue: "18F004FE#0CF00400F401FE00",
+        hint: "The frames of the trace, one per line: the identifier of the frame, then \"#\", then the bytes. The form of candump works too.",
+        visibleWhen: { field: "mode", equals: ["frame"] }
+      },
+      {
+        name: "dbc",
+        label: "Database of the network",
+        kind: "file",
+        hint: "Select a DBC file, or paste its text. The file stays in the browser.",
+        visibleWhen: { field: "mode", equals: ["frame", "dbc"] }
+      },
+      {
+        name: "obd",
+        label: "Messages of OBD-II",
+        kind: "textarea",
+        rows: 5,
+        defaultValue: "010C\n410C0CA8",
+        hint: "The requests and the answers of OBD-II, as hexadecimal, one per line. An answer starts with the mode plus 0x40.",
+        visibleWhen: { field: "mode", equals: ["obd"] }
+      },
+      {
+        name: "uds",
+        label: "Messages of UDS",
+        kind: "textarea",
+        rows: 5,
+        defaultValue: "22F190\n62F1905756575A5A314A5A3357333836373532",
+        hint: "The requests and the answers of UDS, as hexadecimal, one per line. A negative answer starts with 0x7F.",
+        visibleWhen: { field: "mode", equals: ["uds"] }
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/can");
+      return engine.inspectCan({
+        mode: values.mode as "frame" | "dbc" | "obd" | "uds",
+        frames: values.frames,
+        dbc: values.dbc,
+        payload: values.mode === "obd" ? values.obd : values.mode === "uds" ? values.uds : undefined
+      });
+    }
+  },
+  {
     id: "cache-cookie",
     label: "HTTP cache & cookie checker",
     shortLabel: "Cache & cookies",

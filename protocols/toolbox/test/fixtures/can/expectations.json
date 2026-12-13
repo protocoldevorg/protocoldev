@@ -1,0 +1,386 @@
+{
+  "cantools": {
+    "demo": [
+      {
+        "message": "EEC1",
+        "id": 217056510,
+        "isExtended": true,
+        "length": 8,
+        "data": "0CF00400F401FE00",
+        "decoded": {
+          "EngineSpeed": 7808
+        },
+        "labels": {
+          "EngineSpeed": null
+        }
+      },
+      {
+        "message": "CCVS1",
+        "id": 419361278,
+        "isExtended": true,
+        "length": 8,
+        "data": "0000640000000000",
+        "decoded": {
+          "WheelBasedVehicleSpeed": 100
+        },
+        "labels": {
+          "WheelBasedVehicleSpeed": null
+        }
+      }
+    ],
+    "vehicle": [
+      {
+        "message": "RT_DL1MK3_Analog_21",
+        "id": 156008484,
+        "isExtended": true,
+        "length": 2,
+        "data": "1234",
+        "decoded": {
+          "Analog_21": 4.66
+        },
+        "labels": {
+          "Analog_21": null
+        }
+      },
+      {
+        "message": "RT_DL1MK3_Analog_22",
+        "id": 156008740,
+        "isExtended": true,
+        "length": 2,
+        "data": "ABCD",
+        "decoded": {
+          "Analog_22": 43.981
+        },
+        "labels": {
+          "Analog_22": null
+        }
+      },
+      {
+        "message": "RT_DL1MK3_Speed",
+        "id": 155876388,
+        "isExtended": true,
+        "length": 8,
+        "data": "0102030405060708",
+        "decoded": {
+          "Validity_Speed": 1,
+          "Accuracy_Speed": 2,
+          "Speed": 1009.9200300000001
+        },
+        "labels": {
+          "Validity_Speed": null,
+          "Accuracy_Speed": null,
+          "Speed": null
+        }
+      },
+      {
+        "message": "RT_SB_INS_Vel_Body_Axes",
+        "id": 156795682,
+        "isExtended": true,
+        "length": 8,
+        "data": "0102030405060708",
+        "decoded": {
+          "Validity_INS_Vel_Forwards": 1,
+          "Validity_INS_Vel_Sideways": 0,
+          "Accuracy_INS_Vel_Body": 2,
+          "INS_Vel_Forwards_2D": 32.8707,
+          "INS_Vel_Sideways_2D": 52.6086
+        },
+        "labels": {
+          "Validity_INS_Vel_Forwards": null,
+          "Validity_INS_Vel_Sideways": null,
+          "Accuracy_INS_Vel_Body": null,
+          "INS_Vel_Forwards_2D": null,
+          "INS_Vel_Sideways_2D": null
+        }
+      }
+    ],
+    "motohawk": [
+      {
+        "message": "ExampleMessage",
+        "id": 496,
+        "isExtended": false,
+        "length": 8,
+        "data": "0145896789abcdef",
+        "decoded": {
+          "Enable": 0,
+          "AverageRadius": 0,
+          "Temperature": 235.08
+        },
+        "labels": {
+          "Enable": "Disabled",
+          "AverageRadius": null,
+          "Temperature": null
+        }
+      }
+    ],
+    "motorola": [
+      {
+        "message": "Msg1",
+        "id": 1568,
+        "isExtended": false,
+        "length": 2,
+        "data": "0145896789abcdef",
+        "decoded": {
+          "sig1": 1,
+          "sig12": 69
+        },
+        "labels": {
+          "sig1": null,
+          "sig12": null
+        }
+      }
+    ],
+    "multiplexed": [
+      {
+        "message": "ext_MUX_cascaded",
+        "id": 1,
+        "isExtended": true,
+        "length": 8,
+        "data": "0110000000000000",
+        "decoded": {
+          "MUX_A": 1,
+          "muxed_A_1": 16
+        },
+        "labels": {
+          "MUX_A": null,
+          "muxed_A_1": null
+        }
+      },
+      {
+        "message": "ext_MUX_cascaded",
+        "id": 1,
+        "isExtended": true,
+        "length": 8,
+        "data": "0201000A00000000",
+        "decoded": {
+          "MUX_A": 2,
+          "muxed_A_2_MUX_B": 1,
+          "muxed_B_1": 10
+        },
+        "labels": {
+          "MUX_A": null,
+          "muxed_A_2_MUX_B": null,
+          "muxed_B_1": null
+        }
+      },
+      {
+        "message": "ext_MUX_cascaded",
+        "id": 1,
+        "isExtended": true,
+        "length": 8,
+        "data": "02000A0000000000",
+        "decoded": {
+          "MUX_A": 2,
+          "muxed_A_2_MUX_B": 0,
+          "muxed_B_0": 10
+        },
+        "labels": {
+          "MUX_A": null,
+          "muxed_A_2_MUX_B": null,
+          "muxed_B_0": null
+        }
+      }
+    ]
+  },
+  "obd": [
+    {
+      "pid": 4,
+      "command": "0104",
+      "response": "410421",
+      "model": 13.019726347923278
+    },
+    {
+      "pid": 5,
+      "command": "0105",
+      "response": "41053E",
+      "model": 21.773227994330227
+    },
+    {
+      "pid": 12,
+      "command": "010C",
+      "response": "410C0CA8",
+      "model": 809.979572314769
+    },
+    {
+      "pid": 13,
+      "command": "010D",
+      "response": "410D00",
+      "model": 0
+    },
+    {
+      "pid": 16,
+      "command": "0110",
+      "response": "4110013F",
+      "model": 3.1874984992802844
+    },
+    {
+      "pid": 17,
+      "command": "0111",
+      "response": "41111A",
+      "model": 10.015371807850897
+    },
+    {
+      "pid": 47,
+      "command": "012F",
+      "response": "412F9E",
+      "model": 62
+    },
+    {
+      "pid": 67,
+      "command": "0143",
+      "response": "41430012",
+      "model": 7.028963696435094
+    }
+  ],
+  "uds": {
+    "messages": {
+      "session": "1003",
+      "reset": "1101",
+      "dtc": "190232",
+      "readDid": "22F190",
+      "routine": "31010203",
+      "security": "2701",
+      "tester": "3E00",
+      "clear": "14FFFFFF"
+    },
+    "refusals": {
+      "generalReject": "7F2210",
+      "serviceNotSupported": "7F2211",
+      "conditionsNotCorrect": "7F3122",
+      "requestOutOfRange": "7F2231",
+      "responsePending": "7F3178"
+    },
+    "codes": {
+      "0": "PositiveResponse",
+      "16": "GeneralReject",
+      "17": "ServiceNotSupported",
+      "18": "SubFunctionNotSupported",
+      "19": "IncorrectMessageLengthOrInvalidFormat",
+      "20": "ResponseTooLong",
+      "33": "BusyRepeatRequest",
+      "34": "ConditionsNotCorrect",
+      "36": "RequestSequenceError",
+      "37": "NoResponseFromSubnetComponent",
+      "38": "FailurePreventsExecutionOfRequestedAction",
+      "49": "RequestOutOfRange",
+      "51": "SecurityAccessDenied",
+      "52": "AuthenticationRequired",
+      "53": "InvalidKey",
+      "54": "ExceedNumberOfAttempts",
+      "55": "RequiredTimeDelayNotExpired",
+      "56": "GeneralSecurityViolation",
+      "57": "SecureDataTransmissionNotAllowed",
+      "58": "InsufficientProtection",
+      "59": "TerminationWithSignatureRequested",
+      "60": "AccessDenied",
+      "61": "VersionNotSupported",
+      "62": "SecuredLinkNotSupported",
+      "63": "CertificateNotAvailable",
+      "64": "AuditTrailInformationNotAvailable",
+      "80": "CertificateVerificationFailed_InvalidTimePeriod",
+      "81": "CertificateVerificationFailed_InvalidSignature",
+      "82": "CertificateVerificationFailed_InvalidChainOfTrust",
+      "83": "CertificateVerificationFailed_InvalidType",
+      "84": "CertificateVerificationFailed_InvalidFormat",
+      "85": "CertificateVerificationFailed_InvalidContent",
+      "86": "CertificateVerificationFailed_InvalidScope",
+      "87": "CertificateVerificationFailed_InvalidCertificate",
+      "88": "OwnershipVerificationFailed",
+      "89": "ChallengeCalculationFailed",
+      "90": "SettingAccessRightsFailed",
+      "91": "SessionKeyCreationDerivationFailed",
+      "92": "ConfigurationDataUsageFailed",
+      "93": "DeAuthenticationFailed",
+      "112": "UploadDownloadNotAccepted",
+      "113": "TransferDataSuspended",
+      "114": "GeneralProgrammingFailure",
+      "115": "WrongBlockSequenceCounter",
+      "120": "RequestCorrectlyReceived_ResponsePending",
+      "126": "SubFunctionNotSupportedInActiveSession",
+      "127": "ServiceNotSupportedInActiveSession",
+      "129": "RpmTooHigh",
+      "130": "RpmTooLow",
+      "131": "EngineIsRunning",
+      "132": "EngineIsNotRunning",
+      "133": "EngineRunTimeTooLow",
+      "134": "TemperatureTooHigh",
+      "135": "TemperatureTooLow",
+      "136": "VehicleSpeedTooHigh",
+      "137": "VehicleSpeedTooLow",
+      "138": "ThrottlePedalTooHigh",
+      "139": "ThrottlePedalTooLow",
+      "140": "TransmissionRangeNotInNeutral",
+      "141": "TransmissionRangeNotInGear",
+      "143": "BrakeSwitchNotClosed",
+      "144": "ShifterLeverNotInPark",
+      "145": "TorqueConverterClutchLocked",
+      "146": "VoltageTooHigh",
+      "147": "VoltageTooLow",
+      "148": "ResourceTemporarilyNotAvailable"
+    }
+  },
+  "j1939": {
+    "groups": 361,
+    "groupsWithSignals": 14,
+    "signals": 85,
+    "conflicts": [
+      {
+        "spn": 4154,
+        "pgn": 61444,
+        "name": "actual_engine_retarder_percent",
+        "voltage": "1/0/8",
+        "canmatrix": "4/4"
+      },
+      {
+        "spn": 2979,
+        "pgn": 61443,
+        "name": "vehicle_acceleration_rate_limit",
+        "voltage": "5/0/8",
+        "canmatrix": "40/2"
+      },
+      {
+        "spn": 519,
+        "pgn": 65247,
+        "name": "engine_operating_speed_asymmetry_adjust",
+        "voltage": "3/0/8",
+        "canmatrix": "8/16"
+      },
+      {
+        "spn": 114,
+        "pgn": 65271,
+        "name": "net_battery_current",
+        "voltage": "0/0/16",
+        "canmatrix": "0/8"
+      },
+      {
+        "spn": 115,
+        "pgn": 65271,
+        "name": "alternator_current",
+        "voltage": "2/0/16",
+        "canmatrix": "8/8"
+      }
+    ],
+    "dropped": [
+      {
+        "pgn": 61443,
+        "spn": 3357,
+        "name": "Actual_Maximum_Available_Engine_"
+      },
+      {
+        "pgn": 65217,
+        "spn": 917,
+        "name": "High_Resolution_Total_Vehicle_Di"
+      },
+      {
+        "pgn": 65217,
+        "spn": 918,
+        "name": "High_Resolution_Trip_Distance"
+      },
+      {
+        "pgn": 65247,
+        "spn": 3236,
+        "name": "Aftertreatment_1_Exhaust_Gas_Mas"
+      }
+    ]
+  }
+}
