@@ -59,6 +59,7 @@
     "jsmodbus": "^5.0.0",
     "macho": "^1.5.0",
     "modbus-serial": "^8.0.25",
+    "obd2-simulator": "^0.3.1",
     "mp4box": "^0.5.2",
     "pe-library": "^2.0.3",
     "rtp-parser": "^1.0.0",

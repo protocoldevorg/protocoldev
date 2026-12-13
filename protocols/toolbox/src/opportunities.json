@@ -419,13 +419,13 @@
       "capabilities": "Applies DBC bit-endianness/scaling rules to raw CAN hex frames and decodes OBD-II PIDs & UDS diagnostic service codes.",
       "gap": "Requires desktop Vector CANoe, SavvyCAN, or custom Python cantools.",
       "audience": "Automotive, EV & Robotics Engineers",
-      "stack": "TypeScript + DBC Parser",
+      "stack": "Pure TypeScript (Zero Upload)",
       "complexity": 3,
       "demand": 4,
       "reach": 4,
       "score": 76.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "available"
     },
     {
       "id": "OP-26",

@@ -44,6 +44,7 @@ import { inspectExecutable } from "../src/engines/executable";
 import { inspectC2pa } from "../src/engines/c2pa";
 import { inspectIsoBmff } from "../src/engines/isobmff";
 import { inspectOcpp } from "../src/engines/ocpp";
+import { decodeMessage, inspectCan, parseDbc, parseHexBytes, UDS_NEGATIVE_RESPONSE_CODES } from "../src/engines/can";
 import opportunityCatalog from "../src/opportunities.json";
 import roadmap from "../src/roadmap.json";
 import { tools } from "../src/tools";
@@ -3829,5 +3830,212 @@ describe("the messages of the Open Charge Point Protocol", () => {
     await expect(
       inspectOcpp({ mode: "message", version: "1.6", payload: "0012deadbeef" })
     ).rejects.toThrow(/length/);
+  });
+});
+
+describe("CAN frames, J1939, OBD-II and UDS", () => {
+  interface CanFixtures {
+    databases: Record<string, { file: string }>;
+    frames: Array<{ id: string; data: string; note: string }>;
+    obd: { commands: string[]; responses: string[] };
+    uds: { requests: Record<string, string>; refusals: Record<string, string> };
+  }
+
+  interface CanExpectations {
+    cantools: Record<
+      string,
+      Array<{
+        message: string;
+        id: number;
+        isExtended: boolean;
+        length: number;
+        data: string;
+        decoded: Record<string, number | string>;
+        labels: Record<string, string | null>;
+      }>
+    >;
+    obd: Array<{ pid: number; command: string; response: string; model: number | null }>;
+    uds: {
+      messages: Record<string, string>;
+      refusals: Record<string, string>;
+      codes: Record<string, string>;
+    };
+    j1939: { groups: number; groupsWithSignals: number; signals: number; conflicts: Array<{ spn: number; name: string }> };
+  }
+
+  const loadFixtures = async (): Promise<CanFixtures> =>
+    JSON.parse(await readFile(fixture("can/fixtures.json"), "utf8")) as CanFixtures;
+  /** Reads a database of the networks of the fixtures. */
+  const loadDatabase = async (name: string): Promise<string> => {
+    const fixtures = await loadFixtures();
+    const file = fixtures.databases[name]?.file ?? "";
+    return readFile(fixture(`can/${file}`), "utf8");
+  };
+  const loadExpectations = async (): Promise<CanExpectations> =>
+    JSON.parse(await readFile(fixture("can/expectations.json"), "utf8")) as CanExpectations;
+
+  it("decodes a frame of a J1939 network with the database of the network", async () => {
+    const fixtures = await loadFixtures();
+    const result = inspectCan({
+      mode: "frame",
+      frames: "18F004FE#0CF00400F401FE00",
+      dbc: await loadDatabase("demo")
+    });
+    const data = result.data as {
+      frames: Array<{
+        message?: string;
+        source?: string;
+        j1939?: { pgn: string; sourceAddress: number; name?: string; priority: number };
+        signals?: Array<{ name: string; value: number | string; unit: string; spn?: number }>;
+      }>;
+    };
+    const frame = data.frames[0];
+    expect(frame?.message).toBe("EEC1");
+    expect(frame?.j1939?.pgn).toBe("0x0F004");
+    expect(frame?.j1939?.sourceAddress).toBe(0xfe);
+    expect(frame?.j1939?.name).toBe("EEC1");
+    expect(frame?.signals?.find((signal) => signal.name === "EngineSpeed")?.value).toBe(7808);
+    expect(frame?.signals?.find((signal) => signal.name === "EngineSpeed")?.unit).toBe("rpm");
+    // The database holds the priority 3 and the trace holds the priority 6.
+    expect(result.findings.some((item) => item.title.includes("found by its group"))).toBe(true);
+  });
+
+  it("decodes every signal of the examples the way cantools decodes them", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    let compared = 0;
+    for (const [database, entries] of Object.entries(expectations.cantools)) {
+      const text = await loadDatabase(database);
+      const parsed = parseDbc(text);
+      for (const entry of entries) {
+        const message = parsed.messages.find((item) => item.name === entry.message);
+        expect(message, `${database}/${entry.message}`).toBeDefined();
+        const decoded = decodeMessage(message!, parseHexBytes(entry.data));
+        const names = decoded.signals.map((signal) => signal.name).sort();
+        expect(names, `${database}/${entry.message}`).toEqual(Object.keys(entry.decoded).sort());
+        for (const [name, value] of Object.entries(entry.decoded)) {
+          const signal = decoded.signals.find((item) => item.name === name);
+          const label = entry.labels?.[name];
+          if (label) {
+            expect(signal?.value, `${database}/${entry.message}/${name}`).toBe(label);
+          } else {
+            expect(Number(signal?.value), `${database}/${entry.message}/${name}`).toBeCloseTo(Number(value), 6);
+          }
+          compared += 1;
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(15);
+  });
+
+  it("reads a multiplexed signal only when the selector of the message agrees", async () => {
+    const fixtures = await loadFixtures();
+    const text = await loadDatabase("multiplexed");
+    const first = inspectCan({ mode: "frame", frames: "1#0110000000000000", dbc: text });
+    const firstData = first.data as { frames: Array<{ signals?: Array<{ name: string; value: number }> }> };
+    expect(firstData.frames[0]?.signals?.map((signal) => signal.name).sort()).toEqual(["MUX_A", "muxed_A_1"]);
+    expect(firstData.frames[0]?.signals?.find((signal) => signal.name === "muxed_A_1")?.value).toBe(16);
+
+    const second = inspectCan({ mode: "frame", frames: "1#0201000A00000000", dbc: text });
+    const secondData = second.data as { frames: Array<{ signals?: Array<{ name: string; value: number }> }> };
+    expect(secondData.frames[0]?.signals?.map((signal) => signal.name).sort()).toEqual(["MUX_A", "muxed_A_2_MUX_B", "muxed_B_1"]);
+    expect(secondData.frames[0]?.signals?.find((signal) => signal.name === "muxed_B_1")?.value).toBe(10);
+
+    const third = inspectCan({ mode: "frame", frames: "1#02000A0000000000", dbc: text });
+    const thirdData = third.data as { frames: Array<{ signals?: Array<{ name: string; value: number }> }> };
+    expect(thirdData.frames[0]?.signals?.map((signal) => signal.name).sort()).toEqual(["MUX_A", "muxed_A_2_MUX_B", "muxed_B_0"]);
+    expect(thirdData.frames[0]?.signals?.find((signal) => signal.name === "muxed_B_0")?.value).toBe(10);
+  });
+
+  it("reads the signals of a group of J1939 with the table that the toolbox holds", async () => {
+    const result = inspectCan({ mode: "frame", frames: "18F004FE#0CF00400F401FE00" });
+    const data = result.data as {
+      frames: Array<{
+        source?: string;
+        j1939?: { pgn: string; name?: string };
+        signals?: Array<{ name: string; value: number | string; unit: string; spn?: number }>;
+      }>;
+    };
+    expect(data.frames[0]?.source).toBe("j1939");
+    expect(data.frames[0]?.j1939?.name).toBe("EEC1");
+    const speed = data.frames[0]?.signals?.find((signal) => signal.name === "engine_speed");
+    expect(speed?.value).toBe(7808);
+    expect(speed?.unit).toBe("RPM");
+    expect(speed?.spn).toBe(190);
+  });
+
+  it("tells the frames of the transport of ISO 15765-2 apart", async () => {
+    const result = inspectCan({ mode: "frame", frames: "18ECFF24#1014010203040506" });
+    const data = result.data as { frames: Array<{ isoTp?: { kind: string; length?: number } }> };
+    expect(data.frames[0]?.isoTp?.kind).toBe("First frame");
+    expect(data.frames[0]?.isoTp?.length).toBe(20);
+  });
+
+  it("reads the readings of OBD-II the way the simulator encodes them", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const result = inspectCan({ mode: "obd", payload: fixtures.obd.responses.join("\n") });
+    const data = result.data as { readings: Array<{ pid?: number; value?: number | string; unit?: string; name?: string }> };
+    expect(data.readings).toHaveLength(expectations.obd.length);
+    for (const reading of expectations.obd) {
+      const decoded = data.readings.find((item) => item.pid === reading.pid);
+      expect(decoded, `the PID 0x${reading.pid.toString(16)}`).toBeDefined();
+      const value = Number(decoded?.value);
+      expect(Number.isFinite(value)).toBe(true);
+      const tolerance = Math.max(0.5, Math.abs(reading.model ?? 0) * 0.01);
+      expect(Math.abs(value - (reading.model ?? 0))).toBeLessThanOrEqual(tolerance);
+    }
+    const rpm = data.readings.find((item) => item.pid === 0x0c);
+    expect(rpm?.unit).toBe("rpm");
+    expect(rpm?.name).toBe("The speed of the engine");
+  });
+
+  it("reads the requests and the refusals of UDS", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const requests = Object.values(fixtures.uds.requests).join("\n");
+    const result = inspectCan({ mode: "uds", payload: requests });
+    const data = result.data as { readings: Array<{ service: string; subFunctionName?: string; didName?: string }> };
+    expect(data.readings).toHaveLength(Object.keys(fixtures.uds.requests).length);
+    expect(data.readings.find((item) => item.service === "DiagnosticSessionControl")?.subFunctionName).toBe(
+      "the extended diagnostic session"
+    );
+    expect(data.readings.find((item) => item.service === "ReadDataByIdentifier")?.didName).toBe(
+      "the number of identification of the vehicle (the VIN)"
+    );
+    expect(data.readings.find((item) => item.service === "TesterPresent")).toBeDefined();
+
+    const refusals = Object.values(fixtures.uds.refusals).join("\n");
+    const refused = inspectCan({ mode: "uds", payload: refusals });
+    const refusedData = refused.data as { readings: Array<{ kind: string; nrcName?: string }> };
+    expect(refusedData.readings.filter((item) => item.kind === "negativeResponse")).toHaveLength(
+      Object.keys(fixtures.uds.refusals).length
+    );
+    expect(refusedData.readings.find((item) => item.nrcName === "ConditionsNotCorrect")).toBeDefined();
+    expect(refused.findings.some((item) => item.severity === "warning")).toBe(true);
+  });
+
+  it("holds every code of the negative answers that udsoncan holds", async () => {
+    const expectations = await loadExpectations();
+    const codes = Object.keys(expectations.uds.codes).map((code) => Number.parseInt(code, 10));
+    expect(codes.length).toBeGreaterThan(60);
+    for (const code of codes) {
+      expect(UDS_NEGATIVE_RESPONSE_CODES[code], `the code 0x${code.toString(16)}`).toBeDefined();
+    }
+  });
+
+  it("reads a database of a network", async () => {
+    const fixtures = await loadFixtures();
+    const result = inspectCan({ mode: "dbc", dbc: await loadDatabase("demo") });
+    expect(result.summary.messages).toBe(2);
+    expect(result.summary.protocols).toContain("J1939");
+    const data = result.data as { messages: Array<{ name: string; signals: Array<{ name: string; spn?: number }> }> };
+    const eec1 = data.messages.find((message) => message.name === "EEC1");
+    expect(eec1?.signals[0]?.name).toBe("EngineSpeed");
+    expect(eec1?.signals[0]?.spn).toBe(190);
+  });
+
+  it("refuses a frame whose bytes are not hexadecimal", async () => {
+    expect(() => inspectCan({ mode: "frame", frames: "123#ZZ" })).toThrow(/hexadecimal/);
   });
 });

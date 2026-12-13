@@ -37,5 +37,6 @@
   "sip": "OP-41",
   "c2pa": "OP-09",
   "isobmff": "OP-46",
-  "cache-cookie": "OP-69"
+  "cache-cookie": "OP-69",
+  "can": "OP-25"
 }

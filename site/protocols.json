@@ -462,6 +462,16 @@
       "url": "https://protocoldev.org/tools/isobmff/"
     },
     {
+      "id": "toolbox-can",
+      "title": "CAN frame, DBC, J1939, OBD-II & UDS inspector",
+      "protocol": "CAN",
+      "standard": "Protocol Toolbox",
+      "summary": "Decodes the frames of a CAN network with the database of the network (the DBC file): the order of the bits, the scaling, the offset, the multiplexed signals, the group and the addresses of J1939, and the transport of ISO 15765-2. It also reads the readings of OBD-II and the requests and the answers of UDS.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/can/"
+    },
+    {
       "id": "toolbox-cache-cookie",
       "title": "HTTP cache & cookie checker",
       "protocol": "Cache & cookies",
