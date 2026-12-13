@@ -1,0 +1,14 @@
+{
+ "iceberg": {
+  "metadata": "iceberg-metadata.json",
+  "manifestList": "iceberg-manifest-list.avro",
+  "manifest": "iceberg-manifest.avro"
+ },
+ "delta": {
+  "commits": [
+   "delta-00000000000000000000.json",
+   "delta-00000000000000000001.json",
+   "delta-00000000000000000002.json"
+  ]
+ }
+}

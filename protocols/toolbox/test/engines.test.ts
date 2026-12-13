@@ -45,6 +45,7 @@ import { inspectC2pa } from "../src/engines/c2pa";
 import { inspectIsoBmff } from "../src/engines/isobmff";
 import { inspectOcpp } from "../src/engines/ocpp";
 import { decodeMessage, inspectCan, parseDbc, parseHexBytes, UDS_NEGATIVE_RESPONSE_CODES } from "../src/engines/can";
+import { inspectLake } from "../src/engines/lake";
 import opportunityCatalog from "../src/opportunities.json";
 import roadmap from "../src/roadmap.json";
 import { tools } from "../src/tools";
@@ -4037,5 +4038,263 @@ describe("CAN frames, J1939, OBD-II and UDS", () => {
 
   it("refuses a frame whose bytes are not hexadecimal", async () => {
     expect(() => inspectCan({ mode: "frame", frames: "123#ZZ" })).toThrow(/hexadecimal/);
+  });
+});
+
+describe("Iceberg and Delta Lake", () => {
+  interface LakeFixtures {
+    iceberg: { metadata: string; manifestList: string; manifest: string; deleteManifest?: string };
+    delta: { commits: string[] };
+  }
+  interface LakeExpectations {
+    iceberg: {
+      tableUuid: string;
+      currentSnapshotId: string;
+      currentSchemaId: number;
+      snapshots: {
+        id: string;
+        parentId: string | null;
+        sequenceNumber: number;
+        operation: string;
+        addedFiles: number;
+        totalFiles: number;
+        totalRecords: number;
+        schemaId: number | null;
+      }[];
+      schemas: { id: number; fields: { id: number; name: string; type: string; required: boolean }[] }[];
+      manifests: {
+        file: string;
+        length: number;
+        specId: number;
+        content: number;
+        sequenceNumber: number;
+        minSequenceNumber: number;
+        addedSnapshotId: string;
+        addedFiles: number;
+        existingFiles: number;
+        deletedFiles: number;
+        addedRows: number;
+        partitions: { containsNull: boolean; lowerBound: string | null; upperBound: string | null }[];
+      }[];
+      entries: {
+        status: number;
+        snapshotId: string | null;
+        file: string;
+        format: string;
+        content: number;
+        partition: Record<string, string>;
+        recordCount: number;
+        fileSize: number;
+        lowerBounds: Record<string, string>;
+      }[];
+    };
+    delta: {
+      version: number;
+      history: {
+        version: number;
+        operation: string;
+        timestamp: number;
+        added: number;
+        removed: number;
+        rows: number;
+      }[];
+      commits: {
+        file: string;
+        actions: Record<string, unknown>[];
+      }[];
+      schemaFields: string[];
+    };
+  }
+
+  const loadFixtures = async (): Promise<LakeFixtures> =>
+    JSON.parse(await readFile(fixture("lake/fixtures.json"), "utf8")) as LakeFixtures;
+  const loadExpectations = async (): Promise<LakeExpectations> =>
+    JSON.parse(await readFile(fixture("lake/expectations.json"), "utf8")) as LakeExpectations;
+  /** Reads a file of the fixtures as the Base64 that the tool receives. */
+  const loadBinary = async (name: string): Promise<string> => {
+    const bytes = new Uint8Array(await readFile(fixture(`lake/${name}`)));
+    let binary = "";
+    for (const value of bytes) binary += String.fromCharCode(value);
+    return btoa(binary);
+  };
+
+  it("reads the metadata of a table of Apache Iceberg", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const text = await readFile(fixture(`lake/${fixtures.iceberg.metadata}`), "utf8");
+    const result = inspectLake({ mode: "iceberg-metadata", payload: text });
+    expect(result.summary.format).toBe("Apache Iceberg");
+    expect(result.summary.snapshots).toBe(expectations.iceberg.snapshots.length);
+    // The identifiers of the snapshots keep every digit, even the ones that
+    // do not fit in a number of JavaScript.
+    expect(result.summary.currentSnapshotId).toBe(expectations.iceberg.currentSnapshotId);
+    expect(result.summary.currentSchemaId).toBe(expectations.iceberg.currentSchemaId);
+    const data = result.data as {
+      table: { uuid: string };
+      schemas: { id: number; fields: { name: string }[]; usedBySnapshots: number[] }[];
+      snapshots: { id: number; parents: number[]; operation: string }[];
+    };
+    expect(data.table.uuid).toBe(expectations.iceberg.tableUuid);
+    expect(data.schemas).toHaveLength(expectations.iceberg.schemas.length);
+    expect(data.schemas[0].fields.map((field) => field.name)).toEqual(
+      expectations.iceberg.schemas[0].fields.map((field) => field.name)
+    );
+    // The chain of the snapshots follows the parents of every snapshot.
+    const chain = data.snapshots[data.snapshots.length - 1].parents;
+    expect(chain).toHaveLength(expectations.iceberg.snapshots.length);
+    expect(chain[0]).toBe(expectations.iceberg.snapshots[expectations.iceberg.snapshots.length - 1].id);
+  });
+
+  it("follows the evolution of the schema of a table of Apache Iceberg", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const text = await readFile(fixture(`lake/${fixtures.iceberg.metadata}`), "utf8");
+    const result = inspectLake({ mode: "auto", payload: text });
+    const data = result.data as {
+      schemas: { id: number; fields: { name: string }[]; usedBySnapshots: number[] }[];
+    };
+    const first = data.schemas[0];
+    const last = data.schemas[data.schemas.length - 1];
+    expect(last.fields.length).toBeGreaterThan(first.fields.length);
+    const added = last.fields.map((field) => field.name).filter((name) => !first.fields.some((field) => field.name === name));
+    expect(added).toEqual(
+      expectations.iceberg.schemas[expectations.iceberg.schemas.length - 1].fields
+        .map((field) => field.name)
+        .filter((name) => !expectations.iceberg.schemas[0].fields.some((field) => field.name === name))
+    );
+    expect(result.findings.some((item) => item.title.includes("schema of the table changed"))).toBe(true);
+  });
+
+  it("reads the list of the manifests of a snapshot of Apache Iceberg", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const result = inspectLake({
+      mode: "iceberg-manifest",
+      payload: await loadBinary(fixtures.iceberg.manifestList)
+    });
+    expect(result.summary.kind).toBe("the list of the manifests of a snapshot");
+    expect(result.summary.records).toBe(expectations.iceberg.manifests.length);
+    const data = result.data as {
+      manifests: {
+        path: string;
+        length: number;
+        contentName: string;
+        addedFiles: number;
+        addedRows: number;
+        addedSnapshotId: number;
+        partitions: { lowerBound: string | null; upperBound: string | null }[];
+      }[];
+    };
+    expect(data.manifests).toHaveLength(expectations.iceberg.manifests.length);
+    for (const [index, manifest] of expectations.iceberg.manifests.entries()) {
+      const read = data.manifests[index];
+      expect(read.path.endsWith(manifest.file)).toBe(true);
+      expect(read.length).toBe(manifest.length);
+      expect(read.addedFiles).toBe(manifest.addedFiles);
+      expect(read.addedRows).toBe(manifest.addedRows);
+      expect(read.contentName).toBe(manifest.content === 0 ? "data" : "deletes");
+      // The identifiers of the snapshots do not fit in a number of JavaScript:
+      // the reader keeps every digit.
+      expect(String(read.addedSnapshotId)).toBe(manifest.addedSnapshotId);
+      expect(read.partitions[0]?.lowerBound).toBe(manifest.partitions[0]?.lowerBound ?? null);
+      expect(read.partitions[0]?.upperBound).toBe(manifest.partitions[0]?.upperBound ?? null);
+    }
+  });
+
+  it("reads the entries of a manifest of Apache Iceberg", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const result = inspectLake({
+      mode: "iceberg-manifest",
+      payload: await loadBinary(fixtures.iceberg.manifest)
+    });
+    expect(result.summary.kind).toBe("the entries of a manifest");
+    expect(result.summary.entries).toBe(expectations.iceberg.entries.length);
+    const data = result.data as {
+      entries: {
+        statusName: string;
+        path: string;
+        format: string;
+        partition: Record<string, string>;
+        recordCount: number;
+        fileSize: number;
+        lowerBounds: Record<string, string>;
+        splitOffsets: number[];
+      }[];
+      header: { fields: { name: string; id: number | null }[] };
+    };
+    const entry = data.entries[0];
+    const expected = expectations.iceberg.entries[0];
+    expect(entry.statusName).toBe(expected.status === 1 ? "ADDED" : expected.status === 0 ? "EXISTING" : "DELETED");
+    expect(entry.path.endsWith(expected.file)).toBe(true);
+    expect(entry.format).toBe(expected.format);
+    expect(entry.partition).toEqual(expected.partition);
+    expect(entry.recordCount).toBe(expected.recordCount);
+    expect(entry.fileSize).toBe(expected.fileSize);
+    expect(entry.lowerBounds).toEqual(expected.lowerBounds);
+    // The header of the file of Avro names the fields with their identifiers.
+    expect(data.header.fields.find((field) => field.name === "data_file")?.id).toBe(2);
+  });
+
+  it("reads the commits of Delta Lake", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const parts: string[] = [];
+    for (const name of fixtures.delta.commits) {
+      parts.push((await readFile(fixture(`lake/${name}`), "utf8")).trim());
+    }
+    const result = inspectLake({ mode: "delta", payload: parts.join("\n") });
+    expect(result.summary.format).toBe("Delta Lake");
+    expect(result.summary.commits).toBe(expectations.delta.commits.length);
+    expect(result.summary.filesAdded).toBe(
+      expectations.delta.history.reduce((total, commit) => total + commit.added, 0)
+    );
+    expect(result.summary.filesRemoved).toBe(
+      expectations.delta.history.reduce((total, commit) => total + commit.removed, 0)
+    );
+    const data = result.data as {
+      commits: {
+        version: number;
+        operation: string | null;
+        engine: string | null;
+        protocol: { minReaderVersion: number; minWriterVersion: number } | null;
+        metadata: { partitionColumns: string[]; schema: { name: string }[] } | null;
+        added: { path: string; size: number; stats: { records: number | null } | null }[];
+        removed: { path: string }[];
+      }[];
+    };
+    expect(data.commits).toHaveLength(expectations.delta.commits.length);
+    const first = data.commits[0];
+    expect(first.operation).toBe(expectations.delta.history[0].operation);
+    expect(first.protocol?.minReaderVersion).toBe(1);
+    expect(first.metadata?.partitionColumns).toEqual(["country"]);
+    expect(first.added).toHaveLength(expectations.delta.commits[0].actions.filter((action) => action.kind === "add").length);
+    // The last commit removes the files of the commits that came before.
+    const last = data.commits[data.commits.length - 1];
+    expect(last.removed.length).toBe(
+      expectations.delta.commits[expectations.delta.commits.length - 1].actions.filter((action) => action.kind === "remove").length
+    );
+    expect(result.findings.some((item) => item.title.includes("remove files"))).toBe(true);
+  });
+
+  it("shows the evolution of the schema of a table of Delta Lake", async () => {
+    const fixtures = await loadFixtures();
+    const expectations = await loadExpectations();
+    const parts: string[] = [];
+    for (const name of fixtures.delta.commits) {
+      parts.push((await readFile(fixture(`lake/${name}`), "utf8")).trim());
+    }
+    const result = inspectLake({ mode: "auto", payload: parts.join("\n") });
+    const data = result.data as {
+      commits: { metadata: { schema: { name: string }[] } | null }[];
+    };
+    const fields = data.commits[data.commits.length - 1].metadata?.schema.map((field) => field.name) ?? [];
+    expect(fields).toEqual(expectations.delta.schemaFields);
+    expect(result.findings.some((item) => item.title.includes("schema of the table changed"))).toBe(true);
+  });
+
+  it("refuses a payload that is neither Iceberg nor Delta Lake", () => {
+    expect(() => inspectLake({ mode: "auto", payload: '{"hello":"world"}' })).toThrow(/neither/);
+    expect(() => inspectLake({ mode: "auto", payload: "" })).toThrow(/needs/);
   });
 });

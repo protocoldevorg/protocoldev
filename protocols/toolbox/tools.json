@@ -391,6 +391,16 @@
         "url": "https://www.iso.org/standard/72439.html"
       }
     },
+{
+      "id": "lake",
+      "label": "Iceberg manifest & Delta log commit inspector",
+      "shortLabel": "Iceberg & Delta",
+      "description": "Reads the metadata of a table of Apache Iceberg, the list of the manifests of a snapshot, and the entries of a manifest with the bounds of the partitions; it reads the commits of the log of Delta Lake with the files that every commit added and removed. The files stay in the browser.",
+      "spec": {
+        "label": "Apache Iceberg and Delta Lake",
+        "url": "https://iceberg.apache.org/spec/"
+      }
+    },
     {
       "id": "cache-cookie",
       "label": "HTTP cache & cookie checker",

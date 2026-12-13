@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 38 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 40 task-specific tools:
+The workspace currently covers 39 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 41 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ The workspace currently covers 38 opportunities from `Online_Protocol_Tool_Oppor
 | OP-46 | ISOBMFF / MP4 / CMAF box tree & track inspector | Reads the tree of the boxes of a file of MP4, of CMAF, or of a segment of DASH: the brands of the file, the tracks with their codecs and their durations, the fragments with their sequence numbers, the header of the protection of the system, and the box that carries a manifest of C2PA. |
 | OP-39 | OCPP 1.6J & 2.0.1 message inspector | Decodes the frames of the Open Charge Point Protocol, checks the payload of every message against the schema of the version with the reference implementation, decodes the measures with their multiplier, explains the error of the protocol, and follows the order of the messages of a session. |
 | OP-25 | CAN frame, DBC, J1939, OBD-II & UDS inspector | Decodes the frames of a CAN network with the database of the network: the order of the bits, the scaling, the offset, the multiplexed signals, the group and the addresses of J1939, and the transport of ISO 15765-2. It also reads the readings of OBD-II and the requests and the answers of UDS. |
+| OP-62 | Iceberg manifest & Delta log commit inspector | Reads the metadata of a table of Apache Iceberg with the chain of the snapshots and the evolution of the schema, the list of the manifests of a snapshot, and the entries of a manifest with the bounds of the partitions. It reads the commits of the log of Delta Lake with the files that every commit added and removed. |
 | OP-47 | ELF, PE & Mach-O executable header inspector | Reads the headers of a program of Linux, of Windows, or of macOS: the architecture, the sections, the segments, the libraries that it links to, the imports and the exports, the entry point, the build identifier, the symbols, and the signature. |
 | OP-41 | SIP ladder diagram & response code debugger | Reads the messages of a session capture, explains every response code with the mistake that usually causes it, groups the messages into the transactions and the dialogs, draws the ladder of the call, verifies the digest authentication, and parses the session descriptions and the packets of RTP and of RTCP. |
 | OP-28 | BLE advertising payload, GATT & HCI snoop viewer | Decodes the advertising structures of a broadcaster with the assigned numbers of the Bluetooth SIG, reads the packets of the host controller interface and the logs in the format `btsnoop`, and rebuilds the services and the characteristics of a peripheral from a trace of the protocol of the attribute. |

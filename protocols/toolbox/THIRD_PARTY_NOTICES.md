@@ -217,3 +217,27 @@ is a development dependency of the workspace, and the requests, the answers,
 and the codes of the negative answers of UDS come from the package `udsoncan`
 (MIT, <https://github.com/pylessard/python-udsoncan>). The generator script
 is stored next to the fixtures as `test/fixtures/can/gen_can.mjs`.
+
+### Apache Iceberg and Delta Lake
+
+The inspector of the tables of the lakehouses reads the files of the metadata
+of Apache Iceberg and the log of Delta Lake. The reader of the files of Avro,
+which the manifests of Iceberg are written in, is written in the workspace
+and follows the specification of Avro (the encoding of the values, the header
+of the object container, and the blocks); the decompression of the blocks
+uses the package `fflate` (MIT, <https://github.com/101arrowz/fflate>), which
+is a dependency of the workspace. The package `json-bigint` (MIT,
+<https://github.com/ibwand/json-bigint>) parses the metadata of the table, so
+that the identifiers of the snapshots keep every digit, even the ones that do
+not fit in a number of JavaScript.
+
+The fixtures of the inspector under `test/fixtures/lake/` come from two real
+implementations: the package `pyiceberg` (Apache-2.0,
+<https://github.com/apache/iceberg-python>), which writes a table with its
+metadata, its list of manifests, and its manifests in Avro, and the package
+`deltalake` (Apache-2.0,
+<https://github.com/delta-io/delta-rs>), which writes the commits of the log of
+a table of Delta Lake. Every value that the fixtures carry was read a second
+time by the library that wrote it, and the test suite compares the reading of
+the inspector with that reading. The generator script is stored next to the
+fixtures as `test/fixtures/lake/gen_lake.py`.

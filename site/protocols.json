@@ -472,6 +472,16 @@
       "url": "https://protocoldev.org/tools/can/"
     },
     {
+      "id": "toolbox-lake",
+      "title": "Iceberg manifest & Delta log commit inspector",
+      "protocol": "Iceberg & Delta",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the metadata of a table of Apache Iceberg, the list of the manifests of a snapshot, and the entries of a manifest with the bounds of the partitions; it reads the commits of the log of Delta Lake with the files that every commit added and removed. The files stay in the browser.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/lake/"
+    },
+    {
       "id": "toolbox-cache-cookie",
       "title": "HTTP cache & cookie checker",
       "protocol": "Cache & cookies",
