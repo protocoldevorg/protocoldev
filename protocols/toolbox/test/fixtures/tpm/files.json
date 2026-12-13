@@ -1,0 +1,24 @@
+{
+ "files": [
+  "create-signing.bin",
+  "creation-data.bin",
+  "creation-hash.bin",
+  "creation-ticket.bin",
+  "name-read.bin",
+  "name.bin",
+  "pcr-read.bin",
+  "public-read.bin",
+  "public.bin",
+  "qualified-name.bin",
+  "quote.bin"
+ ],
+ "handle": "0x80000000",
+ "signingHandle": "0x80000001",
+ "qualifyingData": "the quote of the fixtures",
+ "pcrs": [
+  0,
+  1,
+  2,
+  7
+ ]
+}

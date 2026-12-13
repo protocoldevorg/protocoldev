@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 39 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 41 task-specific tools:
+The workspace currently covers 40 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 42 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -46,6 +46,7 @@ The workspace currently covers 39 opportunities from `Online_Protocol_Tool_Oppor
 | OP-56 | Cron & DST schedule simulator | Expands schedules in real IANA zones and compares daylight-saving behavior. |
 | OP-68 | CSP & browser policy evaluator | Evaluates CSP, Permissions-Policy, and Trusted Types together. |
 | OP-69 | HTTP cache & cookie checker | Simulates cache freshness and checks cookie scope and security attributes. |
+| OP-07 | TPM 2.0 public area, attestation & PCR inspector | Reads the public area of a key of TPM 2.0 with its attributes and its parameters, the attestation of a quote with its clock and its digest of the registers, and the values of the platform configuration registers. |
 | OP-71 | Post-quantum key & signature simulator | Generates ML-KEM/ML-DSA keys and performs encapsulation, decapsulation, signing, and verification. |
 
 The complete 75-row opportunity matrix and current implementation status are stored in [`src/opportunities.json`](src/opportunities.json).

@@ -46,6 +46,7 @@ import { inspectIsoBmff } from "../src/engines/isobmff";
 import { inspectOcpp } from "../src/engines/ocpp";
 import { decodeMessage, inspectCan, parseDbc, parseHexBytes, UDS_NEGATIVE_RESPONSE_CODES } from "../src/engines/can";
 import { inspectLake } from "../src/engines/lake";
+import { inspectTpm } from "../src/engines/tpm";
 import opportunityCatalog from "../src/opportunities.json";
 import roadmap from "../src/roadmap.json";
 import { tools } from "../src/tools";
@@ -4296,5 +4297,166 @@ describe("Iceberg and Delta Lake", () => {
   it("refuses a payload that is neither Iceberg nor Delta Lake", () => {
     expect(() => inspectLake({ mode: "auto", payload: '{"hello":"world"}' })).toThrow(/neither/);
     expect(() => inspectLake({ mode: "auto", payload: "" })).toThrow(/needs/);
+  });
+});
+
+describe("TPM 2.0", () => {
+  const tpmFixture = (name: string) => fileURLToPath(new URL(`./fixtures/tpm/${name}`, import.meta.url));
+
+  async function tpmExpectations() {
+    return JSON.parse(await readFile(tpmFixture("expectations.json"), "utf8")) as {
+      public: {
+        bytes: number;
+        type: string;
+        nameAlgorithm: string;
+        attributes: string[];
+        keyBits: number;
+        exponent: number;
+        symmetric: string;
+        symmetricKeyBits: number;
+        symmetricMode: string;
+        scheme: string;
+        modulusBytes: number;
+      };
+      name: { bytes: number; algorithm: string; digestBytes: number };
+      qualifiedName: { bytes: number; algorithm: string };
+      creationData: { bytes: number; digestBytes: number; locality: number; parentAlgorithm: string };
+      creationHash: { bytes: number };
+      creationTicket: { bytes: number; tag: string; hierarchy: string; digestBytes: number };
+      attest: {
+        answerBytes: number;
+        attestationBytes: number;
+        type: string;
+        signer: string;
+        extraData: string;
+        pcrs: number[];
+        digestAlgorithm: string;
+        digestBytes: number;
+        signatureAlgorithm: string;
+        signatureHash: string;
+        signatureBytes: number;
+      };
+      pcr: { answerBytes: number; registers: number[]; algorithm: string; digestBytes: number };
+    };
+  }
+
+  async function tpmBytes(name: string): Promise<Uint8Array> {
+    return new Uint8Array(await readFile(tpmFixture(name)));
+  }
+
+  it("reads the public area of the endorsement key", async () => {
+    const expectations = await tpmExpectations();
+    const bytes = await tpmBytes("public.bin");
+    expect(bytes.length).toBe(expectations.public.bytes);
+    const result = inspectTpm({ mode: "public", payload: Buffer.from(bytes).toString("base64") });
+    expect(result.summary.type).toBe(expectations.public.type);
+    expect(result.summary.nameAlgorithm).toBe(expectations.public.nameAlgorithm);
+    expect(result.summary.attributes).toEqual(expectations.public.attributes);
+    expect(result.summary.keyBits).toBe(expectations.public.keyBits);
+    const data = result.data as {
+      publicArea: {
+        exponent: number;
+        symmetric: { algorithmName: string; keyBits: number; modeName: string };
+        scheme: { algorithmName: string };
+        unique: string;
+      };
+    };
+    expect(data.publicArea.exponent).toBe(expectations.public.exponent);
+    expect(data.publicArea.symmetric.algorithmName).toBe(expectations.public.symmetric);
+    expect(data.publicArea.symmetric.keyBits).toBe(expectations.public.symmetricKeyBits);
+    expect(data.publicArea.symmetric.modeName).toBe(expectations.public.symmetricMode);
+    expect(data.publicArea.scheme.algorithmName).toBe(expectations.public.scheme);
+    expect(data.publicArea.unique.length / 2).toBe(expectations.public.modulusBytes);
+    expect(result.findings.some((item) => item.title.includes("storage key"))).toBe(true);
+  });
+
+  it("reads the public area that the answer of a command holds", async () => {
+    const expectations = await tpmExpectations();
+    const bytes = await tpmBytes("create-signing.bin");
+    const result = inspectTpm({ mode: "public", payload: Buffer.from(bytes).toString("base64") });
+    expect(result.summary.responseCode).toBe("TPM_RC_SUCCESS");
+    expect(result.summary.type).toBe(expectations.public.type);
+    expect(result.summary.keyBits).toBe(expectations.public.keyBits);
+  });
+
+  it("reads the attestation of a quote", async () => {
+    const expectations = await tpmExpectations();
+    const bytes = await tpmBytes("quote.bin");
+    expect(bytes.length).toBe(expectations.attest.answerBytes);
+    const result = inspectTpm({ mode: "attest", payload: Buffer.from(bytes).toString("base64") });
+    expect(result.summary.type).toBe(expectations.attest.type);
+    expect(result.summary.signer).toBe(expectations.attest.signer);
+    expect(result.summary.extraData).toBe(expectations.attest.extraData);
+    expect(result.summary.responseCode).toBe("TPM_RC_SUCCESS");
+    const data = result.data as {
+      attestation: {
+        qualifiedSigner: { algorithmName: string; digest: string };
+        extraData: string;
+        pcrSelection: { algorithmName: string; pcrs: number[] }[];
+        pcrDigest: string;
+        clock: { time: string; resetCount: string; restartCount: string };
+        firmwareVersion: string;
+      };
+    };
+    expect(data.attestation.qualifiedSigner.algorithmName).toBe(expectations.attest.signer);
+    expect(data.attestation.qualifiedSigner.digest.length / 2).toBe(expectations.attest.digestBytes);
+    expect(data.attestation.pcrSelection[0].algorithmName).toBe(expectations.attest.digestAlgorithm);
+    expect(data.attestation.pcrSelection[0].pcrs).toEqual(expectations.attest.pcrs);
+    expect(data.attestation.pcrDigest.length / 2).toBe(expectations.attest.digestBytes);
+    // The counters of the clock do not fit in a number of JavaScript: they must
+    // keep every digit.
+    expect(data.attestation.clock.time).toMatch(/^\d+$/);
+    expect(data.attestation.clock.resetCount).toMatch(/^\d+$/);
+    expect(data.attestation.firmwareVersion).toMatch(/^\d+$/);
+    expect(result.findings.some((item) => item.title.includes("quote"))).toBe(true);
+  });
+
+  it("reads the values of the platform configuration registers", async () => {
+    const expectations = await tpmExpectations();
+    const bytes = await tpmBytes("pcr-read.bin");
+    expect(bytes.length).toBe(expectations.pcr.answerBytes);
+    const result = inspectTpm({ mode: "pcr", payload: Buffer.from(bytes).toString("base64") });
+    expect(result.summary.registers).toEqual(expectations.pcr.registers);
+    expect(result.summary.values).toBe(expectations.pcr.registers.length);
+    const data = result.data as {
+      pcr: {
+        updateCounter: number;
+        selection: { algorithmName: string; pcrs: number[] }[];
+        values: { algorithmName: string; digest: string }[];
+      };
+    };
+    expect(data.pcr.updateCounter).toBeGreaterThan(0);
+    expect(data.pcr.selection[0].algorithmName).toBe(expectations.pcr.algorithm);
+    expect(data.pcr.selection[0].pcrs).toEqual(expectations.pcr.registers);
+    for (const value of data.pcr.values) {
+      expect(value.algorithmName).toBe(expectations.pcr.algorithm);
+      expect(value.digest.length / 2).toBe(expectations.pcr.digestBytes);
+    }
+  });
+
+  it("reads the name of a key and the ticket of a creation", async () => {
+    const expectations = await tpmExpectations();
+    const name = await tpmBytes("name.bin");
+    expect(name.length).toBe(expectations.name.bytes);
+    const qualified = await tpmBytes("qualified-name.bin");
+    expect(qualified.length).toBe(expectations.qualifiedName.bytes);
+    const ticket = await tpmBytes("creation-ticket.bin");
+    expect(ticket.length).toBe(expectations.creationTicket.bytes);
+    // The tag of the ticket opens it.
+    expect((ticket[0] << 8) | ticket[1]).toBe(0x8021);
+    const hierarchy = (ticket[2] << 24) | (ticket[3] << 16) | (ticket[4] << 8) | ticket[5];
+    expect(hierarchy.toString(16)).toBe(expectations.creationTicket.hierarchy.slice(2));
+    const digestSize = (ticket[6] << 8) | ticket[7];
+    expect(digestSize).toBe(expectations.creationTicket.digestBytes);
+    const creation = await tpmBytes("creation-data.bin");
+    expect(creation.length).toBe(expectations.creationData.bytes);
+    const hash = await tpmBytes("creation-hash.bin");
+    expect(hash.length).toBe(expectations.creationHash.bytes);
+  });
+
+  it("refuses a payload that holds no structure of TPM 2.0", () => {
+    expect(() => inspectTpm({ mode: "attest", payload: "00112233445566778899" })).toThrow(/magic number/);
+    expect(() => inspectTpm({ mode: "public", payload: "" })).toThrow(/empty/);
+    expect(() => inspectTpm({ mode: "pcr", payload: "zz" })).toThrow();
   });
 });

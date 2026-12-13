@@ -113,13 +113,13 @@
       "capabilities": "Parses TPMS_ATTEST, PCR quotes, TPM2B_PUBLIC key attributes (fixedTPM, userWithAuth), and EK certificates.",
       "gap": "Requires tpm2-tools CLI or C++ TSS libraries.",
       "audience": "OS Security, Firmware & Cloud Engineers",
-      "stack": "Rust/Wasm or JS Struct Parser",
+      "stack": "Pure TypeScript (Zero Upload)",
       "complexity": 3,
       "demand": 4,
       "reach": 4,
       "score": 76.0,
       "tier": "High Priority",
-      "implementation": "planned"
+      "implementation": "available"
     },
     {
       "id": "OP-08",
