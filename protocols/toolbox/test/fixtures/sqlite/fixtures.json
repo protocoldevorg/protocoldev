@@ -1,0 +1,5 @@
+{
+ "database": "app.db",
+ "wal": "events.wal",
+ "sqliteVersion": "3.51.0"
+}

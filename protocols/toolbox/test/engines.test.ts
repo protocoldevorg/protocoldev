@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { encode as encodeCbor } from "cbor-x";
 import { encode as encodeMessagePack } from "@msgpack/msgpack";
 import { serialize as serializeBson } from "bson";
+import { base64urlnopad } from "@scure/base";
 import { SignJWT, exportJWK, generateKeyPair } from "jose";
 import { parseBinaryInput } from "../src/engines/bytes";
 import { inspectBinaryJson } from "../src/engines/binary-json";
@@ -49,6 +50,7 @@ import { inspectLake } from "../src/engines/lake";
 import { inspectTpm } from "../src/engines/tpm";
 import { inspectCalendar } from "../src/engines/icalendar";
 import { inspectPush } from "../src/engines/webpush";
+import { inspectSqlite } from "../src/engines/sqlite";
 import opportunityCatalog from "../src/opportunities.json";
 import roadmap from "../src/roadmap.json";
 import { tools } from "../src/tools";
@@ -4824,5 +4826,157 @@ describe("Web Push and VAPID", () => {
     expect(short.findings.some((item) => /cannot be read/.test(item.title))).toBe(true);
     const keys = await inspectPush({ mode: "encrypt", plaintext: "hello" });
     expect(keys.findings.some((item) => /keys of the encryption are missing/.test(item.title))).toBe(true);
+  });
+});
+
+describe("SQLite databases and write-ahead logs", () => {
+  interface SqliteFixtures {
+    database: string;
+    wal: string;
+    sqliteVersion: string;
+  }
+  interface SqliteExpectations {
+    database: {
+      magic: string;
+      pageSize: number;
+      pageCount: number;
+      encoding: string;
+      integrity: string;
+      schema: Array<{ type: string; name: string; table: string; rootPage: number }>;
+      authors: Array<{ id: number; name: string; country: string }>;
+      longSummaryLength: number;
+      books: number;
+    };
+    wal: { frames: number; pageSize: number };
+  }
+
+  const sqliteFixture = (name: string) => fileURLToPath(new URL(`./fixtures/sqlite/${name}`, import.meta.url));
+
+  const readSqliteFixtures = async () => {
+    const fixtures = JSON.parse(await readFile(sqliteFixture("fixtures.json"), "utf8")) as SqliteFixtures;
+    const expectations = JSON.parse(await readFile(sqliteFixture("expectations.json"), "utf8")) as SqliteExpectations;
+    return { fixtures, expectations };
+  };
+
+  const readFileAsBase64 = async (name: string) => {
+    const bytes = await readFile(sqliteFixture(name));
+    return base64urlnopad.encode(new Uint8Array(bytes));
+  };
+
+  it("reads the header of the database of the fixtures", async () => {
+    const { expectations } = await readSqliteFixtures();
+    const result = inspectSqlite({ mode: "database", payload: await readFileAsBase64("app.db") });
+    const data = result.data as {
+      header: {
+        magic: string;
+        pageSize: number;
+        pageCount: number;
+        textEncoding: string;
+        schemaFormat: number;
+        reservedSpace: number;
+      };
+    };
+    expect(data.header.magic).toBe(expectations.database.magic);
+    expect(data.header.pageSize).toBe(expectations.database.pageSize);
+    expect(data.header.pageCount).toBe(expectations.database.pageCount);
+    expect(data.header.textEncoding).toBe(expectations.database.encoding);
+    expect(data.header.schemaFormat).toBe(4);
+    expect(result.summary.tables).toBe(2);
+    expect(result.summary.indexes).toBe(2);
+  });
+
+  it("reads the schema of the database of the fixtures", async () => {
+    const { expectations } = await readSqliteFixtures();
+    const result = inspectSqlite({ mode: "database", payload: await readFileAsBase64("app.db") });
+    const data = result.data as {
+      schema: Array<{ type: string; name: string; table: string; rootPage: number; sql?: string }>;
+    };
+    expect(data.schema.map((item) => item.name)).toEqual(expectations.database.schema.map((item) => item.name));
+    for (const [index, item] of data.schema.entries()) {
+      expect(item.type).toBe(expectations.database.schema[index].type);
+      expect(item.table).toBe(expectations.database.schema[index].table);
+      expect(item.rootPage).toBe(expectations.database.schema[index].rootPage);
+    }
+    const books = data.schema.find((item) => item.name === "books");
+    expect(books?.sql).toMatch(/CREATE TABLE books/u);
+  });
+
+  it("decodes the rows of the pages of the fixtures", async () => {
+    const { expectations } = await readSqliteFixtures();
+    const result = inspectSqlite({ mode: "database", payload: await readFileAsBase64("app.db") });
+    const data = result.data as {
+      pages: Array<{
+        number: number;
+        type: string;
+        cells: number;
+        cellList: Array<{
+          values?: Array<string | number | null>;
+          rowid?: number;
+          overflowPage?: number;
+          leftChild?: number;
+        }>;
+      }>;
+    };
+    // The authors live in the page 2, whose first column is the row number.
+    const authors = data.pages.find((page) => page.number === 2)!;
+    expect(authors.type).toBe("table leaf");
+    expect(authors.cells).toBe(expectations.database.authors.length);
+    const rows = authors.cellList.map((cell) => cell.values);
+    expect(rows[0]).toEqual([null, expectations.database.authors[0].name, expectations.database.authors[0].country]);
+    expect(rows[2]).toEqual([null, expectations.database.authors[2].name, expectations.database.authors[2].country]);
+    // The root of the books is an interior page.
+    const root = data.pages.find((page) => page.number === 3)!;
+    expect(root.type).toBe("table interior");
+    expect(root.cellList[0].leftChild).toBeGreaterThan(0);
+    expect(root.cellList[0].rowid).toBeGreaterThan(0);
+    // The root of the index of the numbers is an interior page too.
+    const index = data.pages.find((page) => page.number === 16)!;
+    expect(index.type).toBe("index interior");
+  });
+
+  it("follows the payload that overflows on the pages that follow", async () => {
+    const { expectations } = await readSqliteFixtures();
+    const result = inspectSqlite({ mode: "database", payload: await readFileAsBase64("app.db") });
+    const data = result.data as {
+      pages: Array<{ cellList: Array<{ overflowPage?: number; payloadSize?: number; localPayload?: number }> }>;
+    };
+    const overflows = data.pages.flatMap((page) => page.cellList.filter((cell) => cell.overflowPage));
+    expect(overflows.length).toBe(1);
+    expect(overflows[0].overflowPage).toBeGreaterThan(0);
+    // The payload of the long summary does not fit in its cell.
+    expect(overflows[0].localPayload).toBeLessThan(overflows[0].payloadSize ?? 0);
+    expect(result.findings.some((item) => /overflow/.test(item.title))).toBe(true);
+  });
+
+  it("reads the frames of the log of the write-ahead and checks their checksums", async () => {
+    const { expectations } = await readSqliteFixtures();
+    const result = inspectSqlite({ mode: "wal", payload: await readFileAsBase64("events.wal") });
+    const data = result.data as {
+      wal: {
+        pageSize: number;
+        frames: Array<{ pageNumber: number; commit: number; checksumValid: boolean; saltsMatch: boolean }>;
+        checksumValid: boolean;
+      };
+    };
+    expect(data.wal.pageSize).toBe(expectations.wal.pageSize);
+    expect(data.wal.frames.length).toBe(expectations.wal.frames);
+    expect(data.wal.checksumValid).toBe(true);
+    for (const frame of data.wal.frames) {
+      expect(frame.checksumValid).toBe(true);
+      expect(frame.saltsMatch).toBe(true);
+    }
+    // The first frame carries the page of the schema, the last one closes a transaction.
+    expect(data.wal.frames[0].pageNumber).toBe(1);
+    expect(data.wal.frames[data.wal.frames.length - 1].commit).toBeGreaterThan(0);
+    expect(result.summary.validFrames).toBe(expectations.wal.frames);
+  });
+
+  it("refuses the files that hold no database of SQLite", async () => {
+    expect(() => inspectSqlite({ mode: "database", payload: "" })).toThrow();
+    expect(() => inspectSqlite({ mode: "database", payload: "00112233445566778899" })).toThrow(/SQLite/);
+    expect(() => inspectSqlite({ mode: "wal", payload: "00112233" })).toThrow();
+    expect(() => inspectSqlite({ mode: "wal", payload: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff" })).toThrow(
+      /magic/
+    );
   });
 });
