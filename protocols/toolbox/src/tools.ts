@@ -1307,6 +1307,143 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "webpush",
+    label: "WebPush payload & VAPID debugger",
+    shortLabel: "WebPush",
+    description: "Read the claims of the token of VAPID and check its signature, inspect the headers of a push, read the structure of an encrypted body, and decrypt or encrypt the message of aes128gcm. The keys stay in the browser.",
+    spec: { label: "RFC 8292 and RFC 8291", url: "https://www.rfc-editor.org/rfc/rfc8292" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "vapid",
+        options: [
+          { value: "vapid", label: "Token of VAPID and headers of the push" },
+          { value: "payload", label: "Encrypted body of a push message" },
+          { value: "encrypt", label: "Encrypt a message" }
+        ]
+      },
+      {
+        name: "token",
+        label: "Token of VAPID",
+        kind: "textarea",
+        rows: 4,
+        defaultValue: "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJhdWQiOiJodHRwczovL3B1c2guZXhhbXBsZS5uZXQiLCJleHAiOjE0NTM1MjM3NjgsInN1YiI6Im1haWx0bzpwdXNoQGV4YW1wbGUuY29tIn0.i3CYb7t4xfxCDquptFOepC9GAu_HLGkMlMuCGSK2rpiUfnK9ojFwDXb1JrErtmysazNjjvW2L9OkSSHzvoD1oA",
+        visibleWhen: { field: "mode", equals: ["vapid"] },
+        hint: "The value of the parameter \"t\", or the whole Authorization header."
+      },
+      {
+        name: "vapidKey",
+        label: "Public key of VAPID",
+        kind: "text",
+        defaultValue: "BA1Hxzyi1RUM1b5wjxsn7nGxAszw2u61m164i3MrAIxHF6YK5h4SDYic-dRuU_RCPCfA5aq9ojSwk5Y2EmClBPs",
+        visibleWhen: { field: "mode", equals: ["vapid"] },
+        hint: "The value of the parameter \"k\", in Base64url."
+      },
+      {
+        name: "now",
+        label: "Moment of the simulation (Unix seconds)",
+        kind: "number",
+        defaultValue: "1453523708",
+        visibleWhen: { field: "mode", equals: ["vapid"] },
+        hint: "The moment that the expiration of the token is compared with."
+      },
+      {
+        name: "headers",
+        label: "Headers of the push",
+        kind: "textarea",
+        rows: 4,
+        defaultValue: "TTL: 30\nUrgency: high\nTopic: inbox\nContent-Encoding: aes128gcm",
+        visibleWhen: { field: "mode", equals: ["vapid", "payload"] },
+        hint: "One header per line, as they travel in the request."
+      },
+      {
+        name: "body",
+        label: "Body of the push message",
+        kind: "textarea",
+        rows: 5,
+        defaultValue: "DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN",
+        visibleWhen: { field: "mode", equals: ["payload"] },
+        hint: "The body in Base64url or in hexadecimal."
+      },
+      {
+        name: "receiverKey",
+        label: "Private key of the receiver",
+        kind: "text",
+        defaultValue: "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94",
+        visibleWhen: { field: "mode", equals: ["payload"] },
+        hint: "The private key of the user agent, in Base64url."
+      },
+      {
+        name: "receiverPublic",
+        label: "Public key of the receiver",
+        kind: "text",
+        defaultValue: "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+        visibleWhen: { field: "mode", equals: ["payload", "encrypt"] },
+        hint: "The public key of the user agent, in Base64url."
+      },
+      {
+        name: "auth",
+        label: "Authentication secret",
+        kind: "text",
+        defaultValue: "BTBZMqHH6r4Tts7J_aSIgg",
+        visibleWhen: { field: "mode", equals: ["payload", "encrypt"] },
+        hint: "The authentication secret of the subscription, in Base64url."
+      },
+      {
+        name: "senderKey",
+        label: "Private key of the sender",
+        kind: "text",
+        defaultValue: "yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw",
+        visibleWhen: { field: "mode", equals: ["encrypt"] },
+        hint: "The private key of the application server, in Base64url."
+      },
+      {
+        name: "senderPublic",
+        label: "Public key of the sender",
+        kind: "text",
+        defaultValue: "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8",
+        visibleWhen: { field: "mode", equals: ["encrypt"] },
+        hint: "The public key of the application server, in Base64url."
+      },
+      {
+        name: "plaintext",
+        label: "Text of the message",
+        kind: "textarea",
+        rows: 3,
+        defaultValue: "When I grow up, I want to be a watermelon",
+        visibleWhen: { field: "mode", equals: ["encrypt"] }
+      },
+      {
+        name: "salt",
+        label: "Salt of the encryption",
+        kind: "text",
+        defaultValue: "DGv6ra1nlYgDCS1FRnbzlw",
+        visibleWhen: { field: "mode", equals: ["encrypt"] },
+        hint: "Sixteen bytes in Base64url. Leave the field empty for a random salt."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/webpush");
+      return engine.inspectPush({
+        mode: values.mode as "vapid" | "payload" | "encrypt",
+        token: values.token,
+        vapidKey: values.vapidKey,
+        headers: values.headers,
+        body: values.body,
+        receiverKey: values.receiverKey,
+        receiverPublic: values.receiverPublic,
+        auth: values.auth,
+        senderKey: values.senderKey,
+        senderPublic: values.senderPublic,
+        plaintext: values.plaintext,
+        salt: values.salt,
+        now: values.now ? Number(values.now) : undefined
+      });
+    }
+  },
+  {
     id: "icalendar",
     label: "iCalendar recurrence & DST debugger",
     shortLabel: "iCalendar",

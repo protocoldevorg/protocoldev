@@ -279,3 +279,20 @@ the expansion of every rule is computed by `python-dateutil` 2.9.0.post0
 (Apache-2.0, <https://pypi.org/project/python-dateutil/>), whose implementation
 of the recurrence rules was compared with the expansion of the engine over the
 38 rules of the fixtures.
+
+### Web Push and VAPID
+
+The inspector of the push messages of the web reads the credentials of VAPID
+(**RFC 8292**), the headers of the request of a push (**RFC 8030**), and the
+body of the message encrypted with aes128gcm (**RFC 8188** and **RFC 8291**).
+It derives the keys of the content encryption with the HKDF of
+`@noble/hashes` (MIT, <https://github.com/paulmillr/noble-hashes>), computes
+the shared secret and the AES-128-GCM with the cryptography of the browser
+(WebCrypto), and checks the signature of the token with `jose` (MIT,
+<https://github.com/panva/jose>).
+
+The fixtures of the inspector under `test/fixtures/webpush/` hold the test
+vectors of the two RFCs: the intermediate values of the encryption of RFC 8291
+and the token of VAPID of RFC 8292. The engine reproduces the body of the
+example of RFC 8291 byte for byte, and it reads the claims and checks the
+signature of the token of RFC 8292.

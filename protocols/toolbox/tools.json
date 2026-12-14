@@ -412,6 +412,16 @@
       }
     },
     {
+      "id": "webpush",
+      "label": "WebPush payload & VAPID debugger",
+      "shortLabel": "WebPush",
+      "description": "Read the claims of the token of VAPID and check its signature, inspect the headers of a push, read the structure of an encrypted body, and decrypt or encrypt the message of aes128gcm. The keys stay in the browser.",
+      "spec": {
+        "label": "RFC 8292 and RFC 8291",
+        "url": "https://www.rfc-editor.org/rfc/rfc8292"
+      }
+    },
+    {
       "id": "icalendar",
       "label": "iCalendar recurrence & DST debugger",
       "shortLabel": "iCalendar",
