@@ -260,3 +260,22 @@ fixtures is a byte that a chip sent. The generator script, and the client that
 speaks the protocol of the simulator over its two TCP ports, are stored next
 to the fixtures as `test/fixtures/tpm/gen_tpm.py` and
 `test/fixtures/tpm/tpmclient.py`.
+
+### iCalendar
+
+The inspector of the calendars of iCalendar reads the objects of **RFC 5545**:
+the lines of the calendar, the components, the properties and their parameters,
+the values of the dates, the durations, and the rules of recurrence. The reader
+of the calendar is written in the workspace.
+
+The expansion of the rules of recurrence uses `rrule` (BSD-3-Clause,
+<https://github.com/jkbrzt/rrule>), and the time zones and the changes of the
+summer time come from `luxon` (MIT, <https://github.com/moment/luxon>) and from
+the database of the time zones of the browser.
+
+The fixtures of the inspector under `test/fixtures/icalendar/` hold the
+examples of the rules of recurrence of the section 3.8.5.3 of RFC 5545, and
+the expansion of every rule is computed by `python-dateutil` 2.9.0.post0
+(Apache-2.0, <https://pypi.org/project/python-dateutil/>), whose implementation
+of the recurrence rules was compared with the expansion of the engine over the
+38 rules of the fixtures.

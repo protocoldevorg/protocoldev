@@ -492,6 +492,16 @@
       "url": "https://protocoldev.org/tools/tpm/"
     },
     {
+      "id": "toolbox-icalendar",
+      "title": "iCalendar recurrence & DST debugger",
+      "protocol": "iCalendar",
+      "standard": "Protocol Toolbox",
+      "summary": "Expand the rules of recurrence of RFC 5545, put every occurrence back in the time zone of the event, and report the meetings that fall in the hole of the summer time or in the hour that the clock repeats. The calendar stays in the browser.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/icalendar/"
+    },
+    {
       "id": "toolbox-cache-cookie",
       "title": "HTTP cache & cookie checker",
       "protocol": "Cache & cookies",

@@ -40,5 +40,6 @@
   "cache-cookie": "OP-69",
   "lake": "OP-62",
   "can": "OP-25",
-  "tpm": "OP-07"
+  "tpm": "OP-07",
+  "icalendar": "OP-75"
 }

@@ -29,6 +29,7 @@ const isobmffFixture = (name) => resolve(fileURLToPath(new URL("../", import.met
 const canFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/can/${name}`);
 const lakeFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/lake/${name}`);
 const tpmFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/tpm/${name}`);
+const icalendarFixture = (name) => resolve(fileURLToPath(new URL("../", import.meta.url)), `test/fixtures/icalendar/${name}`);
 const ocppSession = async () => {
   const fixtures = JSON.parse(await readFile(resolve(fileURLToPath(new URL("../", import.meta.url)), "test/fixtures/ocpp/fixtures.json"), "utf8"));
   return fixtures.session.map((entry) => entry.frame).join("\n");
@@ -793,6 +794,44 @@ try {
   assert.match(tpmPcr ?? "", /"registers"/u);
   assert.match(tpmPcr ?? "", /The chip answered with the values of the registers/u);
 
+  console.log("Checking the recurrence of iCalendar and the change of the summer time…");
+  await switchTool(page, origin, "icalendar");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(await readFile(icalendarFixture("calendar.ics"), "utf8"));
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const icalCalendar = await page.locator("pre.pd-json").textContent();
+  assert.match(icalCalendar ?? "", /"wallClock": "1997-09-02T09:00:00"/u);
+  assert.match(icalCalendar ?? "", /"offsetName": "-04:00"/u);
+  assert.match(icalCalendar ?? "", /"offsetName": "-05:00"/u);
+  assert.match(icalCalendar ?? "", /"1997-09-08T14:00:00"/u);
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill(
+    [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//ProtocolDev//Toolbox//EN",
+      "BEGIN:VEVENT",
+      "UID:gap@example.org",
+      "SUMMARY:The hole of the summer time",
+      "DTSTART;TZID=Europe/Berlin:20240331T023000",
+      "RRULE:FREQ=DAILY;COUNT=2",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n")
+  );
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const icalGap = await page.locator("pre.pd-json").textContent();
+  assert.match(icalGap ?? "", /"gap": true/u);
+  assert.match(icalGap ?? "", /the clock jumps over it/u);
+  await page.locator("section[aria-labelledby='input-title'] select").first().selectOption("rule");
+  await page.locator("section[aria-labelledby='input-title'] textarea").first().fill("FREQ=WEEKLY;BYDAY=MO;COUNT=4");
+  await page.getByRole("button", { name: "Run inspection" }).click();
+  await page.getByText(/Inspection complete:/u).waitFor();
+  const icalRule = await page.locator("pre.pd-json").textContent();
+  assert.match(icalRule ?? "", /"wallClock": "2024-03-25T09:00:00"/u);
+  assert.match(icalRule ?? "", /"offsetName": "\+01:00"/u);
+  assert.match(icalRule ?? "", /"offsetName": "\+02:00"/u);
+
   console.log("Checking a direct tool link…");
   await page.goto(`${origin}/tools/ble/`);
   await page.getByRole("heading", { name: "BLE advertising payload, GATT & HCI snoop viewer" }).waitFor();
@@ -801,7 +840,7 @@ try {
   assert.deepEqual(pageErrors, [], `browser raised errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(externalRequests, [], "the local-only tools made an unexpected external request");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile workbench overflows horizontally");
-  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, the inspector of the executables with a program of ELF, a program of PE, and a program of Mach-O, the inspector of the manifests of C2PA with the verification of the hash of the content, the inspector of the files of ISO base media with the brands and the tracks of a segment of DASH, the inspector of the messages of OCPP with a frame and a session of charging, the inspector of CAN with a frame of J1939, a database of a network, a reading of OBD-II, and a message of UDS, the inspector of the tables of Iceberg and of Delta Lake with the metadata of a table, the list of the manifests of a snapshot, and a commit of the log, the inspector of TPM 2.0 with the public area of a key, the attestation of a quote, and the values of the platform configuration registers, zero unexpected network requests, and mobile layout.");
+  console.log("Local Chrome verified MCP linting, Protobuf schema decoding, DPoP generation, X.509 inspection, ML-KEM key generation, TLS JA3/JA4 calculation, Kerberos decoding, NTLM decoding, SSH certificate decoding, DKIM and ARC verification, SAML signature verification, the WebRTC SDP comparison, the STUN packet inspector, the QR payload decoder, the OTLP payload viewer, the DNS wire packet inspector with the DNSSEC chain of trust, the Parquet inspector with a file upload, the regular expression analyzer, the credential issuer and wallet simulator, the Bluetooth Low Energy inspector with the advertising payload, the log of the controller, and the trace of the protocol of the attribute, the passkey ceremony workbench with a live registration and authentication, the A2A agent card validator with the signature verification and the task lifecycle replay, the EMV chip card decoder, the SIP inspector with the messages of a call, the ladder diagram, the session description, and the packets of RTP, the OCI image inspector with the index, the manifest, the configuration, and a layer, the Terraform plan summarizer with the redaction of the secrets, the HL7 v2 inspector with the names of the fields and the codes of the standard, the redactor of FHIR, the Modbus inspector with the frame of the serial line, the builder of a frame, and the reader of the registers of a float, the inspector of the executables with a program of ELF, a program of PE, and a program of Mach-O, the inspector of the manifests of C2PA with the verification of the hash of the content, the inspector of the files of ISO base media with the brands and the tracks of a segment of DASH, the inspector of the messages of OCPP with a frame and a session of charging, the inspector of CAN with a frame of J1939, a database of a network, a reading of OBD-II, and a message of UDS, the inspector of the tables of Iceberg and of Delta Lake with the metadata of a table, the list of the manifests of a snapshot, and a commit of the log, the inspector of TPM 2.0 with the public area of a key, the attestation of a quote, and the values of the platform configuration registers, the debugger of the recurrence of iCalendar with the change of the summer time and the hole of the clock, zero unexpected network requests, and mobile layout.");
 } finally {
   await browser?.close();
   if (server.listening) {

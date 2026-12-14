@@ -1307,6 +1307,65 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "icalendar",
+    label: "iCalendar recurrence & DST debugger",
+    shortLabel: "iCalendar",
+    description: "Expand the rules of recurrence of RFC 5545, put every occurrence back in the time zone of the event, and report the meetings that fall in the hole of the summer time or in the hour that the clock repeats. The calendar stays in the browser.",
+    spec: { label: "RFC 5545", url: "https://www.rfc-editor.org/rfc/rfc5545" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "calendar",
+        options: [
+          { value: "calendar", label: "Calendar (ICS)" },
+          { value: "rule", label: "Rule of recurrence (RRULE)" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Calendar or rule",
+        kind: "textarea",
+        rows: 12,
+        defaultValue: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ProtocolDev//Toolbox//EN\r\nBEGIN:VEVENT\r\nUID:standup@example.org\r\nSUMMARY:Stand-up\r\nDTSTART;TZID=Europe/Berlin:20240324T090000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4\r\nEND:VEVENT\r\nEND:VCALENDAR"
+      },
+      {
+        name: "start",
+        label: "Start of the recurrence",
+        kind: "text",
+        defaultValue: "20240324T090000",
+        visibleWhen: { field: "mode", equals: ["rule"] },
+        hint: "The value of DTSTART, in the form 20240324T090000."
+      },
+      {
+        name: "zone",
+        label: "Time zone",
+        kind: "text",
+        defaultValue: "Europe/Berlin",
+        visibleWhen: { field: "mode", equals: ["rule"] },
+        hint: "The name of the time zone in the database of the IANA, for example Europe/Berlin."
+      },
+      {
+        name: "limit",
+        label: "Number of the occurrences",
+        kind: "number",
+        defaultValue: "50",
+        visibleWhen: { field: "mode", equals: ["rule"] }
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/icalendar");
+      return engine.inspectCalendar({
+        mode: values.mode as "calendar" | "rule",
+        payload: values.payload,
+        start: values.start,
+        zone: values.zone,
+        limit: Number(values.limit)
+      });
+    }
+  },
+  {
     id: "cache-cookie",
     label: "HTTP cache & cookie checker",
     shortLabel: "Cache & cookies",
