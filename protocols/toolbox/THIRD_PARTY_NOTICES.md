@@ -241,3 +241,22 @@ a table of Delta Lake. Every value that the fixtures carry was read a second
 time by the library that wrote it, and the test suite compares the reading of
 the inspector with that reading. The generator script is stored next to the
 fixtures as `test/fixtures/lake/gen_lake.py`.
+
+### TPM 2.0
+
+The inspector of TPM 2.0 reads the structures of the *Trusted Platform Module
+Library Specification* of the Trusted Computing Group: the public area of a
+key (`TPMT_PUBLIC`), the attestation (`TPMS_ATTEST`), the selection of the
+platform configuration registers (`TPML_PCR_SELECTION`), and the ticket of a
+creation (`TPMT_TK_CREATION`). The reader is written in the workspace and
+follows the order of the fields of the specification, revision 1.59.
+
+The fixtures of the inspector under `test/fixtures/tpm/` come from the
+simulator of the reference implementation that the Trusted Computing Group
+publishes, `ms-tpm-20-ref` (BSD-2-Clause,
+<https://github.com/microsoft/ms-tpm-20-ref>). The simulator answers the
+commands of TPM 2.0 exactly as a real chip does, so every byte of the
+fixtures is a byte that a chip sent. The generator script, and the client that
+speaks the protocol of the simulator over its two TCP ports, are stored next
+to the fixtures as `test/fixtures/tpm/gen_tpm.py` and
+`test/fixtures/tpm/tpmclient.py`.

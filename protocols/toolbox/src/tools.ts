@@ -1274,6 +1274,39 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "tpm",
+    label: "TPM 2.0 public area, attestation & PCR inspector",
+    shortLabel: "TPM 2.0",
+    description: "Reads the public area of a key of TPM 2.0 with its attributes and its parameters, the attestation of a quote with its clock and its digest of the registers, and the values of the platform configuration registers. The files stay in the browser.",
+    spec: { label: "TPM 2.0 Library Specification", url: "https://trustedcomputinggroup.org/resource/tpm-library-specification/" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "public",
+        options: [
+          { value: "public", label: "Public area of a key (TPMT_PUBLIC)" },
+          { value: "attest", label: "Attestation of a quote (TPMS_ATTEST)" },
+          { value: "pcr", label: "Values of the registers (TPM2_PCR_Read)" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "Structure of TPM 2.0",
+        kind: "file",
+        hint: "Select the public area, the attestation, or the answer of TPM2_PCR_Read; or paste the hexadecimal or the Base64 of the structure. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/tpm");
+      return engine.inspectTpm({
+        mode: values.mode as "public" | "attest" | "pcr",
+        payload: values.payload
+      });
+    }
+  },
+  {
     id: "cache-cookie",
     label: "HTTP cache & cookie checker",
     shortLabel: "Cache & cookies",

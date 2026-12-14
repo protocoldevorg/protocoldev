@@ -1,0 +1,65 @@
+{
+  "public": {
+    "bytes": 282,
+    "type": "TPM_ALG_RSA",
+    "nameAlgorithm": "TPM_ALG_SHA256",
+    "attributes": [
+      "fixedTPM",
+      "fixedParent",
+      "sensitiveDataOrigin",
+      "userWithAuth",
+      "restricted",
+      "decrypt"
+    ],
+    "keyBits": 2048,
+    "exponent": 0,
+    "symmetric": "TPM_ALG_AES",
+    "symmetricKeyBits": 128,
+    "symmetricMode": "TPM_ALG_CFB",
+    "scheme": "TPM_ALG_NULL",
+    "modulusBytes": 256
+  },
+  "name": {
+    "bytes": 34,
+    "algorithm": "TPM_ALG_SHA256",
+    "digestBytes": 32
+  },
+  "qualifiedName": {
+    "bytes": 34,
+    "algorithm": "TPM_ALG_SHA256"
+  },
+  "creationData": {
+    "bytes": 55,
+    "digestBytes": 32,
+    "locality": 1,
+    "parentAlgorithm": "TPM_ALG_NULL"
+  },
+  "creationHash": {
+    "bytes": 32
+  },
+  "creationTicket": {
+    "bytes": 56,
+    "tag": "TPM_ST_CREATION",
+    "hierarchy": "0x40000001",
+    "digestBytes": 48
+  },
+  "attest": {
+    "answerBytes": 421,
+    "attestationBytes": 138,
+    "type": "TPM_ST_ATTEST_QUOTE",
+    "signer": "TPM_ALG_SHA256",
+    "extraData": "the quote of the fixtures",
+    "pcrs": [0, 1, 2, 7],
+    "digestAlgorithm": "TPM_ALG_SHA256",
+    "digestBytes": 32,
+    "signatureAlgorithm": "TPM_ALG_RSASSA",
+    "signatureHash": "TPM_ALG_SHA256",
+    "signatureBytes": 256
+  },
+  "pcr": {
+    "answerBytes": 164,
+    "registers": [0, 1, 2, 7],
+    "algorithm": "TPM_ALG_SHA256",
+    "digestBytes": 32
+  }
+}

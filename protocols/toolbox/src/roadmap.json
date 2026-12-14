@@ -39,5 +39,6 @@
   "isobmff": "OP-46",
   "cache-cookie": "OP-69",
   "lake": "OP-62",
-  "can": "OP-25"
+  "can": "OP-25",
+  "tpm": "OP-07"
 }

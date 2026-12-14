@@ -482,6 +482,16 @@
       "url": "https://protocoldev.org/tools/lake/"
     },
     {
+      "id": "toolbox-tpm",
+      "title": "TPM 2.0 public area, attestation & PCR inspector",
+      "protocol": "TPM 2.0",
+      "standard": "Protocol Toolbox",
+      "summary": "Reads the public area of a key of TPM 2.0 with its attributes and its parameters, the attestation of a quote with its clock and its digest of the registers, and the values of the platform configuration registers. The files stay in the browser.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/tpm/"
+    },
+    {
       "id": "toolbox-cache-cookie",
       "title": "HTTP cache & cookie checker",
       "protocol": "Cache & cookies",
