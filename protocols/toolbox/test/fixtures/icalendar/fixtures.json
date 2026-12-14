@@ -1,0 +1,253 @@
+{
+ "zone": "America/New_York",
+ "limit": 12,
+ "rules": [
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=DAILY;COUNT=10",
+   "name": "rfc-00",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=DAILY;UNTIL=19971224T000000Z",
+   "name": "rfc-01",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=DAILY;INTERVAL=2",
+   "name": "rfc-02",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=DAILY;INTERVAL=10;COUNT=5",
+   "name": "rfc-03",
+   "limit": 200
+  },
+  {
+   "dtstart": "19980101T090000",
+   "rrule": "FREQ=YEARLY;UNTIL=20000131T140000Z;BYMONTH=1;BYDAY=SU,MO,TU,WE,TH,FR,SA",
+   "name": "rfc-04",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=WEEKLY;COUNT=10",
+   "name": "rfc-05",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=WEEKLY;UNTIL=19971224T000000Z",
+   "name": "rfc-06",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=WEEKLY;INTERVAL=2;WKST=SU",
+   "name": "rfc-07",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=WEEKLY;UNTIL=19971007T000000Z;WKST=SU;BYDAY=TU,TH",
+   "name": "rfc-08",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970901T090000",
+   "rrule": "FREQ=WEEKLY;INTERVAL=2;UNTIL=19971224T000000Z;WKST=SU;BYDAY=MO,WE,FR",
+   "name": "rfc-09",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=WEEKLY;INTERVAL=2;COUNT=8;WKST=SU;BYDAY=TU,TH",
+   "name": "rfc-10",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970905T090000",
+   "rrule": "FREQ=MONTHLY;COUNT=10;BYDAY=1FR",
+   "name": "rfc-11",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970905T090000",
+   "rrule": "FREQ=MONTHLY;UNTIL=19971224T000000Z;BYDAY=1FR",
+   "name": "rfc-12",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970907T090000",
+   "rrule": "FREQ=MONTHLY;INTERVAL=2;COUNT=10;BYDAY=1SU,-1SU",
+   "name": "rfc-13",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970922T090000",
+   "rrule": "FREQ=MONTHLY;COUNT=6;BYDAY=-2MO",
+   "name": "rfc-14",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970928T090000",
+   "rrule": "FREQ=MONTHLY;BYMONTHDAY=-3",
+   "name": "rfc-15",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=MONTHLY;COUNT=10;BYMONTHDAY=2,15",
+   "name": "rfc-16",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970930T090000",
+   "rrule": "FREQ=MONTHLY;COUNT=10;BYMONTHDAY=1,-1",
+   "name": "rfc-17",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970910T090000",
+   "rrule": "FREQ=MONTHLY;INTERVAL=18;COUNT=10;BYMONTHDAY=10,11,12, 13,14,15",
+   "name": "rfc-18",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=MONTHLY;INTERVAL=2;BYDAY=TU",
+   "name": "rfc-19",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970610T090000",
+   "rrule": "FREQ=YEARLY;COUNT=10;BYMONTH=6,7",
+   "name": "rfc-20",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970310T090000",
+   "rrule": "FREQ=YEARLY;INTERVAL=2;COUNT=10;BYMONTH=1,2,3",
+   "name": "rfc-21",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970101T090000",
+   "rrule": "FREQ=YEARLY;INTERVAL=3;COUNT=10;BYYEARDAY=1,100,200",
+   "name": "rfc-22",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970519T090000",
+   "rrule": "FREQ=YEARLY;BYDAY=20MO",
+   "name": "rfc-23",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970512T090000",
+   "rrule": "FREQ=YEARLY;BYWEEKNO=20;BYDAY=MO",
+   "name": "rfc-24",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970313T090000",
+   "rrule": "FREQ=YEARLY;BYMONTH=3;BYDAY=TH",
+   "name": "rfc-25",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970605T090000",
+   "rrule": "FREQ=YEARLY;BYDAY=TH;BYMONTH=6,7,8",
+   "name": "rfc-26",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970913T090000",
+   "rrule": "FREQ=MONTHLY;BYDAY=SA;BYMONTHDAY=7,8,9,10,11,12,13",
+   "name": "rfc-27",
+   "limit": 12
+  },
+  {
+   "dtstart": "19961105T090000",
+   "rrule": "FREQ=YEARLY;INTERVAL=4;BYMONTH=11;BYDAY=TU;BYMONTHDAY=2,3,4,5,6,7,8",
+   "name": "rfc-28",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970904T090000",
+   "rrule": "FREQ=MONTHLY;COUNT=3;BYDAY=TU,WE,TH;BYSETPOS=3",
+   "name": "rfc-29",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970929T090000",
+   "rrule": "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-2",
+   "name": "rfc-30",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=HOURLY;INTERVAL=3;UNTIL=19970902T170000Z",
+   "name": "rfc-31",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=MINUTELY;INTERVAL=15;COUNT=6",
+   "name": "rfc-32",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=MINUTELY;INTERVAL=90;COUNT=4",
+   "name": "rfc-33",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970902T090000",
+   "rrule": "FREQ=DAILY;BYHOUR=9,10,11,12,13,14,15,16;BYMINUTE=0,20,40",
+   "name": "rfc-34",
+   "limit": 12
+  },
+  {
+   "dtstart": "19970805T090000",
+   "rrule": "FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=MO",
+   "name": "rfc-35",
+   "limit": 200
+  },
+  {
+   "dtstart": "19970805T090000",
+   "rrule": "FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=SU",
+   "name": "rfc-36",
+   "limit": 200
+  },
+  {
+   "dtstart": "20070115T090000",
+   "rrule": "FREQ=MONTHLY;BYMONTHDAY=15,30;COUNT=5",
+   "name": "rfc-37",
+   "limit": 200
+  }
+ ],
+ "calendar": "calendar.ics",
+ "events": [
+  {
+   "uid": "uid1@example.com",
+   "summary": "Daily for 10 occurrences",
+   "rule": "FREQ=DAILY;COUNT=10",
+   "exdates": [
+    "19970905T090000"
+   ],
+   "rdates": [
+    "19970908T140000"
+   ]
+  },
+  {
+   "uid": "daily-until@example.com",
+   "summary": "Daily until December 24, 1997",
+   "rule": "FREQ=DAILY;UNTIL=19971224T000000Z"
+  }
+ ]
+}

@@ -47,6 +47,7 @@ import { inspectOcpp } from "../src/engines/ocpp";
 import { decodeMessage, inspectCan, parseDbc, parseHexBytes, UDS_NEGATIVE_RESPONSE_CODES } from "../src/engines/can";
 import { inspectLake } from "../src/engines/lake";
 import { inspectTpm } from "../src/engines/tpm";
+import { inspectCalendar } from "../src/engines/icalendar";
 import opportunityCatalog from "../src/opportunities.json";
 import roadmap from "../src/roadmap.json";
 import { tools } from "../src/tools";
@@ -4458,5 +4459,217 @@ describe("TPM 2.0", () => {
     expect(() => inspectTpm({ mode: "attest", payload: "00112233445566778899" })).toThrow(/magic number/);
     expect(() => inspectTpm({ mode: "public", payload: "" })).toThrow(/empty/);
     expect(() => inspectTpm({ mode: "pcr", payload: "zz" })).toThrow();
+  });
+});
+
+describe("iCalendar recurrence and DST", () => {
+  interface IcalOccurrence {
+    wallClock: string;
+    utc: string;
+    offset: number;
+    offsetName: string;
+  }
+  interface IcalFixtures {
+    zone: string;
+    limit: number;
+    rules: Array<{ name: string; dtstart: string; rrule: string; limit: number }>;
+    calendar: string;
+  }
+  interface IcalExpectations {
+    rules: Record<string, { dtstart: string; rrule: string; occurrences: IcalOccurrence[] }>;
+    calendar: Record<string, { occurrences: IcalOccurrence[] }>;
+  }
+
+  const icalFixture = (name: string) => fileURLToPath(new URL(`./fixtures/icalendar/${name}`, import.meta.url));
+
+  const readFixtures = async () => {
+    const fixtures = JSON.parse(await readFile(icalFixture("fixtures.json"), "utf8")) as IcalFixtures;
+    const expectations = JSON.parse(await readFile(icalFixture("expectations.json"), "utf8")) as IcalExpectations;
+    return { fixtures, expectations };
+  };
+
+  it("expands the rules of recurrence of RFC 5545 like the reference implementation", async () => {
+    const { fixtures, expectations } = await readFixtures();
+    expect(fixtures.rules.length).toBeGreaterThan(30);
+    for (const rule of fixtures.rules) {
+      const expected = expectations.rules[rule.name];
+      expect(expected, `the rule ${rule.name} has no expectation`).toBeTruthy();
+      const result = inspectCalendar({
+        mode: "rule",
+        payload: rule.rrule,
+        start: rule.dtstart,
+        zone: fixtures.zone,
+        limit: rule.limit
+      });
+      const data = result.data as {
+        events: Array<{ occurrences: Array<{ wallClock: string; utc: string; offset: number; offsetName: string }> }>;
+      };
+      const occurrences = data.events[0].occurrences;
+      expect(occurrences.length, `the rule ${rule.name} (${rule.rrule})`).toBe(expected.occurrences.length);
+      for (const [index, occurrence] of occurrences.entries()) {
+        expect(occurrence.wallClock, `the rule ${rule.name} at ${index}`).toBe(expected.occurrences[index].wallClock);
+        expect(occurrence.utc, `the rule ${rule.name} at ${index}`).toBe(expected.occurrences[index].utc);
+        expect(occurrence.offset, `the rule ${rule.name} at ${index}`).toBe(expected.occurrences[index].offset);
+        expect(occurrence.offsetName, `the rule ${rule.name} at ${index}`).toBe(expected.occurrences[index].offsetName);
+      }
+    }
+  });
+
+  it("keeps the hour of the wall clock when the time zone changes", async () => {
+    const { fixtures, expectations } = await readFixtures();
+    const rule = fixtures.rules.find((item) => item.rrule === "FREQ=DAILY;UNTIL=19971224T000000Z");
+    expect(rule).toBeTruthy();
+    const expected = expectations.rules[rule!.name].occurrences;
+    const result = inspectCalendar({
+      mode: "rule",
+      payload: rule!.rrule,
+      start: rule!.dtstart,
+      zone: fixtures.zone,
+      limit: rule!.limit
+    });
+    const data = result.data as { events: Array<{ occurrences: Array<{ wallClock: string; offsetName: string }> }> };
+    const occurrences = data.events[0].occurrences;
+    // Every occurrence keeps the hour of the wall clock.
+    expect(occurrences.every((item) => item.wallClock.endsWith("T09:00:00"))).toBe(true);
+    // The offset of the summer time ends on the 26th of October 1997.
+    const before = occurrences.find((item) => item.wallClock.startsWith("1997-10-25"))!;
+    const after = occurrences.find((item) => item.wallClock.startsWith("1997-10-26"))!;
+    expect(before.offsetName).toBe("-04:00");
+    expect(after.offsetName).toBe("-05:00");
+    expect(expected.length).toBeGreaterThan(80);
+  });
+
+  it("reads a calendar, and applies the dates of exclusion and of addition", async () => {
+    const { fixtures, expectations } = await readFixtures();
+    const calendar = await readFile(icalFixture(fixtures.calendar), "utf8");
+    const result = inspectCalendar({ mode: "calendar", payload: calendar, limit: 200 });
+    expect(result.summary.events).toBe(3);
+    const data = result.data as {
+      events: Array<{
+        uid: string;
+        occurrences: Array<{ wallClock: string; utc: string; offsetName: string; source: string }>;
+        exdates: string[];
+        rdates: string[];
+      }>;
+    };
+    const daily = data.events.find((event) => event.uid === "uid1@example.com")!;
+    const expected = expectations.calendar["uid1@example.com"].occurrences;
+    expect(daily.occurrences.length).toBe(expected.length);
+    expect(daily.occurrences.map((item) => item.wallClock)).toEqual(expected.map((item) => item.wallClock));
+    // The excluded date is not one of the occurrences.
+    expect(daily.occurrences.some((item) => item.wallClock.startsWith("1997-09-05"))).toBe(false);
+    // The added date is one of the occurrences.
+    expect(daily.occurrences.some((item) => item.wallClock === "1997-09-08T14:00:00")).toBe(true);
+    expect(daily.exdates).toEqual(["1997-09-05T09:00:00"]);
+    expect(daily.rdates).toEqual(["1997-09-08T14:00:00"]);
+  });
+
+  it("reports the meetings that fall in the hole of the summer time", () => {
+    const calendar = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//ProtocolDev//Toolbox//EN",
+      "BEGIN:VEVENT",
+      "UID:gap@example.org",
+      "SUMMARY:The hole of the summer time",
+      "DTSTART;TZID=Europe/Berlin:20240331T023000",
+      "RRULE:FREQ=DAILY;COUNT=2",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+    const result = inspectCalendar({ mode: "calendar", payload: calendar });
+    const gap = result.findings.find((item) => /hole of the summer time/.test(item.title));
+    expect(gap).toBeTruthy();
+    expect(gap!.severity).toBe("error");
+    expect(gap!.detail).toMatch(/the clock jumps over it/);
+    const data = result.data as { events: Array<{ occurrences: Array<{ gap: boolean; ambiguous: boolean; offsetName: string }> }> };
+    expect(data.events[0].occurrences[0].gap).toBe(true);
+  });
+
+  it("reports the meeting of the hour that the clock repeats", () => {
+    const calendar = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//ProtocolDev//Toolbox//EN",
+      "BEGIN:VEVENT",
+      "UID:ambiguous@example.org",
+      "SUMMARY:The hour that the clock repeats",
+      "DTSTART;TZID=Europe/Berlin:20241027T023000",
+      "RRULE:FREQ=DAILY;COUNT=1",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+    const result = inspectCalendar({ mode: "calendar", payload: calendar });
+    const repeated = result.findings.find((item) => /hour that the clock repeats/.test(item.title));
+    expect(repeated).toBeTruthy();
+    expect(repeated!.severity).toBe("warning");
+    const data = result.data as { events: Array<{ occurrences: Array<{ gap: boolean; ambiguous: boolean }> }> };
+    expect(data.events[0].occurrences[0].ambiguous).toBe(true);
+    expect(data.events[0].occurrences[0].gap).toBe(false);
+  });
+
+  it("warns about the rules that never end and about the rules that are not in UTC", () => {
+    const forever = inspectCalendar({
+      mode: "rule",
+      payload: "FREQ=DAILY",
+      start: "20240101T090000",
+      zone: "Europe/Berlin"
+    });
+    expect(forever.findings.some((item) => /never ends/.test(item.title))).toBe(true);
+    const local = inspectCalendar({
+      mode: "rule",
+      payload: "FREQ=DAILY;UNTIL=20241224T000000",
+      start: "20240101T090000",
+      zone: "Europe/Berlin"
+    });
+    expect(local.findings.some((item) => /not in UTC/.test(item.title))).toBe(true);
+  });
+
+  it("reads the folded lines and the parameters of the calendar", async () => {
+    const calendar = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//ProtocolDev//Toolbox//EN",
+      "BEGIN:VEVENT",
+      "UID:folded@example.org",
+      "SUMMARY:A meeting whose description is folded",
+      "DESCRIPTION:The first line\\nand the second",
+      "ATTENDEE;ROLE=REQ-PARTICIPANT;CN=\"The boss\":mailto:boss@example.org",
+      "DTSTART;TZID=Europe/Berlin:20240101T090000",
+      "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+    const result = inspectCalendar({ mode: "calendar", payload: calendar });
+    expect(result.summary.events).toBe(1);
+    expect(result.summary.occurrences).toBe(3);
+    const data = result.data as { events: Array<{ summary: string; occurrences: Array<{ wallClock: string }> }> };
+    expect(data.events[0].occurrences.map((item) => item.wallClock)).toEqual([
+      "2024-01-01T09:00:00",
+      "2024-01-08T09:00:00",
+      "2024-01-15T09:00:00"
+    ]);
+  });
+
+  it("keeps the start in UTC in UTC", () => {
+    const result = inspectCalendar({
+      mode: "rule",
+      payload: "FREQ=DAILY;COUNT=2",
+      start: "20240324T090000Z",
+      zone: "Europe/Berlin"
+    });
+    const data = result.data as { events: Array<{ occurrences: Array<{ utc: string; offsetName: string }> }> };
+    expect(data.events[0].occurrences[0].utc).toBe("2024-03-24T09:00:00Z");
+    expect(data.events[0].occurrences[0].offsetName).toBe("+00:00");
+  });
+
+  it("refuses the payloads that hold no calendar", () => {
+    expect(() => inspectCalendar({ mode: "calendar", payload: "" })).toThrow(/empty/);
+    expect(() => inspectCalendar({ mode: "calendar", payload: "BEGIN:VEVENT" })).toThrow(/open/);
+    expect(() => inspectCalendar({ mode: "rule", payload: "", start: "20240101T090000" })).toThrow(/empty/);
+    expect(() => inspectCalendar({ mode: "rule", payload: "FREQ=DAILY" })).toThrow(/start/);
+    expect(() => inspectCalendar({ mode: "rule", payload: "FREQ=FORTNIGHT", start: "20240101T090000" })).toThrow(
+      /frequency/
+    );
   });
 });

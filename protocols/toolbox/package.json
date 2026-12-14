@@ -40,6 +40,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "read-tls-client-hello": "^2.0.0",
+    "rrule": "^2.8.1",
     "reflect-metadata": "^0.2.2",
     "regexp-ast-analysis": "^0.7.1",
     "set-cookie-parser": "^4.0.0",

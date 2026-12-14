@@ -381,7 +381,7 @@
         "url": "https://www.iso.org/standard/83102.html"
       }
     },
-{
+    {
       "id": "can",
       "label": "CAN frame, DBC, J1939, OBD-II & UDS inspector",
       "shortLabel": "CAN",
@@ -391,7 +391,7 @@
         "url": "https://www.iso.org/standard/72439.html"
       }
     },
-{
+    {
       "id": "lake",
       "label": "Iceberg manifest & Delta log commit inspector",
       "shortLabel": "Iceberg & Delta",
@@ -409,6 +409,16 @@
       "spec": {
         "label": "TPM 2.0 Library Specification",
         "url": "https://trustedcomputinggroup.org/resource/tpm-library-specification/"
+      }
+    },
+    {
+      "id": "icalendar",
+      "label": "iCalendar recurrence & DST debugger",
+      "shortLabel": "iCalendar",
+      "description": "Expand the rules of recurrence of RFC 5545, put every occurrence back in the time zone of the event, and report the meetings that fall in the hole of the summer time or in the hour that the clock repeats. The calendar stays in the browser.",
+      "spec": {
+        "label": "RFC 5545",
+        "url": "https://www.rfc-editor.org/rfc/rfc5545"
       }
     },
     {
