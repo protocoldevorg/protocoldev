@@ -42,5 +42,6 @@
   "can": "OP-25",
   "tpm": "OP-07",
   "icalendar": "OP-75",
-  "webpush": "OP-70"
+  "webpush": "OP-70",
+  "sqlite": "OP-63"
 }

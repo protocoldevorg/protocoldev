@@ -1307,6 +1307,38 @@ export const tools: ToolDefinition[] = [
     }
   },
   {
+    id: "sqlite",
+    label: "SQLite database, B-tree page & WAL frame viewer",
+    shortLabel: "SQLite",
+    description: "Read the header of a database of SQLite, walk the pages of its trees with their cells and their rows, follow the payloads that overflow, and check the frames of the log of the write-ahead with their salts and their checksums. The file stays in the browser.",
+    spec: { label: "SQLite file format", url: "https://www.sqlite.org/fileformat.html" },
+    fields: [
+      {
+        name: "mode",
+        label: "Mode",
+        kind: "select",
+        defaultValue: "database",
+        options: [
+          { value: "database", label: "Database (SQLite 3)" },
+          { value: "wal", label: "Log of the write-ahead (WAL)" }
+        ]
+      },
+      {
+        name: "payload",
+        label: "File of SQLite",
+        kind: "file",
+        hint: "Select the database or the log of the write-ahead; or paste the hexadecimal or the Base64 of the file. The file stays in the browser."
+      }
+    ],
+    async run(values) {
+      const engine = await import("./engines/sqlite");
+      return engine.inspectSqlite({
+        mode: values.mode as "database" | "wal",
+        payload: values.payload
+      });
+    }
+  },
+  {
     id: "webpush",
     label: "WebPush payload & VAPID debugger",
     shortLabel: "WebPush",

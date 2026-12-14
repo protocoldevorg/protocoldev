@@ -1,0 +1,58 @@
+{
+ "database": {
+  "magic": "SQLite format 3",
+  "pageSize": 4096,
+  "pageCount": 23,
+  "encoding": "UTF-8",
+  "integrity": "ok",
+  "schema": [
+   {
+    "type": "table",
+    "name": "authors",
+    "table": "authors",
+    "rootPage": 2
+   },
+   {
+    "type": "table",
+    "name": "books",
+    "table": "books",
+    "rootPage": 3
+   },
+   {
+    "type": "index",
+    "name": "books_isbn",
+    "table": "books",
+    "rootPage": 16
+   },
+   {
+    "type": "index",
+    "name": "books_title",
+    "table": "books",
+    "rootPage": 20
+   }
+  ],
+  "authors": [
+   {
+    "id": 1,
+    "name": "Ada Lovelace",
+    "country": "GB"
+   },
+   {
+    "id": 2,
+    "name": "Alan Turing",
+    "country": "GB"
+   },
+   {
+    "id": 3,
+    "name": "Grace Hopper",
+    "country": "US"
+   }
+  ],
+  "longSummaryLength": 11160,
+  "books": 403
+ },
+ "wal": {
+  "frames": 5,
+  "pageSize": 4096
+ }
+}

@@ -412,6 +412,16 @@
       }
     },
     {
+      "id": "sqlite",
+      "label": "SQLite database, B-tree page & WAL frame viewer",
+      "shortLabel": "SQLite",
+      "description": "Read the header of a database of SQLite, walk the pages of its trees with their cells and their rows, follow the payloads that overflow, and check the frames of the log of the write-ahead with their salts and their checksums. The file stays in the browser.",
+      "spec": {
+        "label": "SQLite file format",
+        "url": "https://www.sqlite.org/fileformat.html"
+      }
+    },
+    {
       "id": "webpush",
       "label": "WebPush payload & VAPID debugger",
       "shortLabel": "WebPush",

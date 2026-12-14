@@ -4,7 +4,7 @@ Protocol Toolbox is a browser-based collection of focused protocol inspection to
 
 ## Available tools
 
-The workspace currently covers 42 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 44 task-specific tools:
+The workspace currently covers 43 opportunities from `Online_Protocol_Tool_Opportunities.xlsx` with 45 task-specific tools:
 
 | Opportunity | Tool | What it does |
 | --- | --- | --- |
@@ -47,6 +47,7 @@ The workspace currently covers 42 opportunities from `Online_Protocol_Tool_Oppor
 | OP-68 | CSP & browser policy evaluator | Evaluates CSP, Permissions-Policy, and Trusted Types together. |
 | OP-69 | HTTP cache & cookie checker | Simulates cache freshness and checks cookie scope and security attributes. |
 | OP-07 | TPM 2.0 public area, attestation & PCR inspector | Reads the public area of a key of TPM 2.0 with its attributes and its parameters, the attestation of a quote with its clock and its digest of the registers, and the values of the platform configuration registers. |
+| OP-63 | SQLite database, B-tree page & WAL frame viewer | Reads the header of a database of SQLite, walks the pages of its trees with their cells and their rows, follows the payloads that overflow, and checks the frames of the log of the write-ahead with their salts and their checksums. |
 | OP-70 | WebPush payload & VAPID debugger | Reads the claims of the token of VAPID and checks its signature, inspects the headers of a push, reads the structure of an encrypted body, and decrypts or encrypts the message of aes128gcm. |
 | OP-75 | iCalendar recurrence & DST debugger | Expands the rules of recurrence of RFC 5545, puts every occurrence back in the time zone of the event, and reports the meetings that fall in the hole of the summer time or in the hour that the clock repeats. |
 | OP-71 | Post-quantum key & signature simulator | Generates ML-KEM/ML-DSA keys and performs encapsulation, decapsulation, signing, and verification. |

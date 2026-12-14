@@ -492,6 +492,16 @@
       "url": "https://protocoldev.org/tools/tpm/"
     },
     {
+      "id": "toolbox-sqlite",
+      "title": "SQLite database, B-tree page & WAL frame viewer",
+      "protocol": "SQLite",
+      "standard": "Protocol Toolbox",
+      "summary": "Read the header of a database of SQLite, walk the pages of its trees with their cells and their rows, follow the payloads that overflow, and check the frames of the log of the write-ahead with their salts and their checksums. The file stays in the browser.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/sqlite/"
+    },
+    {
       "id": "toolbox-webpush",
       "title": "WebPush payload & VAPID debugger",
       "protocol": "WebPush",

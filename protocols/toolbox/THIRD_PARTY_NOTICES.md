@@ -296,3 +296,21 @@ vectors of the two RFCs: the intermediate values of the encryption of RFC 8291
 and the token of VAPID of RFC 8292. The engine reproduces the body of the
 example of RFC 8291 byte for byte, and it reads the claims and checks the
 signature of the token of RFC 8292.
+
+### SQLite
+
+The inspector of the files of SQLite reads the header of a database, the pages
+of the trees of the B-trees, the cells, the records, the payloads that
+overflow, and the frames of the log of the write-ahead with their salts and
+their rolling checksum. The reader is written in the workspace and follows the
+file format that SQLite publishes.
+
+The fixtures of the inspector under `test/fixtures/sqlite/` are two real
+files, written by SQLite 3.51.0 through the module `sqlite3` of the standard
+library of Python, which is linked against the same library as the command
+line `sqlite3` of the system: a database of a bookshop with two tables, two
+indexes, a summary that overflows on the pages that follow, and four hundred
+rows that make the root of the table an interior page; and the log of the
+write-ahead of a second database, with three transactions. The expectations
+are read back with the command line of SQLite, so every value of them is a
+value that SQLite reports.
