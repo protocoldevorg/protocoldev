@@ -492,6 +492,16 @@
       "url": "https://protocoldev.org/tools/tpm/"
     },
     {
+      "id": "toolbox-webpush",
+      "title": "WebPush payload & VAPID debugger",
+      "protocol": "WebPush",
+      "standard": "Protocol Toolbox",
+      "summary": "Read the claims of the token of VAPID and check its signature, inspect the headers of a push, read the structure of an encrypted body, and decrypt or encrypt the message of aes128gcm. The keys stay in the browser.",
+      "area": "Developer tools",
+      "status": "Live",
+      "url": "https://protocoldev.org/tools/webpush/"
+    },
+    {
       "id": "toolbox-icalendar",
       "title": "iCalendar recurrence & DST debugger",
       "protocol": "iCalendar",

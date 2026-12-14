@@ -48,6 +48,7 @@ import { decodeMessage, inspectCan, parseDbc, parseHexBytes, UDS_NEGATIVE_RESPON
 import { inspectLake } from "../src/engines/lake";
 import { inspectTpm } from "../src/engines/tpm";
 import { inspectCalendar } from "../src/engines/icalendar";
+import { inspectPush } from "../src/engines/webpush";
 import opportunityCatalog from "../src/opportunities.json";
 import roadmap from "../src/roadmap.json";
 import { tools } from "../src/tools";
@@ -4671,5 +4672,157 @@ describe("iCalendar recurrence and DST", () => {
     expect(() => inspectCalendar({ mode: "rule", payload: "FREQ=FORTNIGHT", start: "20240101T090000" })).toThrow(
       /frequency/
     );
+  });
+});
+
+describe("Web Push and VAPID", () => {
+  interface PushFixtures {
+    encryption: {
+      plaintextText: string;
+      senderPublic: string;
+      senderPrivate: string;
+      receiverPublic: string;
+      receiverPrivate: string;
+      salt: string;
+      authSecret: string;
+      ecdhSecret: string;
+      inputKeyingMaterial: string;
+      contentEncryptionKey: string;
+      nonce: string;
+      body: string;
+      ciphertext: string;
+    };
+    vapid: {
+      token: string;
+      publicKey: string;
+      header: { typ: string; alg: string };
+      claims: { aud: string; exp: number; sub: string };
+      expiration: number;
+      expirationIso: string;
+    };
+  }
+
+  const pushFixture = (name: string) => fileURLToPath(new URL(`./fixtures/webpush/${name}`, import.meta.url));
+
+  const readPushFixtures = async () =>
+    JSON.parse(await readFile(pushFixture("fixtures.json"), "utf8")) as PushFixtures;
+
+  it("decrypts the body of the example of RFC 8291", async () => {
+    const fixtures = await readPushFixtures();
+    const encryption = fixtures.encryption;
+    const result = await inspectPush({
+      mode: "payload",
+      body: encryption.body,
+      receiverKey: encryption.receiverPrivate,
+      receiverPublic: encryption.receiverPublic,
+      auth: encryption.authSecret
+    });
+    const data = result.data as { payload: { plaintext: string; padding: number; salt: string } };
+    expect(data.payload.plaintext).toBe(encryption.plaintextText);
+    // The record ends with the delimiter of RFC 8188, which holds the value 2.
+    expect(data.payload.padding).toBe(1);
+    expect(data.payload.salt).toBe(encryption.salt);
+    expect(result.findings.some((item) => /decrypted/.test(item.title))).toBe(true);
+  });
+
+  it("reads the structure of the body of the example of RFC 8291", async () => {
+    const fixtures = await readPushFixtures();
+    const encryption = fixtures.encryption;
+    const result = await inspectPush({ mode: "payload", body: encryption.body });
+    const data = result.data as {
+      payload: { salt: string; recordSize: number; senderPublicKey: string; ciphertextBytes: number };
+    };
+    expect(data.payload.salt).toBe(encryption.salt);
+    expect(data.payload.recordSize).toBe(4096);
+    expect(data.payload.senderPublicKey).toBe(encryption.senderPublic);
+    // The body holds the header of 86 bytes and the ciphertext with its tag.
+    expect(data.payload.ciphertextBytes).toBe(58);
+    expect(result.findings.some((item) => /stays encrypted/.test(item.title))).toBe(true);
+  });
+
+  it("encrypts a message the way the example of RFC 8291 was encrypted", async () => {
+    const fixtures = await readPushFixtures();
+    const encryption = fixtures.encryption;
+    const result = await inspectPush({
+      mode: "encrypt",
+      plaintext: encryption.plaintextText,
+      senderKey: encryption.senderPrivate,
+      senderPublic: encryption.senderPublic,
+      receiverPublic: encryption.receiverPublic,
+      auth: encryption.authSecret,
+      salt: encryption.salt
+    });
+    const data = result.data as { payload: { body: string; salt: string } };
+    // The body of the RFC is reproduced byte for byte.
+    expect(data.payload.body).toBe(encryption.body);
+    expect(data.payload.salt).toBe(encryption.salt);
+  });
+
+  it("reads the claims of the token of VAPID and checks its signature", async () => {
+    const fixtures = await readPushFixtures();
+    const vapid = fixtures.vapid;
+    const result = await inspectPush({
+      mode: "vapid",
+      token: vapid.token,
+      vapidKey: vapid.publicKey,
+      now: vapid.expiration - 60
+    });
+    const data = result.data as {
+      token: { claims: Record<string, unknown>; audience: string; subject: string; expiration: string };
+    };
+    expect(data.token.audience).toBe(vapid.claims.aud);
+    expect(data.token.subject).toBe(vapid.claims.sub);
+    expect(data.token.expiration).toBe(vapid.expirationIso.replace("Z", ".000Z"));
+    expect(result.findings.some((item) => /signature of the token is correct/.test(item.title))).toBe(true);
+    expect(result.findings.some((item) => /expired/.test(item.title))).toBe(false);
+  });
+
+  it("reports an expired token of VAPID", async () => {
+    const fixtures = await readPushFixtures();
+    const vapid = fixtures.vapid;
+    const result = await inspectPush({
+      mode: "vapid",
+      token: vapid.token,
+      vapidKey: vapid.publicKey,
+      now: vapid.expiration + 1
+    });
+    expect(result.findings.some((item) => /has expired/.test(item.title))).toBe(true);
+  });
+
+  it("reads the token of VAPID from the header of the request", async () => {
+    const fixtures = await readPushFixtures();
+    const vapid = fixtures.vapid;
+    const header = `Authorization: vapid t=${vapid.token}, k=${vapid.publicKey}`;
+    const result = await inspectPush({ mode: "vapid", token: header, now: vapid.expiration - 60 });
+    const data = result.data as { token: { audience: string } };
+    expect(data.token.audience).toBe(vapid.claims.aud);
+  });
+
+  it("reads the headers of the request of a push", async () => {
+    const fixtures = await readPushFixtures();
+    const result = await inspectPush({
+      mode: "payload",
+      body: fixtures.encryption.body,
+      headers: "TTL: 30\nUrgency: high\nTopic: inbox\nContent-Encoding: aes128gcm\nContent-Length: 192"
+    });
+    const data = result.data as {
+      headers: { ttl: number; urgency: string; topic: string; contentEncoding: string; contentLength: number };
+    };
+    expect(data.headers.ttl).toBe(30);
+    expect(data.headers.urgency).toBe("high");
+    expect(data.headers.topic).toBe("inbox");
+    expect(data.headers.contentEncoding).toBe("aes128gcm");
+    expect(data.headers.contentLength).toBe(192);
+  });
+
+  it("reports the payloads that hold no push message", async () => {
+    const token = await inspectPush({ mode: "vapid", token: "not-a-token" });
+    expect(token.findings.some((item) => /cannot be read/.test(item.title))).toBe(true);
+    const empty = await inspectPush({ mode: "payload", body: "" });
+    expect(empty.findings.some((item) => /is empty/.test(item.title))).toBe(true);
+    const short = await inspectPush({ mode: "payload", body: "AAAA" });
+    expect(short.findings.some((item) => /cannot be read/.test(item.title))).toBe(true);
+    const keys = await inspectPush({ mode: "encrypt", plaintext: "hello" });
+    expect(keys.findings.some((item) => /keys of the encryption are missing/.test(item.title))).toBe(true);
   });
 });
